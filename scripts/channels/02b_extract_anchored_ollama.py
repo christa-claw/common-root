@@ -320,6 +320,14 @@ def main():
         if only and channel not in only:
             continue
         tradition = ea.CHANNEL_TRADITION.get(channel, "Unknown")
+        if tradition == "Unknown":
+            # The prompt states the tradition twice, and one of those is the
+            # anti-inversion sanity check. "Unknown" disables it, so say so
+            # loudly rather than letting a whole channel through degraded.
+            print(f"  !! {channel}: no entry in CHANNEL_TRADITION "
+                  f"(02_extract_arguments.py) - the anti-inversion sanity "
+                  f"check is DISABLED for every window below. Add it first.",
+                  flush=True)
         vtts = sorted(glob.glob(os.path.join(cdir, "**", "*.vtt"), recursive=True))
 
         # Same bare/[id] duplicate rule as the Ollama extractor: keep the [id]

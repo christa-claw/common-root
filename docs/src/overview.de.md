@@ -6,8 +6,8 @@ _Studieren Sie die Texte, die unsere Welt prägen._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.1.2 |
-| Generated | 2026-11-26 |
+| Version | 1.2.0 |
+| Generated | 2026-12-02 |
 <!-- /AUTOGEN:meta -->
 
 ## Was es ist
@@ -227,7 +227,7 @@ in einer Übersetzung erstellter Link in einer anderen korrekt öffnet.
 | `bible-lxx-1851` | grc | 45 | 26219 |
 | `bible-nasb-2020` | en | 66 | 31073 |
 | `bible-nbla` | es | 66 | 31090 |
-| `bible-niv-2011` | en | 66 | 30752 |
+| `bible-niv-2011` | en | 66 | 31087 |
 | `bible-pddpt` | es | 66 | 31078 |
 | `bible-ru-synodal` | ru | 77 | 37027 |
 | `bible-rv-1885` | en | 80 | 36873 |
@@ -338,7 +338,7 @@ in einer Übersetzung erstellter Link in einer anderen korrekt öffnet.
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_163 translations, 2,196,490 verses total._
+_163 translations, 2,196,825 verses total._
 <!-- /AUTOGEN:translations -->
 
 Weitere Übersetzungen und Traditionen — darunter der Koran, Hadith-Sammlungen und

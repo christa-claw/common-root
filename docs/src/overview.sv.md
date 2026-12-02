@@ -6,8 +6,8 @@ _Studera texterna som formar vår värld._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.1.2 |
-| Generated | 2026-11-26 |
+| Version | 1.2.0 |
+| Generated | 2026-12-02 |
 <!-- /AUTOGEN:meta -->
 
 ## Vad det är
@@ -214,7 +214,7 @@ Hänvisningarna är översättnings- och språkoberoende, så en länk som skapa
 | `bible-lxx-1851` | grc | 45 | 26219 |
 | `bible-nasb-2020` | en | 66 | 31073 |
 | `bible-nbla` | es | 66 | 31090 |
-| `bible-niv-2011` | en | 66 | 30752 |
+| `bible-niv-2011` | en | 66 | 31087 |
 | `bible-pddpt` | es | 66 | 31078 |
 | `bible-ru-synodal` | ru | 77 | 37027 |
 | `bible-rv-1885` | en | 80 | 36873 |
@@ -325,7 +325,7 @@ Hänvisningarna är översättnings- och språkoberoende, så en länk som skapa
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_163 translations, 2,196,490 verses total._
+_163 translations, 2,196,825 verses total._
 <!-- /AUTOGEN:translations -->
 
 Fler översättningar och traditioner — inklusive Koranen, hadith-samlingar och

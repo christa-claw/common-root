@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.religioustext</groupId>
         <artifactId>religious-texts-parent</artifactId>
-        <version>1.1.2</version>
+        <version>1.2.0</version>
     </parent>
 
     <artifactId>app</artifactId>
@@ -141,6 +141,13 @@
                     <include>*.pdf</include>
                     <include>api-postman-collection.json</include>   <!-- linked from /api/docs -->
                 </includes>
+            </resource>
+            <!-- Topic pages (/topics, /topic/<slug>), read by TopicCatalog. -->
+            <resource>
+                <directory>${project.basedir}/../docs/topics</directory>
+                <targetPath>topics</targetPath>
+                <filtering>false</filtering>
+                <includes><include>*.md</include></includes>
             </resource>
         </resources>
         <plugins>

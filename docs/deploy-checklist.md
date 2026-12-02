@@ -46,6 +46,25 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
   is what makes newly shipped chapters visible.
 
 ## PENDING (as of 2026-10-06)
+- [ ] **1.2.0 ships a new BaseX image as well as the app (2026-12-01).** The
+  weekly corpus publish of 2026-11-30 failed (Docker `input/output error` in
+  buildkit, during the Docker Desktop hang), so the published image is still
+  the one of 2026-11-23. It lacks:
+  - the English Qurans' "God" fix (Pickthall and Yusuf Ali, corrected in local
+    BaseX on 2026-11-29 with `scripts/bibles/fix_quran_god.py`);
+  - every text fetched since 2026-11-23 (the nightly commentary fetches),
+    which the new "commentary beside the reader" button and the GLOSSA page
+    expect to find.
+
+  - [x] **Image republished 2026-12-01** (`basex:latest`, manifest
+    `sha256:d3d686a43ec7…`). Checked inside the published image: 163 documents
+    and 72 commentaries, as in local BaseX; Pickthall 2:163 "there is no God
+    save Him", Yusuf Ali 47:19 "there is no god but God".
+  - [ ] **Prod deploy** with the 1.2.0 app. Re-check before deploying that local
+    BaseX has not gained documents since (if it has, republish first). On prod: BaseX first, with `rm -sfv basex`
+  for the volume trap, then the app, then `restart app` (skill step 11). After:
+  spot-check Quran 2:163 in Pickthall reads "there is no God save Him", and that
+  a commentary opens beside a KJV column.
 - [x] ~~Prod's compose flag~~ — done 2026-11-19 18:50 (backup
   `docker-compose.prod.yml.bak-java4shell-20261119`); prod's CPU has all four
   affected features, so it was exposed until then. Flag verified `false`.

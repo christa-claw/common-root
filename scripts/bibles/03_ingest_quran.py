@@ -20,7 +20,10 @@ Schema mapping:
 
 Source: alquran.cloud (free, no auth). Arabic edition = quran-uthmani; translations
 = Pickthall + Yusuf Ali (English) + Sablukov (Russian), all public domain; see
-TRANSLATIONS in main() for the per-edition licensing notes. Repeatable: re-running
+TRANSLATIONS in main() for the per-edition licensing notes. The Pickthall feed
+has "Allah" where the 1930 text prints "God"; quran_pickthall_1930_corrections.tsv
+restores the printed words (apply_pickthall_1930). The Yusuf Ali feed has
+"Allah" for every "God" of the 1934 text (apply_yusufali_1934). Repeatable: re-running
 replaces the documents. No third-party Python deps (stdlib + curl).
 
 Usage:  python3 ingest_quran.py
@@ -96,6 +99,60 @@ def fetch_edition(edition):
     if doc.get("code") != 200:
         raise SystemExit(f"API error for {edition}: {doc.get('status')}")
     return doc["data"]["surahs"]
+
+
+PICKTHALL_CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                     "quran_pickthall_1930_corrections.tsv")
+YUSUFALI_CORRECTIONS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    "quran_yusufali_1934_corrections.tsv")
+
+
+def apply_corrections_table(surahs, path=PICKTHALL_CORRECTIONS, label="Pickthall 1930"):
+    """Restore the 1930 printed text where the digital Pickthall has "Allah" (or
+    "god") for Pickthall's "God". The table names each word by surah, ayah and
+    occurrence; a row that no longer matches the fetched text stops the run, so
+    an upstream change is noticed instead of silently mis-patched."""
+    import re
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or line.startswith("surah\t") or not line.strip():
+                continue
+            s, a, occ, old, new = line.rstrip("\n").split("\t")[:5]
+            rows.append((int(s), int(a), int(occ), old, new))
+    ayahs = {(s["number"], a["numberInSurah"]): a for s in surahs for a in s["ayahs"]}
+    # Apply the later occurrences first so earlier indexes stay valid.
+    for s, a, occ, old, new in sorted(rows, key=lambda r: (r[0], r[1], -r[2])):
+        ayah = ayahs[(s, a)]
+        hits = list(re.finditer(rf"(?<![A-Za-z']){re.escape(old)}(?![A-Za-z'])", ayah["text"]))
+        if len(hits) < occ:
+            raise SystemExit(f"{label} correction {s}:{a} #{occ} {old}->{new}: "
+                             f"source has only {len(hits)} '{old}'; check {path}")
+        m = hits[occ - 1]
+        ayah["text"] = ayah["text"][:m.start()] + new + ayah["text"][m.end():]
+    print(f"  applied {len(rows)} {label} corrections "
+          f"in {len({(r[0], r[1]) for r in rows})} ayat")
+
+
+def apply_pickthall_1930(surahs):
+    apply_corrections_table(surahs, PICKTHALL_CORRECTIONS, "Pickthall 1930")
+
+
+def apply_yusufali_1934(surahs):
+    """Yusuf Ali's 1934 translation says "God" throughout; it does not use
+    "Allah" in the translation at all (checked against the 1934 and 1938 Lahore
+    printings). The alquran.cloud feed has "Allah" for every one of them, even
+    inside "Godhead" (68:41 "Allahhead"). Restore the printed word, then the
+    few capitals the feed lower-cased (quran_yusufali_1934_corrections.tsv)."""
+    import re
+    word = re.compile(r"(?<![A-Za-z])Allah(?=head\b|[^A-Za-z]|$)")
+    n = 0
+    for s in surahs:
+        for a in s["ayahs"]:
+            a["text"], k = word.subn("God", a["text"])
+            n += k
+    print(f"  restored {n} Yusuf Ali 1934 'God' readings")
+    apply_corrections_table(surahs, YUSUFALI_CORRECTIONS, "Yusuf Ali 1934")
 
 
 def esc_attr(s):
@@ -214,6 +271,10 @@ def main():
     for edition, doc_id, trans, abbr, lang, lic in TRANSLATIONS:
         print(f"Fetching {lang} ({edition}) ...")
         surahs = fetch_edition(edition)
+        if edition == "en.pickthall":
+            apply_pickthall_1930(surahs)
+        elif edition == "en.yusufali":
+            apply_yusufali_1934(surahs)
         docs.append((doc_id, surahs, trans, abbr, "ltr", lic, "alquran.cloud", lang, AR_ID))
 
     for doc_id, surahs, trans, abbr, direction, lic, src, lang, base_text in docs:

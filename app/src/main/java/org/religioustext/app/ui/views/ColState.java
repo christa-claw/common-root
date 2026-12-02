@@ -61,6 +61,11 @@ final class ColState {
     Button          rungMoreBtn;
     Button          rungLessBtn;
     Button          infoBtn;               // link to the edition's info page (hidden when it has none)
+    // The "Commentary" button: the commentaries keyed to this edition or a relative
+    // (SourceCatalog.commentariesFor), opened beside the column and synced with it.
+    Button          commentaryBtn;
+    com.vaadin.flow.component.contextmenu.ContextMenu commentaryMenu;   // the choice, when more than one
+    java.util.List<SourceCatalog.CommentaryMatch> commentaries = java.util.List.of();
     Button          commentsToggle;        // in-text comment-marker toggle (per column)
     boolean         showXrefs;             // in-text cross-reference markers on (opt-in, per column)
     Button          xrefsToggle;           // in-text cross-reference-marker toggle (per column)

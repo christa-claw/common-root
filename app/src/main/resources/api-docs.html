@@ -177,6 +177,36 @@ GET /passages?src=kjv,web&amp;refs=GEN.1.1,GEN.1.2</code></pre>
 <p>Every voice that currently has a public comment — channels and members who publish under a display name — as the strings <code>channel</code> carries in <code>/comments</code>. Use it to offer a filter.</p>
 <pre><code>{ "count": 2, "channels": ["Elijah Johnson Apologetics", "Theological Apologia"] }</code></pre>
 
+<h3><code>GET /search</code></h3>
+<p>Full-text search, as the reader's search box does it: <code>?q=</code> the words, optional <code>limit</code> (1–50, default 20) hits per group. <code>verses</code> has one hit per verse — the same verse in several editions is folded into the edition that matched best — in public-domain editions; <code>comments</code> has public, approved comments. Each group comes with an estimated total. <code>snippet</code> is the text with the matched words in <code>&lt;mark&gt;…&lt;/mark&gt;</code> and no other markup; a hit opens with <code>/texts/{token}/{ref}</code>.</p>
+<pre><code>{ "query": "throne lamb",
+  "verses": [ { "ref": "REV.7.17", "token": "kjv", "abbreviation": "KJV", "type": "bible", "language": "en",
+                "direction": "ltr", "book": "REV", "bookName": "Revelation", "chapter": 7, "verse": 17,
+                "text": "For the Lamb which is in the midst of the throne…",
+                "snippet": "For the &lt;mark&gt;Lamb&lt;/mark&gt; which is in the midst of the &lt;mark&gt;throne&lt;/mark&gt;…" } ],
+  "verseTotal": 1858,
+  "comments": [ { "id": "cmt-…", "kind": "channel", "refs": ["REV.5.6"], "body": "…", "snippet": "…" } ],
+  "commentTotal": 6 }</code></pre>
+<p>400 <code>missing_query</code>, <code>query_too_long</code> (over 200 characters) or <code>bad_limit</code>; 503 <code>search_unavailable</code> when the search index cannot be reached.</p>
+
+<h3 id="topics"><code>GET /topics</code> and <code>GET /topics/{slug}</code></h3>
+<p>The site's <a href="/topics">Topics</a>: core ideas of the faiths traced through the scriptures. <code>/topics</code> lists every topic and the groups the site shows them in — Judaism, Christianity, Islam, then &ldquo;Across traditions&rdquo; when a topic belongs to none — each group naming its topics in order. A topic lives under one religion (its <code>religion</code>, which gives its <code>href</code>) and may also be listed under others (<code>also</code>); it appears in each of those groups. Optional <code>?lang=</code> translates the group and kind names; the pages themselves are in English for now (<code>language</code>).</p>
+<pre><code>{ "lang": "en", "language": "en", "version": "3f9c0a1e7b2d4c58",
+  "kinds": { "doctrine": "Doctrine", "comparison": "Comparison" },
+  "groups": [ { "religion": "judaism", "name": "Judaism", "href": "/topics/judaism", "topics": ["shema"] },
+              { "religion": "christianity", "name": "Christianity", "href": "/topics/christianity",
+                "topics": ["atonement", "shema", "trinity"] }, … ],
+  "topics": [ { "slug": "shema", "title": "The Shema", "kind": "doctrine", "religion": "judaism",
+                "also": ["christianity"], "summary": "The Shema is the declaration…",
+                "href": "/topics/judaism/shema", "version": "a41c…" }, … ] }</code></pre>
+<p><code>/topics/{slug}</code> is one topic: the same fields, the translated <code>kindName</code> and <code>religionName</code>, and its page as <code>blocks</code> — <code>heading</code> (with <code>level</code>, 2 for a section), <code>paragraph</code>, <code>item</code> (a list item, with <code>depth</code> from 0) and <code>rule</code>. Each block's text is <code>runs</code>: <code>text</code>, then <code>bold</code>, <code>italic</code> or <code>code</code> when set, and <code>link</code>. A run whose text is <code>"\n"</code> is a line break within the paragraph. A link's <code>href</code> is site-relative for the site's own pages; a reader link also carries its <code>ref</code> (link format, e.g. <code>DEU.6.4-9</code>, <code>Q.2.163</code>) and, when it names one, the edition <code>src</code> (<code>q-en</code>), so it can be opened without parsing the URL.</p>
+<pre><code>{ "slug": "shema", "title": "The Shema", …, "kindName": "Doctrine", "religionName": "Judaism",
+  "blocks": [ { "type": "paragraph", "runs": [ { "text": "Summary.", "bold": true }, { "text": " The Shema is… (" },
+                { "text": "Deuteronomy 6:4", "link": { "href": "/reader?c1.ref=DEU.6.4", "ref": "DEU.6.4" } }, … ] },
+              { "type": "heading", "level": 2, "runs": [ { "text": "The text" } ] },
+              { "type": "item", "depth": 0, "runs": [ … ] } ] }</code></pre>
+<p><code>version</code> changes whenever what is served for a topic does — its draft, or how drafts are read (the index's, whenever any does), so a client keeping copies for offline reading can tell which are stale from the index alone. It is also the <code>ETag</code>; send it back as <code>If-None-Match</code> for a 304. 404 <code>unknown_topic</code> for a slug that is not there.</p>
+
 <h2 id="formats">Formats</h2>
 <p><code>?format=json</code> (default) or <code>?format=xml</code>; the query parameter wins, otherwise an <code>Accept: application/xml</code> header is honoured. XML is the corpus's own <code>&lt;chapter&gt;</code> element under <code>http://religioustext.org/schema/1.0</code> — a valid subtree of <code>religious-text.xsd</code>, the same bytes you would cut out of the bulk download, with this site's reading-order attributes removed. It is available for single passages only; <code>/passages</code> and <code>/texts</code> are JSON. The attestation rides inside the document as a processing instruction before the element — <code>&lt;?common-root-attestation alg="…" kid="…" canon="…" corpus="…" minted="…" app="…" tag="…"?&gt;</code> — so a saved file is self-validating; validators ignore it and the element stays a pure schema subtree. Plain text answers 501 until the display modes ship.</p>
 

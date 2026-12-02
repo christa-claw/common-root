@@ -198,6 +198,100 @@ public final class SourceCatalog {
         return out;
     }
 
+    /** One commentary offered for an edition: the commentary's row, the edition
+     *  it is keyed to (the open edition itself, or a relative in its lineage),
+     *  and how far that edition is from the open one — 0 = the edition itself,
+     *  n = n generations up or down the family tree. */
+    public record CommentaryMatch(String[] commentary, String[] keyedTo, int distance) { }
+
+    /**
+     * The commentaries that belong with an edition: those keyed to the edition
+     * itself, then those keyed to its relatives, nearest generation first —
+     * ancestors and descendants alike, so the KJV's commentaries are offered on
+     * the Geneva it revised and on the RV/ASV/WEB that revised it. Within one
+     * distance, commentaries in the edition's own language come first, then
+     * catalog order. Each commentary appears once, at its nearest edition.
+     *
+     * <p>Only ATTESTED lineage links are walked, and the walk never passes
+     * through an original-language witness ({@code @original}: WLC, TR): every
+     * translation stands on those, so going through them would offer the whole
+     * rabbinic shelf on every Christian Bible and vice versa. An original itself
+     * is offered only the commentaries keyed to it.
+     *
+     * @param anEditionId the open edition (nullable)
+     * @param theKeyedTo  commentary abbreviation (any case) -> the edition
+     *                    abbreviations it is written against (any case)
+     * @return the matches, never null; empty for an unknown or non-Bible id
+     */
+    public List<CommentaryMatch> commentariesFor(final String anEditionId,
+                                                 final java.util.Map<String, List<String>> theKeyedTo) {
+        final List<CommentaryMatch> out = new ArrayList<>();
+        final SourceRow edition = SourceRow.of(byId(anEditionId));
+        if (edition == null || !edition.isBible() || theKeyedTo == null || theKeyedTo.isEmpty()) return out;
+
+        // Editions to look under, nearest first: the edition, then generation by
+        // generation the attested ancestors and descendants, originals excluded.
+        final List<String[]> editions = new ArrayList<>();
+        final List<Integer> distances = new ArrayList<>();
+        editions.add(byId(anEditionId));
+        distances.add(0);
+        if (!edition.isOriginal()) {
+            final List<List<Rung>> up = attestedNonOriginal(lineageGenerationsOf(anEditionId));
+            final List<List<Rung>> down = attestedNonOriginal(descendantGenerationsOf(anEditionId));
+            for (int g = 0; g < Math.max(up.size(), down.size()); g++) {
+                for (final List<List<Rung>> side : List.of(up, down)) {
+                    if (g >= side.size()) continue;
+                    for (final Rung r : side.get(g)) { editions.add(r.row()); distances.add(g + 1); }
+                }
+            }
+        }
+
+        // Invert the map once: edition abbreviation (lower) -> commentary abbreviations.
+        final java.util.Map<String, List<String>> byEdition = new java.util.HashMap<>();
+        theKeyedTo.forEach((comm, eds) -> {
+            if (comm == null || eds == null) return;
+            for (final String ed : eds)
+                if (ed != null && !ed.isBlank())
+                    byEdition.computeIfAbsent(ed.trim().toLowerCase(java.util.Locale.ROOT), k -> new ArrayList<>())
+                             .add(comm.trim().toLowerCase(java.util.Locale.ROOT));
+        });
+
+        final Set<String> claimed = new HashSet<>();
+        final String lang = edition.language();
+        for (int i = 0; i < editions.size(); i++) {
+            final SourceRow ed = SourceRow.of(editions.get(i));
+            if (ed == null || ed.abbreviation() == null) continue;
+            final List<String> wanted = byEdition.get(ed.abbreviation().toLowerCase(java.util.Locale.ROOT));
+            if (wanted == null) continue;
+            final List<CommentaryMatch> same = new ArrayList<>(), other = new ArrayList<>();
+            for (final String[] row : rows) {                       // catalog order
+                final SourceRow c = SourceRow.of(row);
+                if (!"commentary".equals(c.type()) || c.abbreviation() == null || c.id() == null) continue;
+                if (!wanted.contains(c.abbreviation().toLowerCase(java.util.Locale.ROOT))) continue;
+                if (!claimed.add(c.id())) continue;
+                (lang.equals(c.language()) ? same : other)
+                    .add(new CommentaryMatch(row, editions.get(i), distances.get(i)));
+            }
+            out.addAll(same);
+            out.addAll(other);
+        }
+        return out;
+    }
+
+    /** The generations with only attested, non-original rungs kept; a
+     *  generation left empty ends the walk there, since what lies beyond it
+     *  was reached only through an original. */
+    private static List<List<Rung>> attestedNonOriginal(final List<List<Rung>> theGenerations) {
+        final List<List<Rung>> out = new ArrayList<>();
+        for (final List<Rung> gen : theGenerations) {
+            final List<Rung> kept = gen.stream()
+                .filter(r -> r.attested() && !SourceRow.of(r.row()).isOriginal()).toList();
+            if (kept.isEmpty()) break;
+            out.add(kept);
+        }
+        return out;
+    }
+
     /** Companion translations attached to a base text — the Qur'an/hadith
      *  translations whose @baseText is {@code baseId}. Mirrors the loops in
      *  {@code setCompanion} and {@code translationFlags}. Empty when baseId is null. */

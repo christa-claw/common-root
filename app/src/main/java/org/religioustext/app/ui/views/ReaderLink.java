@@ -47,7 +47,41 @@ public final class ReaderLink {
     /** Hard cap on highlight spans one column may request (abuse guard). */
     public static final int MAX_HIGHLIGHTS = 12;
 
+    /** The Qur'an base edition, which a src-less Qur'an reference opens in. */
+    public static final String QURAN_BASE = "q-ar";
+
     private ReaderLink() { }
+
+    /**
+     * The edition a column opens in when its link names none, or names one that does
+     * not exist: the Qur'an base for a Qur'an reference, otherwise the default Bible.
+     * So a hand-written {@code ?c1.ref=JHN.3.16} opens in the reader's own Bible and
+     * {@code ?c1.ref=Q.2.255} in the Qur'an, never one scripture's verse in another's text.
+     *
+     * @param aRef          the column's reference, or {@code null} when it has none
+     * @param aDefaultBible the signed-in user's preferred Bible, else the system
+     *                      default (a Bible in the interface language, else NIV)
+     * @return the source token to open
+     * @since 1.2.0
+     */
+    public static String fallbackToken(final Ref aRef, final String aDefaultBible) {
+        return aRef != null && aRef.quran() ? QURAN_BASE : aDefaultBible;
+    }
+
+    /**
+     * The {@code companion} value a column opens with. A Qur'an column the link did not
+     * name shows its translation beneath the Arabic: whoever wrote {@code ?c1.ref=Q.2.255}
+     * asked for the passage, not for the Arabic alone. Otherwise the link's own value.
+     *
+     * @param aSpec        the parsed column
+     * @param theNamedFlag whether the link named an edition that exists
+     * @return the companion value to apply; {@code 0} means none
+     * @since 1.2.0
+     */
+    public static int companionFor(final ColSpec aSpec, final boolean theNamedFlag) {
+        if (aSpec.companion > 0 || theNamedFlag) return aSpec.companion;
+        return aSpec.ref != null && aSpec.ref.quran() ? 1 : 0;
+    }
 
     /** A canonical scripture reference, optionally a RANGE. For a Bible ref
      *  {@code unit} is the USFM book code and (a, b) = (chapter, verse); for the

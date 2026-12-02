@@ -85,6 +85,79 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-02
+
+A minor release for Topics, on the website, in the API and in the phone app
+(app 1.2.0).
+
+### Added
+- **Topics.** `/topics` sets out core ideas of the faiths through the
+  scriptures: what the traditions share, then where they differ, each
+  position with the passages its holders read, attributed and never in the
+  site's own voice. Grouped by religion (Judaism, Christianity, Islam, Across
+  traditions) at `/topics/<religion>/<slug>`; a topic may also be listed
+  under other religions (the Shema under Judaism and Christianity). Seven
+  drafts: the Shema, Atonement, the Trinity, Sunni and Shia, Tawhid, the
+  Five Pillars of Islam and the Messiah. Linked from the header and the home
+  page, in all 14 languages.
+- **Topics in the phone app (app 1.2.0).** The ¶ beside the search lens in
+  the reader opens Topics, grouped by religion as on the site (the Shema also
+  under Christianity, labelled with its home). A topic is drawn natively in
+  the reader's look; a Bible or Qur'an reference opens the chapter at the
+  verse, in the edition being read when it is of that scripture, else the one
+  the link names. The list and every topic opened are kept on the phone, so
+  they read without a signal, with a quiet note saying so; a newer version on
+  the server replaces the kept copy.
+- **Topics API.** `GET /api/v1/topics` (every topic and its groups, names in
+  `?lang=`) and `GET /api/v1/topics/{slug}` (the page as headings,
+  paragraphs and list items of styled text runs; reader links carry `ref` and
+  `src`). Each topic has a `version`, also the `ETag`.
+- **A commentary beside the reader.** A Commentary button on a Bible column
+  opens a commentary written against that edition (or a related one) beside
+  it, scrolling with it.
+- **`GET /api/v1/search`** for API clients and the phone app: the reader's
+  search, verses and approved public comments, with matches marked.
+- **Search and grouped pickers in the phone app (app 1.2.0).** The magnifier
+  in the reader header searches every edition and the public comments, as the
+  website's search does. The book and translation pickers are grouped into
+  sections (testaments, tens of surahs; editions by kind or language) with a
+  filter box, instead of one long list.
+- **Info pages for the Glossa Ordinaria (GLOSSA), the Patriarchal Text of
+  1904 (BYZ1904) and the Robinson–Pierpont Byzantine Textform (GRCMT)**, in
+  all 14 languages.
+- **Info pages for five more editions**, in all 14 languages: the Jewish
+  Publication Society's 1917 Holy Scriptures (JPS1917) and Isaac Leeser's 1853
+  Bible (LEE); the American Standard Version with its New Testament conformed
+  to the Byzantine text (ASVBT); the English Darby Bible of 1890 (DBYEN); and
+  the Majority Standard Bible (MSB).
+
+### Fixed
+- **Topics: no stray line breaks.** A line of a draft that began with an
+  italic word or title (*shema*, *Institutes*) broke the paragraph there, as
+  the labelled lines (*Held by:*, *Sources:*) are meant to; seven such breaks
+  on five topic pages now run on.
+- **The English Qurans say "God" where the printed text does.** The digital
+  feed had put "Allah" in place of "God" throughout Pickthall and Yusuf Ali
+  ("there is no Allah save Him"); both are restored to the printed wording
+  of 1930 and 1934, in the corpus image deployed with this release.
+- **Phone app: the last row of a picker is no longer hidden** behind the
+  system bar, and the book look is for signed-in readers only, as on the
+  website (a guest could choose it in the View sheet).
+- **Finnish edition pages say "kreikankielinen" for a text in Greek**, not
+  "kreikkalainen", and no longer capitalise words mid-sentence ("psalmi 23"),
+  across 25 pages.
+
+### Changed
+- **A reader link without an edition opens in the reader's own.**
+  `/reader?c1.ref=JHN.1.1` already opened in the signed-in reader's default
+  Bible (else one in the interface language, else the NIV). Now a Qur'an
+  reference with no edition, `/reader?c1.ref=Q.112.1`, opens in the Qur'an,
+  with its translation beneath, instead of in a Bible. `docs/link-format.md`
+  documents it: `src` is optional.
+- **The app page no longer promises "side by side".** The phone shows other
+  editions under each verse, not in columns, so `/app`'s opening line drops
+  the phrase, in all 14 languages.
+
 ## [1.1.2] — 2026-11-26
 
 ### Added

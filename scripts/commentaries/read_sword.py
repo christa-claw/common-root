@@ -14,6 +14,11 @@ the same on-disk layout as a zText Bible:
   {ot,nt}.bzz  zlib blocks
   (older modules name them .czs/.czv/.czz)
 
+ModDrv RawCom (e.g. TFG) is the uncompressed variant: {ot,nt} holds the text
+and {ot,nt}.vss the index, 6 bytes per entry (offset u32, size u16), same
+entry numbering. SourceType GBF markup is mapped to the tags to_paragraphs
+already reads (see _gbf).
+
 Entry numbering follows the module's versification (data/sword_versification.json):
 per testament, 0 = module heading, 1 = testament heading, then for every book a
 book heading, and for every chapter a chapter heading followed by its verses.
@@ -59,6 +64,33 @@ def _files(zf: zipfile.ZipFile, testament: str) -> tuple[bytes, bytes, bytes] | 
     return None
 
 
+def _raw_files(zf: zipfile.ZipFile, testament: str) -> tuple[bytes, bytes] | None:
+    """RawCom: '<testament>' (text) and '<testament>.vss' (index)."""
+    names = set(zf.namelist())
+    vss = next((n for n in names if n.endswith(f"/{testament}.vss")), None)
+    if vss and vss[:-4] in names:
+        return zf.read(vss[:-4]), zf.read(vss)
+    return None
+
+
+_GBF_REF = re.compile(r"<FU>#?(.*?)\|?<Fu>", re.S)
+
+
+def _gbf(text: str) -> str:
+    """GBF (as CrossWire's TFG uses it) -> the HTML-ish tags to_paragraphs reads:
+    <FB>..<Fb> bold, <FI>..<Fi> italic, <FU>#Mt 1:1 Ga 3:16|<Fu> a reference list,
+    a blank line a paragraph break. Other <XX> GBF codes are dropped."""
+    text = text.replace("&", "&amp;")
+    def ref(m):
+        refs = re.sub(r"\s+(?=[1-3]?[A-Z][a-z]* \d)", "; ", m.group(1).strip())
+        return f'<scripRef passage="{refs}">{refs}</scripRef>'
+    text = _GBF_REF.sub(ref, text)
+    text = text.replace("<FB>", "<b>").replace("<Fb>", "</b>").replace("<FI>", "<i>").replace("<Fi>", "</i>")
+    text = re.sub(r"<(?!/?(?:b|i|scripRef|br)\b)[A-Z][A-Za-z0-9]{1,3}>", "", text)
+    text = re.sub(r"\r?\n[ \t]*\r?\n", "<br/>", text)
+    return re.sub(r"\s*\r?\n\s*", " ", text)
+
+
 def _decode(raw: bytes, encoding: str) -> str:
     """Entry by entry: a conf that says UTF-8 is not proof (DutKant declares
     UTF-8 and stores Dutch diacritics as Latin-1), and one that says nothing
@@ -96,11 +128,20 @@ def read(work_dir: Path) -> tuple[Commentary, dict]:
              "licences": [conf.get("DistributionLicense", "")], "description": conf.get("Description", ""),
              "entries": 0, "linked": 0}
 
+    gbf = (conf.get("SourceType") or "").upper() == "GBF"
     for testament in ("ot", "nt"):
-        files = _files(zf, testament)
-        if not files:
+        raw_files = _raw_files(zf, testament) if drv == "rawcom" else None
+        files = _files(zf, testament) if not raw_files else None
+        if not files and not raw_files:
             continue
-        bzs, bzv, bzz = files
+        if raw_files:                            # RawCom: one flat block, 6-byte index
+            rtext, bzv = raw_files
+            bzs, bzz = struct.pack("<III", 0, 0, len(rtext)), b""
+            ventries = len(bzv) // 6
+            bzv = b"".join(struct.pack("<IIH", 0, *struct.unpack_from("<IH", bzv, i * 6)) for i in range(ventries))
+        else:
+            bzs, bzv, bzz = files
+            rtext = None
         books = versification(v11n)[testament]
         layout = _layout(books)
         rec = 12 if drv == "zcom4" else 10
@@ -112,6 +153,8 @@ def read(work_dir: Path) -> tuple[Commentary, dict]:
         cache: dict[int, bytes] = {}
 
         def block(n: int) -> bytes:
+            if rtext is not None:
+                return rtext
             if n not in cache:
                 off, size, _uc = struct.unpack_from("<III", bzs, n * 12)
                 cache.clear() if len(cache) > 8 else None
@@ -140,6 +183,8 @@ def read(work_dir: Path) -> tuple[Commentary, dict]:
                 prev_key = None
                 continue
             text = _decode(raw, enc).strip("\x00 \r\n")
+            if gbf:
+                text = _gbf(text)
             facts["entries"] += 1
             code = OSIS_TO_USFM.get(books[bi][1])
             if not code:

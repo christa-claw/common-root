@@ -40,7 +40,7 @@ Each column `K` (1-based) uses the prefix `cK.`:
 
 | Param          | Required | Values                                              | Meaning                                  |
 |----------------|----------|-----------------------------------------------------|------------------------------------------|
-| `cK.src`       | yes      | a source token (below)                              | Which text the column shows.             |
+| `cK.src`       | no       | a source token (below)                              | Which text the column shows. Omit it and the column opens in the reader's default (see *Default edition*). |
 | `cK.ref`       | no       | a reference (below)                                 | Where to open. Omit to start at the top. |
 | `cK.mode`      | no       | `original` `continuous` `chapters` `verses` `titles`| Display mode. Defaults to `verses`.      |
 | `cK.order`     | no       | `canon` (default) / `chrono` / `tanakh`             | Reading order.                           |
@@ -51,6 +51,22 @@ Each column `K` (1-based) uses the prefix `cK.`:
 
 The **source token implies the column type**, so no separate type parameter is
 needed.
+
+### Default edition
+
+A column needs a `src` or a `ref`. Leave `src` out and the reader picks the
+edition, so the same link opens in each reader's own Bible:
+
+    /reader?c1.ref=JHN.1.1
+
+| The `ref` is… | The column opens in… |
+|---|---|
+| a Bible reference, or none | the signed-in reader's default Bible (Preferences), else a Bible in the interface language, else the NIV |
+| a Qur'an reference (`Q.…`) | the Arabic Qur'an (`q-ar`), with its translation shown beneath (as `companion=1`) |
+
+An unknown `src` token is treated the same way. Hand-written links to
+passages, such as the ones on topic pages, should leave `src` out unless the
+point is a particular edition (a translation difference, say).
 
 ---
 
@@ -69,8 +85,8 @@ families:
 | Hadith | `buk-ar` / `buk-en`, likewise `mus` `abd` `tir` `nas` `ibm` `mal` `naw` `qud` `deh` | per-edition tokens: `<collection>-ar` is the Arabic matn base, `<collection>-en` its English translation (companion of the base) |
 | LDS standard works | `bom` `dc` `pgp` | |
 
-`comments` remains reserved. An unknown token falls back to the reader's
-default Bible rather than failing.
+`comments` remains reserved. An unknown token falls back to the default
+edition (see *Default edition*) rather than failing.
 
 These links are emitted by the app itself, not only hand-authored: the reader
 toolbar's Copy-link, comment permalinks, and — since 2026-07-24 — every card

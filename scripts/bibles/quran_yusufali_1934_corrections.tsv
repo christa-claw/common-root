@@ -1,0 +1,17 @@
+# Yusuf Ali Quran (alquran.cloud "en.yusufali") -> 1934 printed text: words the
+# feed lower-cased. Applied by scripts/bibles/03_ingest_quran.py after
+# apply_yusufali_1934 has turned every "Allah" of the feed back into "God".
+# Checked against the 1934 Lahore printing
+#   https://archive.org/details/the-holy-quran-translation-and-commentary
+# and the 3rd edition, 1938
+#   https://archive.org/details/TheHolyQuranAbdullahYusufAli1938
+# Columns as in quran_pickthall_1930_corrections.tsv.
+surah	ayah	occurrence	from	to	source_context
+2	133	1	god	God	d: "We shall worship Thy god and the god of thy 
+2	133	2	god	God	 worship Thy god and the god of thy fathers, of 
+11	61	1	god	God	 Allah: ye have no other god but Him. It is He W
+20	98	1	god	God	But the god of you all is the O
+22	34	1	god	God	(fit for food). But your god is One God: submit 
+40	37	1	god	God	at I may mount up to the god of Moses: But as fa
+73	9	1	god	God	nd the West: there is no god but He: take Him th
+114	3	1	god	God	The god (or judge) of Manki

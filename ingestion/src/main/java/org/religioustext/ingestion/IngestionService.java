@@ -183,14 +183,17 @@ public class IngestionService {
         final ExecutorService crawlPool =
             Executors.newFixedThreadPool(MAX_CRAWL_THREADS);
 
-        // Determine canonical order and testament from book position
-        final int[] orderCounter = {0};
+        // Canonical order and testament from the book's position in the API's
+        // list — fixed before submitting, not counted inside the pool, where
+        // five threads could take numbers out of order
+        final AtomicInteger missingVerses = new AtomicInteger(0);
 
-        books.forEach(book -> crawlPool.submit(() -> {
+        for (int i = 0; i < books.size(); i++) {
+          final Map<String, Object> book = books.get(i);
+          final int order = i + 1;
+          crawlPool.submit(() -> {
             final String bookId   = (String) book.get("id");
             final String bookName = resolveBookName(bookId, (String) book.get("name"));
-            final int    order;
-            synchronized (orderCounter) { order = ++orderCounter[0]; }
             final String testament = order <= 39 ? "OT" : "NT";
 
             try {
@@ -203,6 +206,8 @@ public class IngestionService {
                 final List<ParsedChapter> chapters = rawChapters.stream()
                     .map(parser::parseChapter)
                     .toList();
+                missingVerses.addAndGet(chapters.stream()
+                    .mapToInt(c -> c.missing().size()).sum());
 
                 queue.put(new CrawledBook(
                      bookName, null, order, testament, chapters, 0, bookId));
@@ -215,7 +220,8 @@ public class IngestionService {
             } finally {
                 MDC.clear();
             }
-        }));
+          });
+        }
 
         crawlPool.shutdown();
         crawlPool.awaitTermination(2, TimeUnit.HOURS);
@@ -228,6 +234,10 @@ public class IngestionService {
         final long elapsed = System.currentTimeMillis() - startMs;
         log.info("Ingestion complete: {} — {} verses, {} crawl errors, {} insert errors, {}ms"
             , documentId, totalVerses.get(), crawlErrors.get(), insertErrors.get(), elapsed);
+        if (missingVerses.get() > 0) {
+            log.warn("{}: {} verses the API counts were not found — see the per-chapter"
+                + " warnings above", documentId, missingVerses.get());
+        }
 
         return documentId;
     }

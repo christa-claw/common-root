@@ -7,6 +7,7 @@ import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.IFrame;
@@ -32,6 +33,7 @@ import org.religioustext.app.model.DisplayOptions;
 import org.religioustext.app.model.DisplayOptions.OrderMode;
 import org.religioustext.app.model.SourceColumn;
 import org.religioustext.app.model.VerseRef;
+import org.religioustext.app.ui.views.reader.CommentaryEditions;
 import org.religioustext.app.ui.views.reader.SourceCatalog;
 import org.religioustext.app.ui.views.reader.SourceRow;
 import org.religioustext.app.service.AudioIndexService;
@@ -1002,6 +1004,71 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
         aState.rungTexts.clear();
         aState.rungWords.clear();
         updateRungButtons(aState);
+        updateCommentaryButton(aState, selectedId);
+    }
+
+    /** Show the Commentary button when the column's edition, or a relative of it,
+     *  has a commentary keyed to it; with one match the button opens it, with
+     *  several it opens a menu to choose from, nearest edition first. */
+    private void updateCommentaryButton(final ColState aState, final String anEditionId) {
+        aState.commentaries = catalog.commentariesFor(anEditionId, CommentaryEditions.map());
+        if (aState.commentaryBtn == null) return;
+        final boolean any = !aState.commentaries.isEmpty();
+        aState.commentaryBtn.setVisible(any);
+        aState.commentaryBtn.setTooltipText(t("reader.commentary.open"));
+        final ContextMenu menu = aState.commentaryMenu;
+        if (menu == null) return;
+        menu.removeAll();
+        if (aState.commentaries.size() > 1) {
+            menu.setTarget(aState.commentaryBtn);
+            for (final SourceCatalog.CommentaryMatch m : aState.commentaries)
+                menu.addItem(commentaryLabel(m), e -> openCommentaryBeside(aState, m.commentary()));
+        } else {
+            menu.setTarget(null);
+        }
+    }
+
+    /** "MHC — Matthew Henry's Complete Commentary", plus "· on KJV" when the
+     *  commentary is keyed to a relative rather than to the open edition. */
+    private String commentaryLabel(final SourceCatalog.CommentaryMatch aMatch) {
+        final SourceRow c = SourceRow.of(aMatch.commentary());
+        final StringBuilder b = new StringBuilder();
+        if (c.abbreviation() != null) b.append(c.abbreviation()).append(" \u2014 ");
+        b.append(c.name() != null ? c.name() : c.id());
+        if (aMatch.distance() > 0) {
+            final SourceRow ed = SourceRow.of(aMatch.keyedTo());
+            b.append(" \u00B7 ").append(t("reader.commentary.keyedTo", ed.abbreviation()));
+        }
+        return b.toString();
+    }
+
+    /** Open a commentary in a new column directly to the right of a Bible column,
+     *  both synced, at the Bible column's current chapter — so the commentary
+     *  scrolls with the Bible verse by verse from there on. */
+    private void openCommentaryBeside(final ColState aBible, final String[] aCommentary) {
+        if (aBible == null || aCommentary == null) return;
+        final int idx = states.indexOf(aBible);
+        final ColState st = addColumn(idx < 0 ? -1 : idx + 1);
+        trackEvent("column-add", "columns", states.size(), "via", "commentary");
+        trackEvent("commentary-open", "edition", editionLabel(aBible),
+                   "commentary", aCommentary.length > 2 ? aCommentary[2] : "");
+        // Make the Bible the shared position, so the new synced column opens where
+        // the reader is now rather than wherever another synced column last was.
+        setColumnSync(aBible, true);
+        final String book = aBible.currentBookName();
+        if (book != null && aBible.col.getSourceId() != null) {
+            currentBook    = book;
+            currentChapter = aBible.visibleChapter;
+            currentSeq     = queryService.seqForBookChapter(
+                aBible.col.getSourceId(), aBible.order(), currentBook, currentChapter);
+        }
+        setColumnSync(st, true);
+        selectSource(st, aCommentary);   // a synced pick opens at the shared chapter
+        if (book != null && st.col.getSourceId() != null && queryService.seqForBookChapter(
+                st.col.getSourceId(), st.order(), book, aBible.visibleChapter) < 0)
+            Notification.show(t("reader.commentary.notHere"));
+        st.scrollRoot.getElement().executeJs(
+            "this.scrollIntoView({behavior:'smooth', block:'nearest', inline:'nearest'})");
     }
 
     /** Verse-granular = the modes that show verses as addressable units
@@ -1323,13 +1390,15 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
 
         for (final ReaderLink.ColSpec spec : aParsed.cols) {
             final ColState st  = addColumn(-1);
-            // The named edition, else the user's preferred Bible, else NIV — so
-            // src-less links (?c1.ref=JHN.3) and unknown tokens still open a
-            // readable column instead of an empty one.
+            // The named edition, else the default for the reference's scripture —
+            // so src-less links (?c1.ref=JHN.3, ?c1.ref=Q.2.255) and unknown
+            // tokens still open a readable column instead of an empty one.
             String[] sel = spec.src == null ? null : sourceByToken(spec.src);
-            if (sel == null) sel = sourceByToken(defaultBibleToken());
+            final boolean named = sel != null;
+            if (sel == null) sel = sourceByToken(ReaderLink.fallbackToken(spec.ref, defaultBibleToken()));
             if (sel == null) sel = sourceByToken("niv");
             if (sel == null) continue;                   // no fallback exists -> empty column
+            final int companion = ReaderLink.companionFor(spec, named);
 
             // Order first, so the book list and seq lookups use it.
             st.orderSelect.setValue(spec.order != null ? spec.order : OrderMode.CANONICAL);
@@ -1346,7 +1415,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
                     m = DisplayOptions.DisplayMode.CHAPTERS_VERSES;   // clamp to the trimmed set
                 st.modeSelect.setValue(m);
             }
-            if (spec.companion > 0 && st.companionId != null) {
+            if (companion > 0 && st.companionId != null) {
                 st.showCompanion = true;
                 st.companionToggle.setIcon(VaadinIcon.EYE.create());
                 st.companionToggle.getStyle().set("color", "var(--lumo-primary-color)");
@@ -1356,8 +1425,8 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             // Bible columns have no companionId; there the token names how many
             // lineage generations open beneath each verse (clamped to what the
             // edition actually has).
-            if (spec.companion > 0 && st.companionId == null && !st.lineage.isEmpty()) {
-                st.rungDepth = Math.min(spec.companion, st.totalRungs());
+            if (companion > 0 && st.companionId == null && !st.lineage.isEmpty()) {
+                st.rungDepth = Math.min(companion, st.totalRungs());
                 updateRungButtons(st);
                 updateAttribution(st);
             }
@@ -2224,6 +2293,23 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
         });
         styleNumeralsToggle(aState);
 
+        // Commentary: opens the commentary keyed to this edition (or a relative)
+        // beside the column, synced. Hidden until updateCommentaryButton finds one.
+        final Button commentaryBtn = new Button(VaadinIcon.NOTEBOOK.create());
+        commentaryBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+        commentaryBtn.setTooltipText(t("reader.commentary.open"));
+        commentaryBtn.getElement().setAttribute("aria-label", t("reader.commentary.open"));
+        commentaryBtn.setVisible(false);
+        aState.commentaryBtn = commentaryBtn;
+        final ContextMenu commentaryMenu = new ContextMenu();
+        commentaryMenu.setOpenOnClick(true);
+        aState.commentaryMenu = commentaryMenu;
+        commentaryBtn.addClickListener(e -> {
+            if (aState.commentaries.size() == 1)
+                openCommentaryBeside(aState, aState.commentaries.get(0).commentary());
+            // more than one: the menu (targeted at this button) opens on the click
+        });
+
         final Button syncBtn = new Button(VaadinIcon.LINK.create());
         syncBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
         syncBtn.setTooltipText(t("tooltip.sync"));
@@ -2269,7 +2355,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
         sourceGroup.getStyle().set("display", "flex").set("align-items", "center")
             .set("flex", "1 1 100px").set("min-width", "0");
         sourceCombo.getStyle().set("min-width", "64px");
-        header.add(langCombo, sourceGroup, modeSelect, orderSelect, translationSelect, companionToggle, rungMore, rungLess, commentsToggle, xrefsToggle, strongsToggle, numeralsToggle, syncBtn, removeBtn);
+        header.add(langCombo, sourceGroup, modeSelect, orderSelect, translationSelect, companionToggle, rungMore, rungLess, commentsToggle, xrefsToggle, strongsToggle, numeralsToggle, commentaryBtn, syncBtn, removeBtn);
         return header;
     }
 

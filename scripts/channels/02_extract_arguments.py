@@ -28,21 +28,88 @@ TRANSCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(o
 OUTPUT_FILE     = os.path.join(TRANSCRIPTS_DIR, "arguments.json")
 
 # Map channel folder names to tradition
+# The channel's own perspective, which the extraction prompt states twice: once
+# to frame the excerpt and once as the SANITY CHECK against inversion ("the
+# speaker argues from a {tradition} perspective"). A channel missing here
+# resolves to "Unknown", and that sanity check then reads "from a Unknown
+# perspective" — the anti-inversion guard silently disabled. That is how 58% of
+# the ledger (52,831 entries across 20 channels, measured 2026-11-30) came to be
+# extracted without it, Alpha & Omega and Belle Liu among them: the two channels
+# whose inversions cost the most to clean up.
+#
+# CANONICAL. 05_generate_arguments_sql.py carries a second, divergent copy that
+# is stale; it is legacy (only scripts/automation/legacy/weekly_transcripts.sh
+# calls it). Add new channels HERE. Keep it in step with channels.properties:
+# the key is the channel's FOLDER name under transcripts/, not its handle.
 CHANNEL_TRADITION = {
+    # Islamic perspective
     "Dr Zakir Naik":              "Islamic",
     "Ali Dawah":                  "Islamic",
     "DUS Dawah":                  "Islamic",
     "Mohammed Hijab":             "Islamic",
+    "DawahWise":                  "Islamic",
+    "Let the Quran Speak":        "Islamic",
+    "DAWAH BRO'S PODCAST":        "Islamic",
+    # Istanbul-based; 108 Qur'an refs to 27 biblical, and the summaries recite
+    # the Qur'an and speak of "Prophet Ibrahim" and "Prophet Muhammad".
+    "Towards Eternity":           "Islamic",
+
+    # Christian perspective
     "Apologetics Roadshow":       "Christian",
     "GodLogic Apologetics":       "Christian",
     "Hatun Tash DCCI Ministries": "Christian",
-    "Shamounian Explains":        "Christian",
-    "JihadWatchVideo":            "Critical",
-    "Raymond Ibrahim":            "Critical",
+    # The main DCCI channel (3,077 carded videos) was missing while the
+    # six-video Hatun Tash folder above was mapped. Christian apologetics
+    # addressed to Islam: Haggai 2 against the Muhammad reading, John 5 on the
+    # Son of God. Spotted 2026-11-30.
+    "DCCI Ministries":            "Christian",
     "Vlad Savchuk":               "Christian",
     "Apologia Studios":           "Christian",
-    "SO BE IT":                   "Christian",
     "One God One Truth HQ":       "Christian",
+    "Alpha & Omega Ministries":   "Christian",
+    "Bible Thinker":              "Christian",
+    "Elijah Johnson Apologetics": "Christian",
+    "Cross Examined":             "Christian",
+    "Theological Apologia":       "Christian",
+    "Bob of Speaker's Corner":    "Christian",
+    "Christ Over ALL":            "Christian",
+    "Belle Liu":                  "Christian",
+    "Pointing To JesusChrist":    "Christian",
+    "Maybe God Podcast":          "Christian",
+    "The Crucible":               "Christian",
+    "Jay Dyer":                   "Christian",
+
+    # Messianic Jewish. One new value as of 2026-11-30, and the stored tradition
+    # reaches MySQL through DataSeeder, so revert these to "Christian" if the
+    # vocabulary is meant to stay closed. The corpus holds NO Jewish, Mormon or
+    # LDS channels (checked 2026-11-30) — do not add those values speculatively,
+    # even though the reader carries the LDS standard works as TEXTS.
+    #
+    # Why the distinction earns its place: the method here is Tanakh -> Yeshua
+    # addressed to Jewish readers, and it argues against rabbinic readings from
+    # inside the family rather than from outside it. "Christian" tells the model
+    # the wrong thing about who is objecting to whom.
+    "ONE FOR ISRAEL Ministry":    "Messianic Jewish",
+    # 89 "Yeshua" and 66 "Messianic" across 947 cards (16.4%, against 2.1% for
+    # the next channel down): testimony of faith in Yeshua, and the continuity of
+    # rabbinic Judaism challenged via Boyarin. Was mapped "Christian".
+    "SO BE IT":                   "Messianic Jewish",
+    # The maintainer's call, 2026-11-30, from knowing the channel — NOT from the
+    # summaries, which carry zero Yeshua or Messianic language. That absence is
+    # not evidence against it: the channel's subject is political advocacy
+    # (Zionism, the Talmud, the right of return), so a Messianic HOST produces no
+    # Messianic scripture summaries. A keyword scan cannot see this, so do not
+    # "correct" it back on that basis.
+    "Israel Advocacy":            "Messianic Jewish",
+
+    # Cross-tradition / debate format: attributing either side to the channel is
+    # wrong by construction (see docs/argument-analysis-queue.md).
+    "Modern Day Debate":          "Multi",
+
+    # Critical / secular analysis
+    "JihadWatchVideo":            "Critical",
+    "Raymond Ibrahim":            "Critical",
+    # "Shamounian Explains" removed 2026-10-25 with the channel; key dropped.
 }
 
 # Bible book name -> API.Bible code

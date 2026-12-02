@@ -6,8 +6,8 @@ _研读塑造我们世界的文本。_
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.1.2 |
-| Generated | 2026-11-26 |
+| Version | 1.2.0 |
+| Generated | 2026-12-02 |
 <!-- /AUTOGEN:meta -->
 
 ## 这是什么
@@ -179,7 +179,7 @@ Version，后者修订自 Revised Version，再往上是英王钦定本（KJV）
 | `bible-lxx-1851` | grc | 45 | 26219 |
 | `bible-nasb-2020` | en | 66 | 31073 |
 | `bible-nbla` | es | 66 | 31090 |
-| `bible-niv-2011` | en | 66 | 30752 |
+| `bible-niv-2011` | en | 66 | 31087 |
 | `bible-pddpt` | es | 66 | 31078 |
 | `bible-ru-synodal` | ru | 77 | 37027 |
 | `bible-rv-1885` | en | 80 | 36873 |
@@ -290,7 +290,7 @@ Version，后者修订自 Revised Version，再往上是英王钦定本（KJV）
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_163 translations, 2,196,490 verses total._
+_163 translations, 2,196,825 verses total._
 <!-- /AUTOGEN:translations -->
 
 更多译本与传统——包括《古兰经》、各圣训集，以及多种语言的更多圣经版本——正在持续添加。

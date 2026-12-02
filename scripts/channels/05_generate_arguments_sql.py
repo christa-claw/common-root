@@ -29,6 +29,12 @@ PLATFORM_USER_ID = "usr-00000000-0000-7000-8000-000000000001"
 # Channels that host cross-tradition debates use "Multi" rather than
 # picking a single religion. This is stored in the comments table and
 # can be used for filtering in the UI.
+# STALE COPY - do not add channels here. The canonical map is
+# CHANNEL_TRADITION in 02_extract_arguments.py; this one diverged from it
+# and was missing eight channels as of 2026-11-30. This script is legacy
+# (only scripts/automation/legacy/weekly_transcripts.sh runs it), so the
+# duplicate is left in place rather than refactored untested - but if it is
+# ever revived, import the canonical map instead of editing this.
 CHANNEL_TRADITION = {
     # Islamic perspective
     "Dr Zakir Naik":              "Islamic",

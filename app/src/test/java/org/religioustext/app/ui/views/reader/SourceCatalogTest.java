@@ -202,4 +202,55 @@ class SourceCatalogTest {
         assertThat(c.lineageGenerationsOf("bible-x")).isNotEmpty();          // floor gives it the WLC
         assertThat(c.descendantGenerationsOf("bible-wlc")).isEmpty();        // but not the reverse
     }
+
+    // ── commentaries keyed to an edition and its relatives ──
+    private static String[] comm(final String anId, final String anAbbr, final String aLang) {
+        return new String[]{anId, anAbbr + " commentary", anAbbr, "ltr", "Public Domain", "", "commentary", aLang, ""};
+    }
+    private static String[] trOriginal() {
+        return new String[]{"bible-tr","Textus Receptus","tr","ltr","PD","","bible","grc","","","true"};
+    }
+    private static SourceCatalog commentaryCatalog() {
+        return new SourceCatalog(List.of(web(), asv(), rv(), kjv(), gnv(), trOriginal(),
+            comm("c-mhc", "MHC", "en"), comm("c-gnvn", "GNVN", "en"), comm("c-glossa", "GLOSSA", "la"),
+            comm("c-tr", "TRC", "en"), comm("c-unk", "LOOSE", "en")));
+    }
+    private static final java.util.Map<String, List<String>> KEYED = java.util.Map.of(
+        "MHC", List.of("KJV"), "GNVN", List.of("GNV"), "GLOSSA", List.of("VULC"), "TRC", List.of("TR"));
+
+    @Test
+    void commentariesForTheEditionItselfComeFirstThenNearestRelatives() {
+        final var m = commentaryCatalog().commentariesFor("bible-kjv", KEYED);
+        assertThat(m).extracting(x -> x.commentary()[2]).containsExactly("MHC", "GNVN");
+        assertThat(m).extracting(x -> x.distance()).containsExactly(0, 1);
+        assertThat(m.get(1).keyedTo()[2]).isEqualTo("gnv");
+    }
+
+    @Test
+    void commentariesWalkDescendantsToo() {
+        final var m = commentaryCatalog().commentariesFor("bible-gnv", KEYED);
+        assertThat(m).extracting(x -> x.commentary()[2]).containsExactly("GNVN", "MHC");
+        final var w = commentaryCatalog().commentariesFor("bible-web", KEYED);
+        assertThat(w).extracting(x -> x.commentary()[2]).containsExactly("MHC", "GNVN");
+        assertThat(w).extracting(x -> x.distance()).containsExactly(3, 4);
+    }
+
+    @Test
+    void commentariesNeverWalkThroughAnOriginal() {
+        // KJV and GNV both stand on TR; TR's own commentary is not offered on them,
+        // and an original is offered only what is keyed to it.
+        assertThat(commentaryCatalog().commentariesFor("bible-kjv", KEYED))
+            .extracting(x -> x.commentary()[2]).doesNotContain("TRC");
+        assertThat(commentaryCatalog().commentariesFor("bible-tr", KEYED))
+            .extracting(x -> x.commentary()[2]).containsExactly("TRC");
+    }
+
+    @Test
+    void commentariesEmptyForUnknownNonBibleOrUnmapped() {
+        final SourceCatalog c = commentaryCatalog();
+        assertThat(c.commentariesFor(null, KEYED)).isEmpty();
+        assertThat(c.commentariesFor("nope", KEYED)).isEmpty();
+        assertThat(c.commentariesFor("c-mhc", KEYED)).isEmpty();
+        assertThat(c.commentariesFor("bible-kjv", java.util.Map.of())).isEmpty();
+    }
 }

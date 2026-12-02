@@ -8,30 +8,71 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Parses API.Bible chapter JSON into our canonical verse/chapter model.
  *
- * API.Bible content is a tree of para/char/verse tags with text nodes.
- * Each text node carries a verseId attribute (e.g. "GEN.1.1").
- * We collect all text fragments per verseId to build clean verse text.
+ * <p>API.Bible content is a tree of {@code para}/{@code char}/{@code verse} tags
+ * with text nodes. A text node normally carries a {@code verseId} attribute
+ * (e.g. {@code GEN.1.1}); its text is appended to that verse.
  *
- * Section titles appear as para items with style "s", "s1", "s2", "ms".
+ * <p>A text node does NOT always carry one. The verse it belongs to is then
+ * taken from its paragraph: the last {@code verse} marker seen in that
+ * paragraph ({@code sid}), else the paragraph's own {@code vid} (API.Bible puts
+ * {@code vid} on a paragraph that continues a verse begun in an earlier one).
+ * Relying on {@code verseId} alone is what lost ~330 NIV verses: the 2026-05
+ * ingest kept no text from list headers/footers ({@code lh}/{@code lf}),
+ * indented and opening paragraphs ({@code pi1}/{@code po}) — Gen 10:1, Num
+ * 33:3–49, 2 Pet 1:1–2. See docs/notes/corpus-pipeline.md.
+ *
+ * <p>A bridged verse ({@code ROM.16.25-ROM.16.27}, or a marker {@code sid} of
+ * {@code ROM 16:25-27}) is stored on its FIRST number, the same rule the USFM
+ * converter applies; the later numbers simply do not appear.
+ *
+ * <p>Every chapter is checked against the {@code verseCount} the API reports for
+ * it, and the numbers it did not cover are returned in
+ * {@link ParsedChapter#missing()} (and logged) so a short ingest is loud.
+ *
+ * <p>Section titles appear as para items with style {@code s}, {@code s1},
+ * {@code s2}, {@code ms}, {@code mr}.
+ *
+ * @author Christa Claw
+ * @version 1.2.0-SNAPSHOT
+ * @since 0.1.0
  */
 @Component
 public class BibleApiParser {
 
     private static final Logger log = LoggerFactory.getLogger(BibleApiParser.class);
 
+    /** Last number in a reference part: {@code GEN.10.1} -> 1, {@code ROM 16:25} -> 25. */
+    private static final Pattern LAST_NUMBER = Pattern.compile("(\\d+)\\D*$");
+
+    /** Mutable state for one chapter's walk. */
+    private static final class ParseState {
+        final Map<Integer, StringBuilder> verseText = new TreeMap<>();
+        final Map<Integer, String>        verseIds  = new LinkedHashMap<>();
+        final Set<Integer>                covered   = new TreeSet<>();
+        /** Paragraph each verse last received text from (identity of its holder). */
+        final Map<Integer, Object>        lastPara  = new HashMap<>();
+        String firstTitle;
+    }
+
     /**
-     * Parses a single API.Bible chapter response into an ordered map of
-     * verseNumber -> verse text, plus an optional chapter title.
+     * Parses a single API.Bible chapter response into its verses, in order,
+     * plus an optional chapter title.
      *
-     * @param chapterData  the "data" object from the API.Bible chapter response
-     * @return             ParsedChapter with verses and optional title
+     * @param aChapterData the {@code data} object from the API.Bible chapter response
+     * @return the chapter with verses, title and the verse numbers not found
      */
     @SuppressWarnings("unchecked")
     public ParsedChapter parseChapter(final Map<String, Object> aChapterData) {
@@ -39,86 +80,101 @@ public class BibleApiParser {
         final String reference  = (String) aChapterData.get("reference");
         final List<Object> content = (List<Object>) aChapterData.get("content");
 
-        final Map<String, StringBuilder> verseTextMap = new LinkedHashMap<>();
-        final List<String>               sectionTitles = new ArrayList<>();
-        final String[]                   firstTitle    = {null};
-
+        final ParseState state = new ParseState();
         if (content != null) {
             for (final Object item : content) {
                 if (item instanceof Map) {
-                    processNode((Map<String, Object>) item, verseTextMap
-                        , sectionTitles, firstTitle);
+                    processNode((Map<String, Object>) item, state, null);
                 }
             }
         }
 
         // Build verse list in order
         final List<ParsedVerse> verses = new ArrayList<>();
-        for (final Map.Entry<String, StringBuilder> entry : verseTextMap.entrySet()) {
-            final String verseId = entry.getKey();           // e.g. "GEN.1.1"
-            final String text    = entry.getValue().toString().trim();
+        for (final Map.Entry<Integer, StringBuilder> entry : state.verseText.entrySet()) {
+            final String text = entry.getValue().toString().trim();
             if (!text.isEmpty()) {
-                final int verseNum = parseVerseNumber(verseId);
-                verses.add(new ParsedVerse(verseNum, verseId, text));
+                verses.add(new ParsedVerse(entry.getKey()
+                    , state.verseIds.get(entry.getKey()), text));
             }
         }
 
-        log.debug("Parsed chapter {} — {} verses, title: {}"
-            , chapterId, verses.size(), firstTitle[0]);
+        final List<Integer> missing = new ArrayList<>();
+        final Object countObj = aChapterData.get("verseCount");
+        final int expected = countObj instanceof Number n ? n.intValue() : 0;
+        for (int v = 1; v <= expected; v++) {
+            if (!state.covered.contains(v)) missing.add(v);
+        }
+        if (!missing.isEmpty()) {
+            log.warn("Chapter {}: API reports {} verses, {} not found: {}"
+                , chapterId, expected, missing.size(), missing);
+        }
 
-        return new ParsedChapter(chapterId, reference, firstTitle[0], verses);
+        log.debug("Parsed chapter {} — {} verses, title: {}"
+            , chapterId, verses.size(), state.firstTitle);
+
+        return new ParsedChapter(chapterId, reference, state.firstTitle, verses, missing);
     }
 
     /**
      * Recursively processes a content node, collecting verse text and titles.
+     *
+     * @param aNode         the node
+     * @param aState        the chapter's accumulated state
+     * @param aParaVerse    the verse in force for text without a {@code verseId}
+     *                      inside the current paragraph, as a one-element holder
+     *                      (shared by the paragraph's descendants), or {@code null}
+     *                      outside any paragraph
      */
     @SuppressWarnings("unchecked")
     private void processNode(
-             final Map<String, Object>         aNode
-            , final Map<String, StringBuilder>  aVerseTextMap
-            , final List<String>                theSectionTitles
-            , final String[]                    aFirstTitle) {
+             final Map<String, Object> aNode
+            , final ParseState          aState
+            , final String[]            aParaVerse) {
 
         final String type = (String) aNode.get("type");
         final String name = (String) aNode.get("name");
+        final Map<String, Object> attrs = (Map<String, Object>) aNode.get("attrs");
 
-        // Text node — append to current verse
+        // Text node — append to its verse
         if ("text".equals(type)) {
-            final Map<String, Object> attrs =
-                (Map<String, Object>) aNode.get("attrs");
-            final String verseId = attrs != null ? (String) attrs.get("verseId") : null;
-            final String text    = (String) aNode.get("text");
-
-            if (verseId != null && text != null && !text.trim().isEmpty()) {
-                aVerseTextMap
-                    .computeIfAbsent(verseId, k -> new StringBuilder())
-                    .append(text);
+            final String text = (String) aNode.get("text");
+            String verseRef = attrs != null ? (String) attrs.get("verseId") : null;
+            if (verseRef == null && aParaVerse != null) verseRef = aParaVerse[0];
+            if (verseRef != null && text != null && !text.trim().isEmpty()) {
+                appendVerseText(aState, verseRef, text, aParaVerse);
             }
             return;
         }
 
+        String[] paraVerse = aParaVerse;
+
         // Tag node — check if it's a section title or verse marker
         if ("tag".equals(type)) {
-            final Map<String, Object> attrs =
-                (Map<String, Object>) aNode.get("attrs");
             final String style = attrs != null ? (String) attrs.get("style") : null;
 
             // Section title styles: s, s1, s2, ms, mr
             if (style != null && (style.startsWith("s") || style.equals("ms")
                     || style.equals("mr")) && !"sp".equals(style)) {
                 final String titleText = extractText(aNode);
-                if (titleText != null && !titleText.isBlank()) {
-                    theSectionTitles.add(titleText.trim());
-                    if (aFirstTitle[0] == null) {
-                        aFirstTitle[0] = titleText.trim();
-                    }
+                if (titleText != null && !titleText.isBlank()
+                        && aState.firstTitle == null) {
+                    aState.firstTitle = titleText.trim();
                 }
                 return; // Don't recurse into title nodes for verse text
             }
 
-            // Skip verse number tags (style "v") — we use verseId instead
-            if ("verse".equals(name) && "v".equals(style)) {
+            // Verse marker: its number text is not verse text, but it sets the
+            // verse for the rest of the paragraph
+            if ("verse".equals(name)) {
+                final String sid = attrs != null ? (String) attrs.get("sid") : null;
+                if (paraVerse != null && sid != null) paraVerse[0] = sid;
                 return;
+            }
+
+            // A new paragraph starts its own context, seeded by its vid
+            if ("para".equals(name)) {
+                paraVerse = new String[] {attrs != null ? (String) attrs.get("vid") : null};
             }
         }
 
@@ -127,11 +183,70 @@ public class BibleApiParser {
         if (items != null) {
             for (final Object child : items) {
                 if (child instanceof Map) {
-                    processNode((Map<String, Object>) child
-                        , aVerseTextMap, theSectionTitles, aFirstTitle);
+                    processNode((Map<String, Object>) child, aState, paraVerse);
                 }
             }
         }
+    }
+
+    /**
+     * Appends text to the verse a reference names. A bridged reference
+     * ({@code ROM.16.25-ROM.16.27}, {@code ROM 16:25-27}) goes on its first
+     * number and marks the whole range as present.
+     *
+     * <p>A verse that runs on into another paragraph (a poetry line, a list
+     * item, the next speaker) gets a space at the join when neither side has
+     * whitespace there — the paragraph break was the only separator, so
+     * without it the text reads {@code animals.But} or {@code Japheth:Gomer}.
+     * Fragments inside one paragraph ({@code the } + {@code Lord}) are joined
+     * as they are.
+     *
+     * @param aState    the chapter's accumulated state
+     * @param aVerseRef a {@code verseId}, {@code sid} or {@code vid}
+     * @param aText     the text fragment
+     * @param aPara     the paragraph the fragment is in (compared by identity),
+     *                  or {@code null} outside any paragraph
+     */
+    private void appendVerseText(
+             final ParseState aState
+            , final String     aVerseRef
+            , final String     aText
+            , final Object     aPara) {
+        final int[] range = parseVerseRange(aVerseRef);
+        if (range == null) return;
+        final StringBuilder sb =
+            aState.verseText.computeIfAbsent(range[0], k -> new StringBuilder());
+        final Object previousPara = aState.lastPara.put(range[0], aPara);
+        if (!sb.isEmpty() && previousPara != aPara
+                && !Character.isWhitespace(sb.charAt(sb.length() - 1))
+                && !Character.isWhitespace(aText.charAt(0))) {
+            sb.append(' ');
+        }
+        sb.append(aText);
+        aState.verseIds.putIfAbsent(range[0], aVerseRef);
+        for (int v = range[0]; v <= range[1]; v++) aState.covered.add(v);
+    }
+
+    /**
+     * Parses a verse reference into its first and last verse number.
+     * {@code GEN.1.1} -> [1,1]; {@code ROM.16.25-ROM.16.27} and
+     * {@code ROM 16:25-27} -> [25,27].
+     *
+     * @param aVerseRef the reference
+     * @return {@code {first, last}}, or {@code null} if no number is found
+     */
+    static int[] parseVerseRange(final String aVerseRef) {
+        final int dash = aVerseRef.indexOf('-');
+        final String head = dash >= 0 ? aVerseRef.substring(0, dash) : aVerseRef;
+        final Matcher first = LAST_NUMBER.matcher(head);
+        if (!first.find()) return null;
+        final int from = Integer.parseInt(first.group(1));
+        int to = from;
+        if (dash >= 0) {
+            final Matcher last = LAST_NUMBER.matcher(aVerseRef.substring(dash + 1));
+            if (last.find()) to = Math.max(from, Integer.parseInt(last.group(1)));
+        }
+        return new int[] {from, to};
     }
 
     /**
@@ -152,18 +267,6 @@ public class BibleApiParser {
             }
         }
         return sb.toString();
-    }
-
-    /**
-     * Extracts verse number from verseId e.g. "GEN.1.1" -> 1
-     */
-    private int parseVerseNumber(final String aVerseId) {
-        try {
-            final String[] parts = aVerseId.split("\\.");
-            return Integer.parseInt(parts[parts.length - 1]);
-        } catch (final Exception e) {
-            return 0;
-        }
     }
 
     /**
@@ -256,11 +359,31 @@ public class BibleApiParser {
 
     // ── Result records ────────────────────────────────────────────────
 
+    /**
+     * One parsed chapter.
+     *
+     * @param id        API chapter id, e.g. {@code GEN.1}
+     * @param reference human reference, e.g. {@code Gen. 1}
+     * @param title     first section title, or {@code null}
+     * @param verses    verses in order (a bridge sits on its first number)
+     * @param missing   verse numbers the source says exist but no text was found for
+     */
     public record ParsedChapter(
          String            id
         , String            reference
         , String            title
-        , List<ParsedVerse> verses) {}
+        , List<ParsedVerse> verses
+        , List<Integer>     missing) {
+
+        /** A chapter from a source with no expected verse count. */
+        public ParsedChapter(
+                 final String            anId
+                , final String            aReference
+                , final String            aTitle
+                , final List<ParsedVerse> theVerses) {
+            this(anId, aReference, aTitle, theVerses, List.of());
+        }
+    }
 
     public record ParsedVerse(
          int    number

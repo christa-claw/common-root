@@ -63,7 +63,7 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
         add(
              buildNavBar()
             , mtNotice == null ? new Div() : mtNotice
-            , buildHero()
+            , buildHero(), org.religioustext.app.ui.views.topic.TopicLinks.band(this::t)
             , buildHowToSection()
             , buildDisplayModesSection()
             , buildReadingOrdersSection()
@@ -214,7 +214,7 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
                 .set("text-decoration", "none").set("margin-right", "16px").set("white-space", "nowrap");
             nav.add(signIn, createAccount);
         }
-        nav.add(AppLink.nav(t("app.nav")), donateLink, readerLink);
+        nav.add(org.religioustext.app.ui.views.topic.TopicLinks.nav(t("topics.nav")), AppLink.nav(t("app.nav")), donateLink, readerLink);
         return nav;
     }
 
@@ -257,9 +257,9 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
         final com.vaadin.flow.component.Component heroListen = listenControl("hero", "white");
         if (heroListen != null) {
             heroListen.getElement().getStyle().set("margin-top", "14px").set("display", "block");
-            hero.add(logo, title, sub, openReader, AppLink.hero(t("app.cta")), heroListen);
+            hero.add(logo, title, sub, openReader, org.religioustext.app.ui.views.topic.TopicLinks.hero(t("topics.cta")), AppLink.hero(t("app.cta")), heroListen);
         } else {
-            hero.add(logo, title, sub, openReader, AppLink.hero(t("app.cta")));
+            hero.add(logo, title, sub, openReader, org.religioustext.app.ui.views.topic.TopicLinks.hero(t("topics.cta")), AppLink.hero(t("app.cta")));
         }
         return hero;
     }

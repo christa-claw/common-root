@@ -36,6 +36,33 @@ the served page `GET /api/docs` (source: `app/src/main/resources/api-docs.html`)
   have it. `/books?lang=fi` adds `localName` per book from the reader's
   book-name bundles (English when the language has none) — for an app
   labelling books in its UI language.
+- **Search (2026-11-29, 1.2.0):** `GET /search?q=…&limit=…` (limit 1–50, 20)
+  is the website's 🔍 for API clients — `SearchService` over Meilisearch, one hit
+  per verse with the editions folded together, plus the public, approved
+  comments. Verse hits speak the reader's vocabulary (`token`, link-format `ref`,
+  `Q.2.255` for an ayah) and carry `snippet` with the matches in `<mark>`.
+  Licensed editions' verses go only to the app (`X-CommonRoot-Client: app`),
+  uncounted; others get public-domain hits. Index down: 503 `search_unavailable`.
+  Built for the phone app's Search screen.
+- **Topics (2026-12-01, 1.2.0):** `GET /topics?lang=…` and `GET /topics/{slug}?lang=…`
+  are the website's `/topics` for API clients, built for the phone app's Topics
+  screens. The index lists every topic (`slug`, `title`, `kind`, `religion`,
+  `also`, `summary`, `href` = `TopicPaths.href`, `version`) and the groups in the
+  site's order — judaism, christianity, islam, then `other` ("Across traditions")
+  when any topic has it — with translated `name`s (`topics.religion.*`) and the
+  slugs each holds; a topic with `Also:` sits in each of its groups. One topic adds
+  `kindName`, `religionName` and its page as `blocks` (`heading` + `level`,
+  `paragraph`, `item` + `depth`, `rule`), each block's text as `runs` (`text`,
+  `bold`/`italic`/`code` when set, `link`; `"\n"` is a line break). The blocks come
+  from `TopicMarkdown.toBlocks`, the same walk over the draft as the site's
+  `toHtml`, so site and app cannot read a draft differently. A reader link's
+  `link` carries `ref` (`c1.ref`) and `src` (`c1.src`, e.g. `q-en`, `q-ya`) when
+  present. `version` is a digest of what the route serves for the topic (fields and
+  blocks, so a parser fix changes it too; the index's, of all of them and the
+  language) and the `ETag`; `If-None-Match` gives a 304. Pages are English for now
+  (`language`); `lang` translates the names only. Unknown slug: 404
+  `unknown_topic`. Guest keys may read both. `by-ref` back-links (spec §6 of
+  `topics-spec.md`) are not built.
 - **Commentaries (2026-11-25, 1.1.0):** `GET /commentaries/{book}/{chapter}/{verse}`
   answers with every commentary that says something about the verse (§3.10).
   Commentaries are also listed by `/texts` with `type: "commentary"`; the app
@@ -173,6 +200,9 @@ Everything lives under `/api/v1`. ⚖ Versioned from the first public call.
 | `GET /api/v1/crossrefs/{book}/{chapter}` | key | requests | Verse-to-verse cross-references for a chapter (§3.8) |
 | `GET /api/v1/crossrefs/{book}/{chapter}/{verse}` | key | requests | The same for one verse (§0) |
 | `GET /api/v1/channels` | key | requests | Voices that have public comments (§0) |
+| `GET /api/v1/search` | key | requests | Full-text search: verses and public comments (§0) |
+| `GET /api/v1/topics` | key | requests | Every topic, grouped by religion (§0) |
+| `GET /api/v1/topics/{slug}` | key | requests | One topic, its page as blocks (§0) |
 | `GET /api/v1/texts/{src}/{ref}/words` | key | requests | A passage word by word with Strong's numbers (§0) |
 | `GET /api/v1/strongs/{id}` | key | requests | A Strong's lexicon entry (§0) |
 | `GET /api/v1/strongs/{id}/occurrences` | key | requests | Where an edition uses a number (§0) |

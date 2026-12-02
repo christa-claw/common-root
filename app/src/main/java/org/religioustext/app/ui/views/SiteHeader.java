@@ -88,7 +88,8 @@ public class SiteHeader extends Div {
         final LanguageSelect langSelect = new LanguageSelect(aLanguageTarget);
         langSelect.getStyle().set("margin-right", "4px");
         add(langSelect);
-        add(AppLink.nav(getTranslation("app.nav", LocaleUtil.currentLocale())));
+        add(org.religioustext.app.ui.views.topic.TopicLinks.nav(getTranslation("topics.nav", LocaleUtil.currentLocale())),
+            AppLink.nav(getTranslation("app.nav", LocaleUtil.currentLocale())));
 
         for (final Component c : theTrailing) {
             if (c != null) add(c);

@@ -1,0 +1,112 @@
+# Pickthall Quran (alquran.cloud / Tanzil "en.pickthall") -> 1930 printed text.
+# Applied by scripts/bibles/03_ingest_quran.py to the en.pickthall edition only.
+#
+# The digital Pickthall replaced the common noun "God" with "Allah" (e.g. 2:163
+# "Your Allah is One Allah; there is no Allah save Him") and lower-cased some
+# other "God"s. Pickthall's 1930 text keeps "Allah" for the divine name but prints
+# "God" as the noun: "Your God is One God; there is no God save Him".
+# Checked against two scans of the 1930 first edition on archive.org (identical
+# readings in every row):
+#   George Allen & Unwin, London 1930  https://archive.org/details/dli.csl.3756
+#   A. A. Knopf, New York 1930         https://archive.org/details/meaningofgloriou0000unse_l1d9
+#
+# Columns: surah, ayah, occurrence = the nth whole-word match of `from` in the
+# source verse (1-based; a word is [A-Za-z']+, so "Allah's" is not "Allah"), the
+# word as the source has it, the word as 1930 prints it, and source context.
+# The ingester fails if a row no longer matches the fetched text.
+surah	ayah	occurrence	from	to	source_context
+2	66	1	Allah	God	and an admonition to the Allah-fearing.
+2	133	1	Allah	God	d Ishmael and Isaac, One Allah, and unto Him we ha
+2	133	1	god	God	id: We shall worship thy god, the god of thy fat
+2	133	2	god	God	all worship thy god, the god of thy fathers, Abr
+2	158	2	Allah	God	grimage to the House (of Allah) or visiteth it, to
+2	163	1	Allah	God	Your Allah is One Allah; there
+2	163	2	Allah	God	Your Allah is One Allah; there is no Allah 
+2	163	3	Allah	God	s One Allah; there is no Allah save Him, the Benef
+2	177	2	Allah	God	re sincere. Such are the Allah-fearing.
+3	2	1	god	God	Allah! There is no god save Him, the Alive
+3	6	1	Allah	God	leaseth Him. There is no Allah save Him, the Almig
+3	18	2	Allah	God	Witness that there is no Allah save Him. And the a
+3	18	3	Allah	God	 in justice, there is no Allah save Him the Almigh
+3	62	1	Allah	God	e narrative. There is no Allah save Allah, and lo!
+4	87	2	Allah	God	Allah! There is no Allah save Him. He gather
+4	171	5	Allah	God	you! - Allah is only One Allah. Far is it removed 
+5	73	2	Allah	God	 three; when there is no Allah save the One Allah.
+5	73	3	Allah	God	is no Allah save the One Allah. If they desist not
+6	19	3	Allah	God	ess. Say: He is only One Allah. Lo! I am innocent 
+6	46	2	Allah	God	 your hearts, Who is the Allah Who could restore i
+6	102	2	Allah	God	, your Lord. There is no Allah save Him, the Creat
+6	106	1	Allah	God	om thy Lord; there is no Allah save Him; and turn 
+7	59	2	Allah	God	 Allah. Ye have no other Allah save Him. Lo! I fea
+7	65	2	Allah	God	 Allah. Ye have no other Allah save Him. Will ye n
+7	73	2	Allah	God	 Allah. Ye have no other Allah save Him. A wonder 
+7	85	2	Allah	God	 Allah. Ye have no other Allah save Him. Lo! a cle
+7	158	2	Allah	God	d the earth. There is no Allah save Him. He quicke
+9	31	2	Allah	God	dden to worship only One Allah. There is no Allah 
+9	31	3	Allah	god	y One Allah. There is no Allah save Him. Be He Glo
+9	129	2	Allah	God	ufficeth me. There is no Allah save Him. In Him ha
+10	90	1	Allah	God	believe that there is no Allah save Him in Whom th
+11	14	2	Allah	God	ah; and that there is no Allah save Him. Will ye t
+11	50	2	Allah	God	 Allah! Ye have no other Allah save Him. Lo! ye do
+11	61	2	Allah	God	 Allah, Ye have no other Allah save Him. He brough
+11	84	2	Allah	God	 Allah. Ye have no other Allah save Him! And give 
+13	30	1	Allah	God	 is my Lord; there is no Allah save Him. In Him do
+14	52	1	Allah	God	know that He is only One Allah, and that men of un
+16	2	1	Allah	god	mankind that there is no Allah save Me, so keep yo
+16	22	1	Allah	God	Your Allah is One Allah. But a
+16	22	2	Allah	God	Your Allah is One Allah. But as for those w
+16	51	2	Allah	God	 gods. There is only One Allah. So of Me, Me only,
+18	14	1	Allah	god	he earth. We cry unto no Allah beside Him, for the
+18	110	1	Allah	God	nspireth in me that your Allah is only One Allah. 
+18	110	2	Allah	God	t your Allah is only One Allah. And whoever hopeth
+19	18	1	Allah	God	e from thee, if thou art Allah-fearing.
+20	8	2	Allah	God	Allah! There is no Allah save Him. His are t
+20	14	2	Allah	God	I, am Allah, There is no Allah save Me. So serve M
+20	88	1	god	God	they cried: This is your god and the god of Mose
+20	88	2	god	God	This is your god and the god of Moses, but he ha
+20	98	1	Allah	God	Your Allah is only Allah, than
+20	98	3	Allah	God	n Whom there is no other Allah. He embraceth all t
+21	5	1	Allah's	God's	those of old (who were Allah's messengers) were
+21	25	1	Allah	God	m, (saying): There is no Allah save Me (Allah), so
+21	29	1	god	God	o should say: Lo! I am a god beside Him, that on
+21	87	1	Allah	God	ess, saying: There is no Allah save Thee. Be Thou 
+21	108	1	Allah	God	inspired in me that your Allah is One Allah. Will 
+21	108	2	Allah	God	e that your Allah is One Allah. Will ye then surre
+22	34	1	god	God	 them for food; and your god is One God, therefo
+23	23	2	Allah	god	 Allah. Ye have no other Allah save Him. Will ye n
+23	32	2	Allah	god	 Allah, Ye have no other Allah save Him. Will ye n
+23	91	1	god	God	ny son, nor is there any god along with Him; els
+23	91	2	god	God	ith Him; else would each god have assuredly cham
+23	116	2	Allah	God	e True King! There is no Allah save Him, the Lord 
+27	26	2	Allah	God	Allah; there is no Allah save Him, the Lord 
+27	60	1	Allah	God	se to grow. Is there any Allah beside Allah? Nay, 
+27	61	1	Allah	God	e two seas? Is there any Allah beside Allah? Nay, 
+27	62	1	Allah	God	 the earth? Is there any Allah beside Allah? Littl
+27	63	1	Allah	God	 His mercy? Is there any Allah beside Allah? High 
+27	64	1	Allah	God	 the earth? Is there any Allah beside Allah? Say: 
+28	70	2	Allah	God	He is Allah; there is no Allah save Him. His is al
+28	71	1	god	God	f Resurrection, who is a god beside Allah who co
+28	72	1	god	God	f Resurrection, who is a god beside Allah who co
+28	88	2	Allah	God	 with Allah. There is no Allah save Him. Everythin
+29	46	1	Allah	God	d revealed unto you; our Allah and your Allah is O
+29	46	2	Allah	God	 you; our Allah and your Allah is One, and unto Hi
+35	3	2	Allah	God	d the earth? There is no Allah save Him. Whither t
+37	35	1	Allah	god	d unto them, There is no Allah save Allah, they we
+38	5	1	Allah	God	Maketh he the gods One Allah? Lo! that is an ast
+38	65	1	Allah	God	 warner, and there is no Allah save Allah, the One
+39	6	2	Allah	God	Sovereignty. There is no Allah save Him. How then 
+40	3	1	Allah	God	e Bountiful. There is no Allah save Him. Unto Him 
+40	37	1	god	God	s, and may look upon the god of Moses, though ve
+40	62	2	Allah	God	 all things, There is no Allah save Him. How then 
+40	65	1	Allah	God	 Living One. There is no Allah save Him. So pray u
+41	6	1	Allah	God	inspired in me that your Allah is One Allah, there
+41	6	2	Allah	God	e that your Allah is One Allah, therefor take the 
+43	84	1	Allah	God	 is Who in the heaven is Allah, and in the earth A
+43	84	2	Allah	God	 Allah, and in the earth Allah. He is the Wise, th
+44	8	1	Allah	God	There is no Allah save Him. He quicke
+47	19	1	Allah	God	hammad) that there is no Allah save Allah, and ask
+59	22	2	Allah	God	n Whom there is no other Allah, the Knower of the 
+59	23	2	Allah	God	n Whom there is no other Allah, the Sovereign Lord
+64	13	2	Allah	God	Allah! There is no Allah save Him. In Allah,
+73	9	1	Allah	God	nd the West; there is no Allah save Him; so choose
+114	3	1	god	God	The god of mankind,
