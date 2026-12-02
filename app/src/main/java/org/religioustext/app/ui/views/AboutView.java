@@ -63,7 +63,7 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
         add(
              buildNavBar()
             , mtNotice == null ? new Div() : mtNotice
-            , buildHero(), org.religioustext.app.ui.views.topic.TopicLinks.band(this::t)
+            , buildHero()
             , buildHowToSection()
             , buildDisplayModesSection()
             , buildReadingOrdersSection()

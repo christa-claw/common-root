@@ -85,6 +85,18 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.2] — 2026-12-02
+
+### Changed
+- **New screenshots on `/app`**: ten from the current app, among them search,
+  Topics, a verse's commentary and a signed-in reader with the printed page;
+  new captions in all 14 languages.
+- **The home page no longer lists every topic.** 1.2.0 added a band of topic
+  cards under the hero, which pushed the rest of the page down; it is gone.
+  Topics are reached from the header's "Topics" link and the hero's "Browse
+  topics" button, as intended. The band's two strings are removed from all 14
+  languages.
+
 ## [1.2.1] — 2026-12-02
 
 ### Changed

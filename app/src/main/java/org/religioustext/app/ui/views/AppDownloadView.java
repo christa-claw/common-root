@@ -195,14 +195,16 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
      * The number in the stem is that order, so the folder lists them as shown.
      */
     private static final String[][] SHOTS = {
-        {"1-app-reader", "app.shots.reader"},
-        {"2-app-verse-notes", "app.shots.notes"},
-        {"3-app-verse-comments", "app.shots.comments"},
-        {"4-app-verse-compare", "app.shots.compare"},
-        {"5-app-verse-cross-ref", "app.shots.crossRef"},
-        {"6-app-verse-strongs", "app.shots.words"},
-        {"7-app-verse-view", "app.shots.view"},
-        {"8-app-verse-reader", "app.shots.parallel"},
+        {"01-app-reader", "app.shots.chapter"},
+        {"02-app-verse-notes", "app.shots.notes"},
+        {"03-app-verse-comments", "app.shots.comments"},
+        {"04-app-verse-compare", "app.shots.compare"},
+        {"05-app-verse-cross-ref", "app.shots.crossRef"},
+        {"06-app-verse-strongs", "app.shots.words"},
+        {"07-app-search", "app.shots.search"},
+        {"08-app-topics", "app.shots.topics"},
+        {"09-app-verse-commentary", "app.shots.commentary"},
+        {"10-app-reader-signed-in", "app.shots.signedIn"},
     };
 
     /** Width of the picture in focus, in CSS pixels; the stage leaves room for its neighbours. */
@@ -214,7 +216,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
 
     /**
      * What the app looks like: screenshots from a real phone
-     * ({@code /images/app/<n>-app-*.webp}, 480 px wide, about 280 KB together) in a
+     * ({@code /images/app/<nn>-app-*.webp}, 480 px wide, about 430 KB together) in a
      * cover-flow carousel. The picture in focus stands in the middle at full
      * size; the ones beside it sit smaller and behind it, and the outer two
      * smaller and fainter still, so five are in view at once and the row

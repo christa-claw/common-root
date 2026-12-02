@@ -82,7 +82,7 @@ vaadin-dialog-overlay.instant-close::part(backdrop) {
 #strongs-tip .st-f { margin-top: 6px; font-size: .8em; color: var(--lumo-tertiary-text-color); }
 #strongs-tip .st-f a { color: inherit; }
 
-/* ── Topics (/topics/…, home-page band) ───────────────── */
+/* ── Topics (/topics/…) ───────────────── */
 .topic-page { width: 100%; max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; box-sizing: border-box; }
 .topic-page h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(30px, 5vw, 44px); margin: 8px 0 12px; line-height: 1.15; }
 .topic-back { font-size: 14px; color: var(--lumo-secondary-text-color); text-decoration: none; }
@@ -96,11 +96,6 @@ vaadin-dialog-overlay.instant-close::part(backdrop) {
 .topic-body li { margin: 6px 0; }
 .topic-body a { color: var(--lumo-primary-text-color); }
 .topic-body code { font-size: .9em; background: var(--lumo-contrast-5pct); padding: 1px 4px; border-radius: 4px; }
-.topic-band { width: 100%; box-sizing: border-box; padding: 48px 10%; background: var(--lumo-contrast-5pct); }
-.topic-band-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
-.topic-band-head h2 { margin: 0 0 8px; font-family: Georgia, 'Times New Roman', serif; font-size: 32px; }
-.topic-band-head p { margin: 0; max-width: 640px; color: var(--lumo-secondary-text-color); line-height: 1.6; }
-.topic-band-head a { font-weight: 600; text-decoration: none; color: var(--lumo-primary-text-color); }
 .topic-groups { display: flex; flex-direction: column; gap: 32px; }
 .topic-group h3 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--lumo-contrast-10pct); font-family: Georgia, 'Times New Roman', serif; font-size: 24px; }
 .topic-none { margin: 12px 0 0; color: var(--lumo-secondary-text-color); font-style: italic; }

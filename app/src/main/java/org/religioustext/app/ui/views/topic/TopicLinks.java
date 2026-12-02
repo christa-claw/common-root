@@ -4,7 +4,6 @@ package org.religioustext.app.ui.views.topic;
 
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
@@ -13,8 +12,8 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * The ways into Topics from other pages: a header link, a hero button and the
- * home-page band of topic cards.
+ * The ways into Topics from other pages: a header link and a hero button, and
+ * the topic cards grouped by religion that the Topics pages show.
  *
  * <p>Kept apart from the pages that carry them so the home page, which is over
  * the class-size ceiling and may not grow, gains them by changing a line rather
@@ -58,23 +57,6 @@ public final class TopicLinks {
             .set("padding", "10px 24px").set("border-radius", "4px").set("text-decoration", "none")
             .set("margin", "0 0 0 12px");
         return a;
-    }
-
-    /**
-     * @param theT the page's translator
-     * @return the home-page band: a heading, a lead and a card per topic
-     */
-    public static Div band(final Function<String, String> theT) {
-        final Div band = new Div();
-        band.addClassName("topic-band");
-        final Div head = new Div();
-        head.addClassName("topic-band-head");
-        final Div words = new Div();
-        words.add(new H2(theT.apply("topics.title")), new Paragraph(theT.apply("topics.lead")));
-        final Anchor all = new Anchor(TopicPaths.INDEX, theT.apply("topics.all"));
-        head.add(words, all);
-        band.add(head, grouped(TopicCatalog.shared(), theT));
-        return band;
     }
 
     /**

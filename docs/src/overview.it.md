@@ -6,7 +6,7 @@ _Studia i testi che plasmano il nostro mondo._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.2.1 |
+| Version | 1.2.2 |
 | Generated | 2026-12-02 |
 <!-- /AUTOGEN:meta -->
 
