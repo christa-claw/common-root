@@ -46,7 +46,7 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
   is what makes newly shipped chapters visible.
 
 ## PENDING (as of 2026-10-06)
-- [ ] **1.2.0 ships a new BaseX image as well as the app (2026-12-01).** The
+- [x] **1.2.0 ships a new BaseX image as well as the app (2026-12-01).** The
   weekly corpus publish of 2026-11-30 failed (Docker `input/output error` in
   buildkit, during the Docker Desktop hang), so the published image is still
   the one of 2026-11-23. It lacks:
@@ -60,7 +60,14 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
     `sha256:d3d686a43ec7…`). Checked inside the published image: 163 documents
     and 72 commentaries, as in local BaseX; Pickthall 2:163 "there is no God
     save Him", Yusuf Ali 47:19 "there is no god but God".
-  - [ ] **Prod deploy** with the 1.2.0 app. Re-check before deploying that local
+  - [x] **Deployed 2026-12-02** with app 1.2.0: local, image and prod all held
+    163 documents, but prod ran the older image (`sha256:3e9472…`) without the
+    Pickthall fix. BaseX recreated with `rm -sfv` (now `d3d686…`), then the app,
+    then `restart app`. Checked on the site: badge v1.2.0 with PROD, Pickthall
+    2:163 "there is no God save Him", Barnes' Notes beside a KJV column, Topics
+    (the Shema under Christianity as "Doctrine · Judaism"). Java4Shell flag
+    still `false` in the new container.
+  - The procedure followed: re-check before deploying that local
     BaseX has not gained documents since (if it has, republish first). On prod: BaseX first, with `rm -sfv basex`
   for the volume trap, then the app, then `restart app` (skill step 11). After:
   spot-check Quran 2:163 in Pickthall reads "there is no God save Him", and that

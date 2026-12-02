@@ -85,6 +85,12 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-02
+
+### Changed
+- **The app page offers the phone app 1.2.0** (Topics, search, grouped
+  pickers), in place of 1.1.1.
+
 ## [1.2.0] — 2026-12-02
 
 A minor release for Topics, on the website, in the API and in the phone app
