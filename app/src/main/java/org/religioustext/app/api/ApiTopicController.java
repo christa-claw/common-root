@@ -127,7 +127,9 @@ public class ApiTopicController {
             groups.add(g);
         });
         final Map<String, String> kinds = new LinkedHashMap<>();
-        for (final String k : List.of("doctrine", "comparison")) kinds.put(k, t(locale, "topics.kind." + k));
+        for (final String k : TopicCatalog.KINDS) kinds.put(k, t(locale, "topics.kind." + k));
+        final Map<String, String> categories = new LinkedHashMap<>();
+        for (final String c : TopicCatalog.CATEGORIES) categories.put(c, t(locale, "topics.category." + c));
 
         final String version = digest(all.toString());
         final Map<String, Object> body = new LinkedHashMap<>();
@@ -135,6 +137,7 @@ public class ApiTopicController {
         body.put("language", CONTENT_LANGUAGE);
         body.put("version", version);
         body.put("kinds", kinds);
+        body.put("categories", categories);
         body.put("groups", groups);
         body.put("topics", list);
         return ok(version, anIfNoneMatch, body);
@@ -178,6 +181,7 @@ public class ApiTopicController {
         m.put("kind", aTopic.kind());
         m.put("religion", aTopic.religion());
         m.put("also", aTopic.also());
+        m.put("category", aTopic.category());
         m.put("summary", aTopic.summary());
         m.put("href", TopicPaths.href(aTopic));
         m.put("version", versions.get(aTopic.slug()));

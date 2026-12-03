@@ -87,6 +87,26 @@ class TopicMarkdownTest {
     }
 
     @Test
+    void aCategoryIsReadFromThePreambleAndAnUnknownOneIsIgnored() {
+        assertThat(TopicCatalog.parse("x",
+            "Kind: **doctrine**. Religion: **christianity**. Also: **lds**. Category: **god**.\n---\n## The Trinity"))
+            .satisfies(t -> {
+                assertThat(t.category()).isEqualTo("god");
+                assertThat(t.also()).containsExactly("lds");
+            });
+        assertThat(TopicCatalog.parse("x", "Religion: **islam**. Category: **nonsense**.\n---\n## X").category()).isEmpty();
+        assertThat(TopicCatalog.parse("x", "Religion: **islam**.\n---\n## X").category()).isEmpty();
+    }
+
+    @Test
+    void aPersonIsItsOwnKindAndAnUnknownKindIsADoctrine() {
+        assertThat(TopicCatalog.parse("x", "Kind: **person**. Religion: **christianity**.\n---\n## Jesus Christ").kind())
+            .isEqualTo("person");
+        assertThat(TopicCatalog.parse("x", "Kind: **practice**. Religion: **islam**.\n---\n## X").kind())
+            .isEqualTo("doctrine");
+    }
+
+    @Test
     void alsoListsTheOtherReligions() {
         final TopicCatalog.Topic t = TopicCatalog.parse("shema",
             "Kind: **doctrine**. Religion: **judaism**. Also: **christianity**, **islam**.\n---\n## The Shema");

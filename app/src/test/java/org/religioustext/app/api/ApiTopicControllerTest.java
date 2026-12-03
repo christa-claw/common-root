@@ -69,7 +69,10 @@ class ApiTopicControllerTest {
         final var topics = (List<Map<String, Object>>) body.get("topics");
         assertThat(topics.get(1)).containsEntry("slug", "shema").containsEntry("also", List.of("christianity"))
             .containsEntry("href", "/topics/judaism/shema").containsKey("version");
-        assertThat(((Map<String, String>) body.get("kinds"))).containsKeys("doctrine", "comparison");
+        assertThat(((Map<String, String>) body.get("kinds"))).containsKeys("doctrine", "comparison", "person");
+        assertThat(((Map<String, String>) body.get("categories"))).containsKeys("god", "disciples", "tribes")
+            .doesNotContainValue("topics.category.god");
+        assertThat(topics.get(1)).containsEntry("category", "");
         assertThat(res.getHeaders().getETag()).isEqualTo("\"" + body.get("version") + "\"");
     }
 

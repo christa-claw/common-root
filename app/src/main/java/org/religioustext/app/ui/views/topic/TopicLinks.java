@@ -4,6 +4,7 @@ package org.religioustext.app.ui.views.topic;
 
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 
@@ -109,10 +110,37 @@ public final class TopicLinks {
             final Paragraph none = new Paragraph(theT.apply("topics.none"));
             none.addClassName("topic-none");
             group.add(none);
-        } else {
+        } else if (theTopics.stream().allMatch(t -> t.category().isEmpty())) {
             group.add(cards(aReligion, theTopics, theT));
+        } else {
+            for (final String category : TopicCatalog.CATEGORIES) {
+                section(group, aReligion, category, theTopics, theT);
+            }
+            section(group, aReligion, "", theTopics, theT);
         }
         return group;
+    }
+
+    /**
+     * Adds one category's heading and cards, if any of the topics are in it.
+     *
+     * @param aGroup    the group to add to
+     * @param aReligion the group's religion
+     * @param aCategory the category, or empty for the topics in none ("More topics")
+     * @param theTopics the group's topics
+     * @param theT      the page's translator
+     */
+    private static void section(final Div aGroup, final String aReligion, final String aCategory,
+                                final List<TopicCatalog.Topic> theTopics, final Function<String, String> theT) {
+        final List<TopicCatalog.Topic> in = theTopics.stream().filter(t -> t.category().equals(aCategory)).toList();
+        if (in.isEmpty()) return;
+        final Div section = new Div();
+        section.addClassName("topic-category");
+        if (!aCategory.isEmpty()) section.setId(TopicBreadcrumb.anchor(aCategory));
+        final H3 heading = new H3(theT.apply("topics.category." + (aCategory.isEmpty() ? "other" : aCategory)));
+        heading.addClassName("topic-category-title");
+        section.add(heading, cards(aReligion, in, theT));
+        aGroup.add(section);
     }
 
     /**

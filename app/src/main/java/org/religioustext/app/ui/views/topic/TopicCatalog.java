@@ -48,18 +48,37 @@ public final class TopicCatalog {
      *
      * @param slug    the URL segment, {@code /topics/<group>/<slug>} ({@link TopicPaths})
      * @param title   the page heading
-     * @param kind     {@code doctrine} or {@code comparison}
+     * @param kind     one of {@link #KINDS}
      * @param religion the tradition it lives under, one of {@link #RELIGIONS}, or {@code other}
      * @param also     the other religions it is also listed under, never its own
      * @param summary the opening paragraph, as plain text
      * @param body    the page's Markdown, title line removed
+     * @param category the heading it is shown under on a group page, one of
+     *                 {@link #CATEGORIES}, or empty when it has none
      */
     public record Topic(String slug, String title, String kind, String religion, List<String> also,
-                        String summary, String body) {
+                        String summary, String body, String category) {
 
-        /** Copies {@code also}. */
+        /** Copies {@code also}; a missing category is empty. */
         public Topic {
             also = List.copyOf(also);
+            category = category == null ? "" : category;
+        }
+
+        /**
+         * A topic with no category.
+         *
+         * @param slug     the URL segment
+         * @param title    the page heading
+         * @param kind     one of {@link #KINDS}
+         * @param religion its home religion
+         * @param also     the other religions it is listed under
+         * @param summary  the opening paragraph
+         * @param body     the page's Markdown
+         */
+        public Topic(final String slug, final String title, final String kind, final String religion,
+                     final List<String> also, final String summary, final String body) {
+            this(slug, title, kind, religion, also, summary, body, "");
         }
 
         /** @return its home religion, then the others it is also listed under */
@@ -69,6 +88,27 @@ public final class TopicCatalog {
             return all;
         }
     }
+
+    /**
+     * The kinds of topic, as the preamble's {@code Kind: **…**} names them: a teaching
+     * ({@code doctrine}), the divisions within or across traditions ({@code comparison}),
+     * or a person the traditions speak of ({@code person}, such as Jesus Christ). An
+     * unknown or missing kind reads as {@code doctrine}.
+     */
+    public static final List<String> KINDS = List.of("doctrine", "comparison", "person");
+
+    /**
+     * The categories a religion's page groups its topics under, in the order they are
+     * shown, as the preamble's {@code Category: **…**} names them. A category is shown
+     * only where a topic uses it; topics with none come last, under "More topics".
+     */
+    public static final List<String> CATEGORIES = List.of(
+        "god", "scripture", "salvation", "practice", "church", "last",
+        "patriarchs", "tribes", "prophets", "disciples", "people", "traditions");
+
+    private static final Pattern CATEGORY = Pattern.compile("Category: \\*\\*([\\w-]+)\\*\\*");
+
+    private static final Pattern KIND = Pattern.compile("Kind: \\*\\*(\\w+)\\*\\*");
 
     /** The traditions topics are grouped under, oldest first. */
     public static final List<String> RELIGIONS = List.of("judaism", "christianity", "islam", "lds");
@@ -146,12 +186,14 @@ public final class TopicCatalog {
         final String[] lines = aText.split("\r?\n", -1);
         String kind = "doctrine";
         String religion = "other";
+        String category = "";
         final List<String> also = new ArrayList<>();
         int start = 0;
         for (int i = 0; i < lines.length; i++) {
-            if (lines[i].startsWith("Kind:")) {
-                kind = lines[i].contains("comparison") ? "comparison" : "doctrine";
-            }
+            final Matcher k = KIND.matcher(lines[i]);
+            if (k.find() && KINDS.contains(k.group(1))) kind = k.group(1);
+            final Matcher c = CATEGORY.matcher(lines[i]);
+            if (c.find() && CATEGORIES.contains(c.group(1))) category = c.group(1);
             final Matcher m = RELIGION.matcher(lines[i]);
             if (m.find() && RELIGIONS.contains(m.group(1))) religion = m.group(1);
             final Matcher a = ALSO.matcher(lines[i]);
@@ -175,7 +217,8 @@ public final class TopicCatalog {
             body.append(lines[i]).append('\n');
         }
         also.remove(religion);
-        return new Topic(aSlug, title, kind, religion, also, summary(body.toString()), body.toString().strip());
+        return new Topic(aSlug, title, kind, religion, also, summary(body.toString()), body.toString().strip(),
+            category);
     }
 
     /** @return the first paragraph as plain text, without a leading "Summary." */

@@ -85,6 +85,67 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.4] — 2026-12-03
+
+### Changed
+- **Christianity's line from Abraham, fuller.** The New Testament is dated
+  to the apostles' lifetime (c. 50–100) as tradition holds, with historians'
+  views beside it, and kept apart from the gathering of the canon (2nd–4th
+  centuries), which had read as if the books were written then. The
+  Reformation sets out Luther's objections with the passages he cited, and
+  the later churches say which tradition each grew from. Chalcedon's "in two
+  natures" is set against the Oriental Orthodox "from two natures".
+  Luther's German Bible links to the Luther Bible of 1545 on this site, and to
+  Romans 3:28 beside the KJV, where his "allein" ("alone") stands.
+- **"Testament" glossed as covenant.** Where a topic quotes the KJV's "new
+  testament" in Christ's words at the Last Supper, it notes the Greek
+  *diathēkē*, "covenant", as modern translations have it. Atonement's bare
+  references to Romans 5:10, Colossians 1:20, Hebrews 9:26–28 and 10:10 now
+  each say what the passage says.
+
+### Added
+- **Jesus Christ**, a Christian topic: the creeds' articles traced through
+  the Bible, what the Catholic, Orthodox and Protestant churches confess in
+  common, and where they differ: one nature or two (Chalcedon and the
+  Oriental Orthodox), Mary's perpetual virginity, and the millennium. The
+  Quran's Jesus (*Isa*), a prophet and not the Son of God, is set out apart,
+  with the Muslim and Christian answers to whether he is the same Jesus.
+- **Salvation**, a Christian topic: grace, faith and repentance as the
+  churches agree on them, and where they differ: faith alone or faith and
+  works (Catholic, Orthodox, Reformation and Latter-day Saint positions),
+  whether God chooses who will be saved, and whether salvation can be lost.
+- **Propitiation**, a Christian topic: the *hilastērion* words from the mercy
+  seat to Romans 3:25 and 1 John 2:2, and the three readings of them (the
+  mercy seat, God's wrath turned away, sin wiped away), with how every English
+  Bible on the site renders Romans 3:25, from Tyndale's "seate of mercy" to
+  the NIV's "sacrifice of atonement". Atonement's key words link to it.
+- **The Wrath of God**, a Christian topic: wrath through the Bible, from the
+  golden calf to Revelation's cup; what wrath is (God's holy anger, or God
+  giving people up to what they choose); whether all are born under it; and
+  whether Christ bore the Father's wrath on the cross (Orthodox, Catholic and
+  penal-substitution readings of the cup of Gethsemane). Rashi on "slow to
+  anger", and the hadith "My Mercy overpowers My Anger".
+- **God the Father**, a Christian topic (a person, also listed under the
+  Latter-day Saints): God as father from Exodus 4:22 and Isaiah 63:16 to
+  "Abba, Father"; whether the Father is the one God or one person of him
+  (creedal, Oneness, Unitarian and Jehovah's Witness, Latter-day Saint);
+  whether he has a body; and whose Father he is (by adoption, of every spirit,
+  of all alike). The Quran's "He begetteth not nor was begotten", and the
+  Lord's Prayer from Tyndale to the NIV.
+- **A breadcrumb on topic pages.** "Topics › Christianity › God › God the
+  Father" replaces the "All topics" link: every step but the page itself is a
+  link, and the category opens the religion's page at that heading. On a
+  religion's page it reads "Topics › Christianity". The label for screen
+  readers is translated into all 14 languages.
+- **Topics grouped by category.** Each religion's page now groups its topics
+  under headings: God, Scripture, Sin and salvation, Practice and law, Church
+  and sacraments, The last things, The patriarchs, The twelve tribes, The
+  prophets, The disciples, People, Traditions and divisions. A draft names its
+  category in its preamble; the names are translated into all 14 languages,
+  and the topics API carries them. The work list is arranged the same way.
+- **"Person", a third kind of topic.** Jesus Christ is labelled a person, not
+  a doctrine, in all 14 languages.
+
 ## [1.2.3] — 2026-12-03
 
 ### Changed

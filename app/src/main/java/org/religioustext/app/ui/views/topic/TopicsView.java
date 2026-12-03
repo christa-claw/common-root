@@ -78,25 +78,27 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
 
     private void showGroup(final String aReligion) {
         title = t("topics.religion." + aReligion);
-        page.add(back(), new H1(title));
+        page.add(TopicBreadcrumb.forGroup(this::t, aReligion), new H1(title));
         TopicLineage.shared().of(aReligion).ifPresent(lineage -> {
             final Html line = new Html(TopicMarkdown.toHtml(lineage, 0));
             line.addClassName("topic-lineage");
             page.add(line, new H2(t("topics.title")));
         });
         page.add(TopicLinks.group(aReligion, catalog.byReligion().getOrDefault(aReligion, List.of()), this::t));
+        // a breadcrumb's category link ends in #category-…: scroll to it once the page is drawn. The router
+        // sets the address after this runs, so look again a moment later as well
+        page.getElement().executeJs("const go = () => { const e = location.hash"
+            + " && document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView(); };"
+            + " go(); setTimeout(go, 60); setTimeout(go, 300);");
     }
 
     private void showTopic(final TopicCatalog.Topic aTopic) {
         title = aTopic.title();
-        final Anchor group = new Anchor(TopicPaths.groupHref(aTopic.religion()),
-            t("topics.religion." + aTopic.religion()));
-        group.addClassName("topic-kind");
         final Span kind = new Span(t("topics.kind." + aTopic.kind()));
         kind.addClassName("topic-kind");
         final Paragraph draft = new Paragraph(t("topics.draft"));
         draft.addClassName("topic-draft");
-        page.add(back(), group, kind, new H1(aTopic.title()), draft,
+        page.add(TopicBreadcrumb.forTopic(this::t, aTopic), kind, new H1(aTopic.title()), draft,
             new Html(TopicMarkdown.toHtml(aTopic.body(), 1)));
     }
 
