@@ -85,6 +85,47 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.3] — 2026-12-03
+
+### Changed
+- **`/topics` opens on the religions.** The index shows one tile per religion,
+  with how many topics it holds and the first few titles, instead of every
+  topic under every religion; a tile opens that religion's page of topics.
+  The count is translated into all 14 languages.
+- **Every scripture reference on a topic page is a link.** Atonement and Sunni
+  and Shia had none; the other topics had plain references in their summaries
+  and lists. Links name no translation: a Bible verse opens in the reader's own
+  Bible, a Quran verse in Arabic with the reader's translation beneath (196
+  links had named Pickthall). Only links whose point is an edition name one:
+  the side-by-side comparisons, and Quran verses quoted from Yusuf Ali.
+- **Hadith citations are links** to the hadith in our copy, Arabic with the
+  English beneath.
+- **"The Trinity explained" is now "The Trinity".** Topics document what each
+  tradition states; they do not explain doctrine in the site's own voice. The
+  spec now holds every topic, not only comparisons, to attributed readings.
+
+### Added
+- **Each religion's line from Abraham**, at the top of its page on `/topics`:
+  a timeline from Abraham to the religion's present forms, as the tradition
+  tells it, each step linked to the passages it cites (106 links across
+  Judaism, Christianity, Islam and the Latter-day Saints). Where historians
+  date or read an event differently, the step says so. The topics API
+  carries it too, for the phone app.
+- **The Plan of Salvation**, the first Latter-day Saint topic: life before
+  birth, the council in heaven, the Fall, mortality, the spirit world, the
+  degrees of glory and exaltation, through the four standard works, with the
+  creedal churches' readings beside them.
+- **Latter-day Saints** on `/topics`, a fifth group, holding Atonement and the
+  Trinity (both set out the Latter-day Saint position). Translated into all 14
+  languages.
+
+### Fixed
+- **Links to the Latter-day Saint scriptures** (`/reader?c1.ref=ALM.11.42`)
+  opened at the start of the book, or in a Bible: the reader knew those books
+  only by number. The codes in `docs/link-format.md` now work without naming
+  the work. The phone app, which has no Latter-day Saint texts, opens such a
+  link on the website.
+
 ## [1.2.2] — 2026-12-02
 
 ### Changed

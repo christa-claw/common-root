@@ -39,6 +39,24 @@ class ReaderLinkDefaultSourceTest {
     }
 
     @Test
+    void latterDaySaintRefOpensInTheWorkThatHoldsTheBook() {
+        assertThat(ReaderLink.fallbackToken(only(Map.of("c1.ref", "ALM.11.42")).ref, "niv")).isEqualTo("bom");
+        assertThat(ReaderLink.fallbackToken(only(Map.of("c1.ref", "1NE.3.7")).ref, "niv")).isEqualTo("bom");
+        assertThat(ReaderLink.fallbackToken(only(Map.of("c1.ref", "DC.19.16-19")).ref, "niv")).isEqualTo("dc");
+        assertThat(ReaderLink.fallbackToken(only(Map.of("c1.ref", "MOSE.1.39")).ref, "niv")).isEqualTo("pgp");
+    }
+
+    @Test
+    void latterDaySaintBookIsLookedUpByItsNumberInTheWork() {
+        // the ingested documents number their books: Alma is the ninth book of the Book of Mormon
+        assertThat(only(Map.of("c1.ref", "ALM.11.42")).ref.bookCode()).isEqualTo("9");
+        assertThat(only(Map.of("c1.ref", "DC.19.16")).ref.bookCode()).isEqualTo("1");
+        assertThat(only(Map.of("c1.ref", "ABR.3.22")).ref.bookCode()).isEqualTo("2");
+        assertThat(only(Map.of("c1.ref", "JHN.1.1")).ref.bookCode()).isEqualTo("JHN");
+        assertThat(only(Map.of("c1.ref", "Q.2.255")).ref.bookCode()).isEqualTo("2");
+    }
+
+    @Test
     void noRefAtAllFallsBackToTheDefaultBible() {
         assertThat(ReaderLink.fallbackToken(null, "niv")).isEqualTo("niv");
     }

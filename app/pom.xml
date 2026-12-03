@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.religioustext</groupId>
         <artifactId>religious-texts-parent</artifactId>
-        <version>1.2.2</version>
+        <version>1.2.3</version>
     </parent>
 
     <artifactId>app</artifactId>
@@ -146,6 +146,13 @@
             <resource>
                 <directory>${project.basedir}/../docs/topics</directory>
                 <targetPath>topics</targetPath>
+                <filtering>false</filtering>
+                <includes><include>*.md</include></includes>
+            </resource>
+            <!-- Each religion's line from Abraham, atop its group page; read by TopicLineage. -->
+            <resource>
+                <directory>${project.basedir}/../docs/topics/lineage</directory>
+                <targetPath>topics/lineage</targetPath>
                 <filtering>false</filtering>
                 <includes><include>*.md</include></includes>
             </resource>

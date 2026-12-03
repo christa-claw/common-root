@@ -71,7 +71,7 @@ public final class TopicCatalog {
     }
 
     /** The traditions topics are grouped under, oldest first. */
-    public static final List<String> RELIGIONS = List.of("judaism", "christianity", "islam");
+    public static final List<String> RELIGIONS = List.of("judaism", "christianity", "islam", "lds");
 
     private static final Pattern RELIGION = Pattern.compile("Religion: \\*\\*(\\w+)\\*\\*");
     private static final Pattern ALSO = Pattern.compile("Also:((?:[\\s,]*\\*\\*\\w+\\*\\*)+)");

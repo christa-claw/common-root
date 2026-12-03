@@ -109,7 +109,7 @@ class TopicMarkdownTest {
             "Religion: **judaism**. Also: **christianity**.\n---\n## The Shema");
         final TopicCatalog.Topic messiah = TopicCatalog.parse("messiah", "Religion: **other**.\n---\n## The Messiah");
         final var groups = TopicCatalog.byReligion(java.util.List.of(shema, messiah));
-        assertThat(groups.keySet()).containsExactly("judaism", "christianity", "islam", "other");
+        assertThat(groups.keySet()).containsExactly("judaism", "christianity", "islam", "lds", "other");
         assertThat(groups.get("judaism")).containsExactly(shema);
         assertThat(groups.get("christianity")).containsExactly(shema);
         assertThat(groups.get("islam")).isEmpty();

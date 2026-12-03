@@ -1460,8 +1460,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
                 // round-trips at verse precision. Memory BEFORE openAtSeq — it
                 // refreshes the copy link internally (see openRefInNewColumn).
                 if (spec.ref != null && spec.ref.b() > 0) {
-                    final String code = spec.ref.quran()
-                        ? String.valueOf(spec.ref.a()) : spec.ref.unit();
+                    final String code = spec.ref.bookCode();
                     final int chap = spec.ref.quran() ? 1 : spec.ref.a();
                     st.openedRefBook    = bookNameForCode(st, code);
                     st.openedRefChapter = chap;
@@ -1520,7 +1519,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
     /** Resolve a link reference to an active-order seq for this column, or -1. */
     private int resolveRefSeq(final ColState aState, final ReaderLink.Ref aRef) {
         if (aRef == null || aState.col.getSourceId() == null) return -1;
-        final String code = aRef.quran() ? String.valueOf(aRef.a()) : aRef.unit();
+        final String code = aRef.bookCode();
         final String book = bookNameForCode(aState, code);
         if (book == null) return -1;
         final int chapter = aRef.quran() ? 1 : aRef.a();
@@ -4127,7 +4126,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
         int i = 0;
         for (final ReaderLink.Ref r : theSpans) {
             if (r == null) continue;
-            final String code = r.quran() ? String.valueOf(r.a()) : r.unit();
+            final String code = r.bookCode();
             if (code == null || !code.matches("[A-Za-z0-9]{1,5}")) continue;
             final int chap  = r.quran() ? 1 : r.a();
             final int start = r.b() > 0 ? r.b() : 1;

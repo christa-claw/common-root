@@ -54,9 +54,11 @@ public final class ReaderLink {
 
     /**
      * The edition a column opens in when its link names none, or names one that does
-     * not exist: the Qur'an base for a Qur'an reference, otherwise the default Bible.
-     * So a hand-written {@code ?c1.ref=JHN.3.16} opens in the reader's own Bible and
-     * {@code ?c1.ref=Q.2.255} in the Qur'an, never one scripture's verse in another's text.
+     * not exist: the Qur'an base for a Qur'an reference, the work that holds the book
+     * for a Latter-day Saint one ({@link LdsBooks}), otherwise the default Bible.
+     * So a hand-written {@code ?c1.ref=JHN.3.16} opens in the reader's own Bible,
+     * {@code ?c1.ref=Q.2.255} in the Qur'an and {@code ?c1.ref=ALM.11.42} in the Book
+     * of Mormon, never one scripture's verse in another's text.
      *
      * @param aRef          the column's reference, or {@code null} when it has none
      * @param aDefaultBible the signed-in user's preferred Bible, else the system
@@ -65,7 +67,9 @@ public final class ReaderLink {
      * @since 1.2.0
      */
     public static String fallbackToken(final Ref aRef, final String aDefaultBible) {
-        return aRef != null && aRef.quran() ? QURAN_BASE : aDefaultBible;
+        if (aRef == null) return aDefaultBible;
+        if (aRef.quran()) return QURAN_BASE;
+        return LdsBooks.of(aRef.unit()).map(LdsBooks.Book::token).orElse(aDefaultBible);
     }
 
     /**
@@ -99,6 +103,17 @@ public final class ReaderLink {
 
         /** Whether this reference names a range (a valid inclusive end). */
         public boolean hasEnd() { return endB > 0; }
+
+        /**
+         * @return the book as the documents code it: the surah number for the Qur'an,
+         *         a Latter-day Saint book's number in its work ({@code ALM} is {@code 9}),
+         *         else {@link #unit} itself
+         * @since 1.2.3
+         */
+        public String bookCode() {
+            if (quran) return String.valueOf(a);
+            return LdsBooks.of(unit).map(LdsBooks.Book::number).orElse(unit);
+        }
 
         public String format() {
             final StringBuilder sb = new StringBuilder(unit).append('.').append(a);

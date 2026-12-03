@@ -8,6 +8,7 @@ import org.religioustext.app.ui.views.topic.TopicCatalog.Topic;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,8 +22,35 @@ class ApiTopicControllerTest {
     private static final Topic PILLARS = new Topic("five-pillars", "The Five Pillars", "doctrine", "islam",
         List.of(), "Five acts.", "Text.");
 
+    private static final String JUDAISM_LINE = "## From Abraham to today\n\n- **Abraham.** Called ([Genesis 12:1](/reader?c1.ref=GEN.12.1)).";
+
     private static ApiTopicController controller() {
-        return new ApiTopicController(new TranslationProvider(), List.of(PILLARS, SHEMA));
+        return controller(JUDAISM_LINE);
+    }
+
+    private static ApiTopicController controller(final String aJudaismLine) {
+        return new ApiTopicController(new TranslationProvider(), List.of(PILLARS, SHEMA),
+            r -> "judaism".equals(r) ? Optional.of(aJudaismLine) : Optional.empty());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aGroupCarriesItsLineFromAbrahamAsBlocks() {
+        final var body = (Map<String, Object>) controller().index(null, null).getBody();
+        final var groups = (List<Map<String, Object>>) body.get("groups");
+        final var line = (List<Map<String, Object>>) groups.get(0).get("lineage");
+        assertThat(line).extracting(b -> b.get("type")).containsExactly("heading", "item");
+        final var runs = (List<Map<String, Object>>) line.get(1).get("runs");
+        assertThat(runs).anySatisfy(r -> assertThat((Map<String, Object>) r.get("link")).containsEntry("ref", "GEN.12.1"));
+        assertThat(groups.get(1)).doesNotContainKey("lineage");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aChangedLineChangesTheIndexVersion() {
+        final var before = (Map<String, Object>) controller().index(null, null).getBody();
+        final var after = (Map<String, Object>) controller(JUDAISM_LINE + " More.").index(null, null).getBody();
+        assertThat(after.get("version")).isNotEqualTo(before.get("version"));
     }
 
     @Test
@@ -33,7 +61,7 @@ class ApiTopicControllerTest {
         final Map<String, Object> body = (Map<String, Object>) res.getBody();
         assertThat(body).containsEntry("lang", "fi").containsEntry("language", "en");
         final var groups = (List<Map<String, Object>>) body.get("groups");
-        assertThat(groups).extracting(g -> g.get("religion")).containsExactly("judaism", "christianity", "islam");
+        assertThat(groups).extracting(g -> g.get("religion")).containsExactly("judaism", "christianity", "islam", "lds");
         assertThat(groups.get(0)).containsEntry("topics", List.of("shema")).containsEntry("href", "/topics/judaism");
         assertThat(groups.get(1)).containsEntry("topics", List.of("shema"));
         assertThat(groups.get(2)).containsEntry("topics", List.of("five-pillars"));

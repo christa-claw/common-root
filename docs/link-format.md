@@ -156,9 +156,17 @@ the dash opens at the start with only that ayah highlighted.
 ### Other corpora
 
 The LDS standard works use their own USFM-style book codes, unique across all
-three works: `1NE.3.7`, `DC.76` (section = chapter), `MOSE.1.39`. Hadith
-collections number their books/sections, so there is no stable alpha code to
-hand-author — open a hadith column by `src` alone (top of the collection).
+three works: `1NE.3.7`, `DC.76` (section = chapter), `MOSE.1.39`. Because the
+code names the work, `src` may be left out: `?c1.ref=ALM.11.42` opens the Book of
+Mormon (`LdsBooks`, matching `BOOK_CODES` in `scripts/bibles/03_ingest_bom.py`).
+The documents themselves number their books (Alma is book `9`), and the
+numeric form `?c1.src=bom&c1.ref=9.11.42` also works.
+
+Hadith collections number their books, each holding one chapter of hadith
+numbered through the collection, so a hadith is `<book>.1.<number>` with its
+collection's `src`: `?c1.src=buk-ar&c1.companion=1&c1.ref=2.1.45` is Sahih
+al-Bukhari 45, Arabic with the English beneath. The number is our copy's, which
+differs from the familiar one in Sahih Muslim.
 
 ### Bible book codes
 

@@ -6,6 +6,7 @@ import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -22,8 +23,10 @@ import org.religioustext.app.ui.views.SiteHeader;
 import java.util.List;
 
 /**
- * Everything under {@code /topics}: the index of every topic, a religion's group
- * page ({@code /topics/islam}) and a topic page ({@code /topics/islam/tawhid}),
+ * Everything under {@code /topics}: the index, one tile per religion; a religion's
+ * group page, its line from Abraham ({@link TopicLineage}) and its topics
+ * ({@code /topics/islam}); and a topic page
+ * ({@code /topics/islam/tawhid}),
  * as {@link TopicPaths#resolve} decides. A topic page is rendered from its draft by
  * {@link TopicMarkdown}.
  *
@@ -69,13 +72,19 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
 
     private void showIndex() {
         title = t("topics.title");
-        page.add(new H1(title), new Paragraph(t("topics.indexLead")), TopicLinks.grouped(catalog, this::t));
+        page.add(new H1(title), new Paragraph(t("topics.indexLead")),
+            TopicLinks.religions(catalog, this::t, n -> getTranslation("topics.count", LocaleUtil.currentLocale(), n)));
     }
 
     private void showGroup(final String aReligion) {
         title = t("topics.religion." + aReligion);
-        page.add(back(), new H1(title), TopicLinks.group(aReligion,
-            catalog.byReligion().getOrDefault(aReligion, List.of()), this::t, false));
+        page.add(back(), new H1(title));
+        TopicLineage.shared().of(aReligion).ifPresent(lineage -> {
+            final Html line = new Html(TopicMarkdown.toHtml(lineage, 0));
+            line.addClassName("topic-lineage");
+            page.add(line, new H2(t("topics.title")));
+        });
+        page.add(TopicLinks.group(aReligion, catalog.byReligion().getOrDefault(aReligion, List.of()), this::t));
     }
 
     private void showTopic(final TopicCatalog.Topic aTopic) {

@@ -6,6 +6,7 @@ import com.vaadin.flow.i18n.I18NProvider;
 import org.religioustext.app.i18n.LocaleUtil;
 import org.religioustext.app.ui.views.topic.TopicCatalog;
 import org.religioustext.app.ui.views.topic.TopicCatalog.Topic;
+import org.religioustext.app.ui.views.topic.TopicLineage;
 import org.religioustext.app.ui.views.topic.TopicMarkdown;
 import org.religioustext.app.ui.views.topic.TopicMarkdown.Block;
 import org.religioustext.app.ui.views.topic.TopicMarkdown.Run;
@@ -34,6 +35,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * {@code GET /api/v1/topics} and {@code GET /api/v1/topics/{slug}} — the website's
@@ -69,6 +71,7 @@ public class ApiTopicController {
 
     private final I18NProvider translations;
     private final List<Topic> topics;
+    private final Function<String, Optional<String>> lineage;
     private final Map<String, String> versions = new LinkedHashMap<>();
 
     /**
@@ -76,16 +79,19 @@ public class ApiTopicController {
      */
     @Autowired
     public ApiTopicController(final I18NProvider aTranslations) {
-        this(aTranslations, TopicCatalog.shared().all());
+        this(aTranslations, TopicCatalog.shared().all(), TopicLineage.shared()::of);
     }
 
     /**
      * @param aTranslations the translations
      * @param theTopics     the topics to serve, by title
+     * @param aLineage      a religion's line from Abraham, as Markdown, if it has one
      */
-    ApiTopicController(final I18NProvider aTranslations, final List<Topic> theTopics) {
+    ApiTopicController(final I18NProvider aTranslations, final List<Topic> theTopics,
+                       final Function<String, Optional<String>> aLineage) {
         this.translations = aTranslations;
         this.topics = List.copyOf(theTopics);
+        this.lineage = aLineage;
         for (final Topic t : this.topics) versions.put(t.slug(), version(t));
     }
 
@@ -114,6 +120,10 @@ public class ApiTopicController {
             g.put("name", t(locale, "topics.religion." + religion));
             g.put("href", TopicPaths.groupHref(religion));
             g.put("topics", held.stream().map(Topic::slug).toList());
+            lineage.apply(religion).ifPresent(md -> {
+                g.put("lineage", TopicMarkdown.toBlocks(md, 0).stream().map(ApiTopicController::block).toList());
+                all.append('|').append(digest(md));
+            });
             groups.add(g);
         });
         final Map<String, String> kinds = new LinkedHashMap<>();

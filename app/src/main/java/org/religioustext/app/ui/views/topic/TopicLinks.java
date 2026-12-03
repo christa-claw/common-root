@@ -4,16 +4,16 @@ package org.religioustext.app.ui.views.topic;
 
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 
 /**
  * The ways into Topics from other pages: a header link and a hero button, and
- * the topic cards grouped by religion that the Topics pages show.
+ * the religion tiles and topic cards that the Topics pages show.
  *
  * <p>Kept apart from the pages that carry them so the home page, which is over
  * the class-size ceiling and may not grow, gains them by changing a line rather
@@ -59,35 +59,52 @@ public final class TopicLinks {
         return a;
     }
 
+    /** How many topic titles a religion's tile names before it trails off. */
+    private static final int TILE_TITLES = 4;
+
     /**
+     * The index's top level: one tile per religion, in the order of
+     * {@link TopicCatalog#byReligion()}, each linking to its group page.
+     *
      * @param aCatalog the topics to show
      * @param theT     the page's translator
-     * @return one section per religion ({@link TopicCatalog#byReligion()}), each a
-     *         heading over its cards, or a "coming" line where it has none yet
+     * @param theCount the translated topic count, {@code topics.count}, for a number
+     * @return a grid with one tile per religion: its topic count, its name, and the
+     *         first few of its topics' titles
      */
-    static Div grouped(final TopicCatalog aCatalog, final Function<String, String> theT) {
-        final Div all = new Div();
-        all.addClassName("topic-groups");
-        aCatalog.byReligion().forEach((religion, topics) -> all.add(group(religion, topics, theT, true)));
-        return all;
+    static Div religions(final TopicCatalog aCatalog, final Function<String, String> theT,
+                         final IntFunction<String> theCount) {
+        final Div grid = new Div();
+        grid.addClassName("topic-cards");
+        aCatalog.byReligion().forEach((religion, topics) -> {
+            final Anchor tile = new Anchor(TopicPaths.groupHref(religion));
+            tile.addClassName("topic-card");
+            final Span count = new Span(theCount.apply(topics.size()));
+            count.addClassName("topic-kind");
+            final Span name = new Span(theT.apply("topics.religion." + religion));
+            name.addClassName("topic-card-title");
+            final List<String> titles = topics.stream().map(TopicCatalog.Topic::title).toList();
+            final String shown = String.join(" · ", titles.subList(0, Math.min(TILE_TITLES, titles.size())))
+                + (titles.size() > TILE_TITLES ? " …" : "");
+            final Span summary = new Span(shown);
+            summary.addClassName("topic-card-summary");
+            tile.add(count, name, summary);
+            grid.add(tile);
+        });
+        return grid;
     }
 
     /**
      * @param aReligion  the religion, or {@code other}
      * @param theTopics  its topics
      * @param theT       the page's translator
-     * @param aHeadingFlag whether to head the section with the religion's name,
-     *                   linked to its group page
-     * @return the religion's cards, or a "coming" line where it has none yet
+     * @return the religion's cards, for its group page, or a "coming" line where it
+     *         has none yet
      */
     static Div group(final String aReligion, final List<TopicCatalog.Topic> theTopics,
-                     final Function<String, String> theT, final boolean aHeadingFlag) {
+                     final Function<String, String> theT) {
         final Div group = new Div();
         group.addClassName("topic-group");
-        if (aHeadingFlag) {
-            group.add(new H3(new Anchor(TopicPaths.groupHref(aReligion),
-                theT.apply("topics.religion." + aReligion))));
-        }
         if (theTopics.isEmpty()) {
             final Paragraph none = new Paragraph(theT.apply("topics.none"));
             none.addClassName("topic-none");
