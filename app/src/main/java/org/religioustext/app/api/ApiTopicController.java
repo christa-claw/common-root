@@ -254,7 +254,7 @@ public class ApiTopicController {
      */
     static String version(final Topic aTopic) {
         return digest(String.join("\u0000", aTopic.slug(), aTopic.title(), aTopic.kind(), aTopic.religion(),
-            String.join(",", aTopic.also()), aTopic.summary(),
+            String.join(",", aTopic.also()), aTopic.category(), aTopic.summary(),
             TopicMarkdown.toBlocks(aTopic.body(), 1).toString()));
     }
 

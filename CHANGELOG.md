@@ -85,6 +85,21 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.5] — 2026-12-04
+
+### Changed
+- **The phone app's Topics as on the website.** The Topics screen now shows
+  one tile per religion, with its count and first titles; a tile opens the
+  religion's screen, with its line from Abraham to today and its topics under
+  the category headings. Links in the lineage open the reader or the topic, as
+  on a topic page. New strings in all 14 of the app's languages.
+- **`/app` offers the phone app 1.2.1**, with Topics by religion.
+
+### Fixed
+- **A topic's version now includes its category**, so a phone that keeps a
+  topic offline notices when only its category changes, and files it under
+  the new heading.
+
 ## [1.2.4] — 2026-12-03
 
 ### Changed

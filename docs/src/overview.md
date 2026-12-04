@@ -6,8 +6,8 @@ _Study the texts that shape our world._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.2.4 |
-| Generated | 2026-12-03 |
+| Version | 1.2.5 |
+| Generated | 2026-12-04 |
 <!-- /AUTOGEN:meta -->
 
 ## What it is

@@ -46,6 +46,13 @@ class ApiTopicControllerTest {
     }
 
     @Test
+    void aChangedCategoryChangesTheTopicVersion() {
+        final Topic plain = new Topic("x", "X", "doctrine", "islam", List.of(), "S.", "Body.", "");
+        final Topic filed = new Topic("x", "X", "doctrine", "islam", List.of(), "S.", "Body.", "god");
+        assertThat(ApiTopicController.version(filed)).isNotEqualTo(ApiTopicController.version(plain));
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void aChangedLineChangesTheIndexVersion() {
         final var before = (Map<String, Object>) controller().index(null, null).getBody();
