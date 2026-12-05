@@ -99,6 +99,25 @@ class TopicMarkdownTest {
     }
 
     @Test
+    void anOrderedTopicComesFirstAndTheRestFollowByTitle() {
+        final TopicCatalog.Topic father = TopicCatalog.parse("heavenly-father",
+            "Religion: **christianity**. Category: **god**. Order: **1**.\n---\n## Heavenly Father");
+        final TopicCatalog.Topic jesus = TopicCatalog.parse("jesus-christ",
+            "Religion: **christianity**. Category: **god**. Order: **2**.\n---\n## Jesus Christ");
+        final TopicCatalog.Topic spirit = TopicCatalog.parse("holy-spirit",
+            "Religion: **christianity**. Category: **god**. Order: **3**.\n---\n## Holy Spirit");
+        final TopicCatalog.Topic shema = TopicCatalog.parse("shema",
+            "Religion: **judaism**. Category: **god**.\n---\n## The Shema");
+        final TopicCatalog.Topic atonement = TopicCatalog.parse("atonement",
+            "Religion: **christianity**.\n---\n## Atonement");
+        assertThat(father.order()).isEqualTo(1);
+        assertThat(shema.order()).isZero();
+        assertThat(java.util.stream.Stream.of(shema, spirit, atonement, jesus, father)
+            .sorted(TopicCatalog.LISTED).map(TopicCatalog.Topic::slug))
+            .containsExactly("heavenly-father", "jesus-christ", "holy-spirit", "atonement", "shema");
+    }
+
+    @Test
     void aPersonIsItsOwnKindAndAnUnknownKindIsADoctrine() {
         assertThat(TopicCatalog.parse("x", "Kind: **person**. Religion: **christianity**.\n---\n## Jesus Christ").kind())
             .isEqualTo("person");

@@ -113,7 +113,7 @@ public final class TopicLinks {
         } else if (theTopics.stream().allMatch(t -> t.category().isEmpty())) {
             group.add(cards(aReligion, theTopics, theT));
         } else {
-            for (final String category : TopicCatalog.CATEGORIES) {
+            for (final String category : TopicCatalog.categoriesFor(aReligion)) {
                 section(group, aReligion, category, theTopics, theT);
             }
             section(group, aReligion, "", theTopics, theT);

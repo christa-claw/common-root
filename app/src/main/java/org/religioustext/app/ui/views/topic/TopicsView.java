@@ -17,6 +17,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.WildcardParameter;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import org.religioustext.app.i18n.LocaleUtil;
+import org.religioustext.app.ui.Analytics;
 import org.religioustext.app.ui.views.BuildInfo;
 import org.religioustext.app.ui.views.SiteHeader;
 
@@ -29,6 +30,9 @@ import java.util.List;
  * ({@code /topics/islam/tawhid}),
  * as {@link TopicPaths#resolve} decides. A topic page is rendered from its draft by
  * {@link TopicMarkdown}.
+ *
+ * <p>Opening a topic page sends the Umami event {@code topic-view} ({@link Analytics}),
+ * with the topic's title, home religion and category.
  *
  * <p>Reader links in a draft carry no edition, so each opens in the reader's own
  * default Bible ({@code docs/link-format.md}, Default edition).
@@ -54,7 +58,13 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         setSpacing(false);
         getStyle().set("overflow-y", "auto").set("overflow-x", "hidden");
         page.addClassName("topic-page");
-        add(new SiteHeader(aBuildInfo), page);
+        final SiteHeader header = new SiteHeader(aBuildInfo);
+        add(header, page);
+        // the breadcrumb sticks just below the sticky header, whose height changes as its row wraps
+        // (a height of 0 means not laid out yet: keep the stylesheet's default until it is)
+        getElement().executeJs("const h = $0, set = () => h.offsetHeight && this.style.setProperty("
+            + "'--site-header-h', h.offsetHeight + 'px'); set(); setTimeout(set, 300);"
+            + " new ResizeObserver(set).observe(h);", header.getElement());
     }
 
     /** {@inheritDoc} */
@@ -100,6 +110,10 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         draft.addClassName("topic-draft");
         page.add(TopicBreadcrumb.forTopic(this::t, aTopic), kind, new H1(aTopic.title()), draft,
             new Html(TopicMarkdown.toHtml(aTopic.body(), 1)));
+        // one event per topic read, broken down by topic in Umami; sent once the tracker has loaded,
+        // since a topic is often the first page of a visit. A topic with no category leaves it out
+        Analytics.trackWhenReady(this, "topic-view", "topic", aTopic.title(), "religion", aTopic.religion(),
+            "category", aTopic.category().isEmpty() ? null : aTopic.category());
     }
 
     private void showNotFound() {

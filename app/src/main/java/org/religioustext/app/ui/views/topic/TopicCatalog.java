@@ -31,6 +31,11 @@ import java.util.regex.Pattern;
  * {@code Also: **christianity**, **islam**}), much as a document can be linked into
  * more than one folder while it lives in one.
  *
+ * <p>Topics are listed by title, except that a draft may set its place with
+ * {@code Order: **1**}: topics with an order come first, lowest first, then the rest by
+ * title. Since a group page shows each category's topics in this order, it is how a
+ * category puts its own sequence first (Heavenly Father, Jesus Christ, Holy Spirit).
+ *
  * <p>Pattern: Singleton (lazy holder) — the topics are fixed for the life of the jar.
  *
  * @author Christa Claw
@@ -55,9 +60,11 @@ public final class TopicCatalog {
      * @param body    the page's Markdown, title line removed
      * @param category the heading it is shown under on a group page, one of
      *                 {@link #CATEGORIES}, or empty when it has none
+     * @param order    its place before the topics listed by title, lowest first, or
+     *                 {@code 0} when it has none ({@link #LISTED})
      */
     public record Topic(String slug, String title, String kind, String religion, List<String> also,
-                        String summary, String body, String category) {
+                        String summary, String body, String category, int order) {
 
         /** Copies {@code also}; a missing category is empty. */
         public Topic {
@@ -78,7 +85,24 @@ public final class TopicCatalog {
          */
         public Topic(final String slug, final String title, final String kind, final String religion,
                      final List<String> also, final String summary, final String body) {
-            this(slug, title, kind, religion, also, summary, body, "");
+            this(slug, title, kind, religion, also, summary, body, "", 0);
+        }
+
+        /**
+         * A topic with no set order.
+         *
+         * @param slug     the URL segment
+         * @param title    the page heading
+         * @param kind     one of {@link #KINDS}
+         * @param religion its home religion
+         * @param also     the other religions it is listed under
+         * @param summary  the opening paragraph
+         * @param body     the page's Markdown
+         * @param category its category, or empty
+         */
+        public Topic(final String slug, final String title, final String kind, final String religion,
+                     final List<String> also, final String summary, final String body, final String category) {
+            this(slug, title, kind, religion, also, summary, body, category, 0);
         }
 
         /** @return its home religion, then the others it is also listed under */
@@ -104,9 +128,39 @@ public final class TopicCatalog {
      */
     public static final List<String> CATEGORIES = List.of(
         "god", "scripture", "salvation", "practice", "church", "last",
-        "patriarchs", "tribes", "prophets", "disciples", "people", "traditions");
+        "patriarchs", "tribes", "prophets", "writers", "disciples", "people", "traditions");
+
+    /**
+     * The categories a religion's page shows after all its others, in this order: those
+     * whose topics are all borrowed from another tradition and would otherwise crowd the
+     * top of its page (the twelve tribes on Christianity's).
+     */
+    private static final Map<String, List<String>> SHOWN_LAST = Map.of("christianity", List.of("tribes"));
+
+    /**
+     * @param aReligion a religion, or {@code other}
+     * @return the categories in the order its page shows them: {@link #CATEGORIES}, with
+     *         any it shows last moved to the end
+     */
+    public static List<String> categoriesFor(final String aReligion) {
+        final List<String> last = SHOWN_LAST.getOrDefault(aReligion, List.of());
+        final List<String> order = new ArrayList<>(CATEGORIES);
+        order.removeAll(last);
+        order.addAll(last);
+        return List.copyOf(order);
+    }
 
     private static final Pattern CATEGORY = Pattern.compile("Category: \\*\\*([\\w-]+)\\*\\*");
+
+    private static final Pattern ORDER = Pattern.compile("Order: \\*\\*(\\d{1,4})\\*\\*");
+
+    /**
+     * The order topics are listed in: those with an {@link Topic#order()} first, lowest
+     * first, then the rest; each by title where the order ties.
+     */
+    static final Comparator<Topic> LISTED = Comparator
+        .comparingInt((final Topic t) -> t.order() > 0 ? t.order() : Integer.MAX_VALUE)
+        .thenComparing(Topic::title);
 
     private static final Pattern KIND = Pattern.compile("Kind: \\*\\*(\\w+)\\*\\*");
 
@@ -138,11 +192,11 @@ public final class TopicCatalog {
         } catch (final IOException e) {
             throw new UncheckedIOException(e);
         }
-        found.sort(Comparator.comparing(Topic::title));
+        found.sort(LISTED);
         this.topics = List.copyOf(found);
     }
 
-    /** @return every topic, by title */
+    /** @return every topic, in the {@link #LISTED} order */
     public List<Topic> all() {
         return topics;
     }
@@ -187,6 +241,7 @@ public final class TopicCatalog {
         String kind = "doctrine";
         String religion = "other";
         String category = "";
+        int order = 0;
         final List<String> also = new ArrayList<>();
         int start = 0;
         for (int i = 0; i < lines.length; i++) {
@@ -194,6 +249,8 @@ public final class TopicCatalog {
             if (k.find() && KINDS.contains(k.group(1))) kind = k.group(1);
             final Matcher c = CATEGORY.matcher(lines[i]);
             if (c.find() && CATEGORIES.contains(c.group(1))) category = c.group(1);
+            final Matcher o = ORDER.matcher(lines[i]);
+            if (o.find()) order = Integer.parseInt(o.group(1));
             final Matcher m = RELIGION.matcher(lines[i]);
             if (m.find() && RELIGIONS.contains(m.group(1))) religion = m.group(1);
             final Matcher a = ALSO.matcher(lines[i]);
@@ -218,7 +275,7 @@ public final class TopicCatalog {
         }
         also.remove(religion);
         return new Topic(aSlug, title, kind, religion, also, summary(body.toString()), body.toString().strip(),
-            category);
+            category, order);
     }
 
     /** @return the first paragraph as plain text, without a leading "Summary." */

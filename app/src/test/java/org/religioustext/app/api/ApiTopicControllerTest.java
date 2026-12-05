@@ -4,6 +4,7 @@ package org.religioustext.app.api;
 
 import org.junit.jupiter.api.Test;
 import org.religioustext.app.i18n.TranslationProvider;
+import org.religioustext.app.ui.views.topic.TopicCatalog;
 import org.religioustext.app.ui.views.topic.TopicCatalog.Topic;
 
 import java.util.List;
@@ -72,6 +73,9 @@ class ApiTopicControllerTest {
         assertThat(groups.get(0)).containsEntry("topics", List.of("shema")).containsEntry("href", "/topics/judaism");
         assertThat(groups.get(1)).containsEntry("topics", List.of("shema"));
         assertThat(groups.get(2)).containsEntry("topics", List.of("five-pillars"));
+        // each group says its category order: Christianity's tribes come last, Judaism's do not
+        assertThat((List<String>) groups.get(1).get("categories")).endsWith("traditions", "tribes");
+        assertThat((List<String>) groups.get(0).get("categories")).isEqualTo(TopicCatalog.CATEGORIES);
         assertThat((String) groups.get(0).get("name")).isNotEqualTo("Judaism").doesNotStartWith("topics.");
         final var topics = (List<Map<String, Object>>) body.get("topics");
         assertThat(topics.get(1)).containsEntry("slug", "shema").containsEntry("also", List.of("christianity"))

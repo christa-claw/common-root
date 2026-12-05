@@ -35,7 +35,7 @@ class TopicBreadcrumbTest {
 
     @Test
     void aTopicShowsItsReligionAndCategory() {
-        final TopicCatalog.Topic father = new TopicCatalog.Topic("god-the-father", "God the Father", "person",
+        final TopicCatalog.Topic father = new TopicCatalog.Topic("heavenly-father", "Heavenly Father", "person",
             "christianity", List.of("lds"), "", "", "god");
         final Nav nav = TopicBreadcrumb.forTopic(T, father);
         assertThat(nav.getElement().getAttribute("aria-label")).isEqualTo("Breadcrumb");
@@ -43,7 +43,7 @@ class TopicBreadcrumbTest {
             "Topics → /topics",
             "Christianity → /topics/christianity",
             "God → /topics/christianity#category-god",
-            "God the Father (current)");
+            "Heavenly Father (current)");
     }
 
     @Test

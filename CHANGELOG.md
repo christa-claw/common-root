@@ -85,9 +85,232 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.6] — 2026-12-05
+
+### Added
+- **A statistics event for each topic.** Opening a topic page sends a
+  `topic-view` event to the site's Umami, with the topic's title, its home
+  religion and its category, so each topic's reading can be counted on its
+  own. As with the site's other events, nothing is sent where Umami is not
+  set up.
+- **The Tawrat** (Islam, Scripture; also Judaism): the Torah the Quran
+  says God gave to Moses. Its eighteen mentions in sixteen verses, gathered
+  by what they say; the hadith (written by God's hand, the verse of
+  stoning, what Israel forbade himself, the Torah read in Hebrew, Ka'b
+  al-Ahbar); and four questions, each reading attributed: whether the
+  Torah of the Jews is the Tawrat, an eye for an eye (the Quran, Rashi and
+  Matthew 5 side by side), why foods were forbidden, and the punishment
+  for adultery. The mountain held over Israel at Sinai, in the Quran and in
+  Rashi's midrash. Quotations checked against the corpus; the rest listed
+  as not yet checked. Five pages list it among their related topics.
+- **The Injil** (Islam, Scripture; also Christianity): the Gospel the
+  Quran says God gave to Jesus. Its twelve verses in the Quran and what
+  they say it held; the hadith (the bedtime prayer, the Fatiha, the
+  workers paid till sunset, Waraqa, the Negus, the kings who altered it);
+  the word, from the Greek *euangelion*, and "gospel" in the New Testament;
+  and four questions, each reading attributed: what the Injil was, what
+  became of it, the Gospel of Barnabas, and one Gospel or four. The seed of
+  48:29 beside Mark 4:26–28. Quotations checked against the corpus; the
+  rest listed as not yet checked. The Jesus Christ, Bible, Tahrif and
+  Islamic Dilemma pages link to it.
+- **Tahrif** (Islam, Scripture): the doctrine that the scriptures given
+  before the Quran were altered. The Quran's four uses of the verb and the
+  other words it uses for the charge (hiding, confounding, twisting the
+  tongue, writing with their hands, exchanging); the passages the doctrine
+  rests on and the hadith; how the doctrine grew, from the early
+  commentators to Ibn Hazm, Ibn Taymiyya, Kairanawi and Deedat; and four
+  questions, each reading attributed: text or meaning, whether the Bible's
+  books are the Torah and Gospel of the Quran, whether a Muslim may read
+  them, and whether the Quran itself was altered. Christian and Jewish
+  readings, with Jeremiah 8:8 and 1 John 5:7 in two editions. Quotations
+  checked against the corpus; the rest listed as not yet checked. The
+  Islamic Dilemma, the Bible and Muhammad pages link to it.
+- **The Islamic Dilemma** (Islam, Scripture; also Christianity): the
+  argument Christian critics of Islam make from the Quran's words on the
+  Torah and the Gospel, that Islam fails whether those books were preserved
+  or altered. Set out in eight forms, each with the verses it rests on and
+  the Muslim answer: "that which ye possess", "let the People of the Gospel
+  judge", "question those who read the Scripture", "none can change His
+  words", when the books were altered, Muhammad "described in the Torah and
+  the Gospel", the followers of Jesus set above the disbelievers, and the
+  hadith (the Torah on the cushion, Waraqa). Then the four Muslim answers,
+  attributed, and the argument's medieval forerunner. Quran, hadith and
+  Bible quotations checked against the corpus; the rest listed as not yet
+  checked.
+- **Muhammad** (Islam, The prophets): the Quran's passages on him in the
+  order of his life; his life in the hadith of our corpus, with his
+  marriage to Zaynab, the slaves and captives the hadith name, the
+  Night of the Jinn and the Zutt (with the report in Ahmad's *Musnad*
+  that they "began to ride" him, its grading, and the Christian and
+  Muslim readings of the word), and the poisoned meat at Khaybar and
+  his words in his last illness, with the reports that differ on whether
+  the woman was killed; and the early sources, attributed and
+  dated, with the reports that differ on his age at death and his years in
+  Mecca. Eight questions, each reading attributed: the Seal of the
+  Prophets and the Ahmadiyya, his protection from sin, whether he could
+  read and write, the Night Journey and whether he saw God, whether the
+  Bible foretells him (Deuteronomy 18, John 14:16), Aisha's age, what 33:37
+  says he hid, and slavery. Christian, Jewish and Latter-day Saint views of
+  him under other traditions, and the argument from 69:44–46 on the poison
+  with the Muslim answer. Quran, hadith, Bible and commentary
+  quotations checked against the corpus; the rest listed as not yet
+  checked.
+- **The rest of the disciples and the New Testament writers** (Christianity):
+  Andrew, James son of Zebedee, John, Philip, Bartholomew, Thomas, Matthew,
+  James son of Alphaeus, Thaddaeus, Simon the Zealot, Judas Iscariot and
+  Matthias under The disciples, and Paul, Mark, Luke, James the Lord's
+  brother and Jude under People. Each page gains a new section, **Mission
+  and death in tradition**: what later writers report, attributed and
+  dated, earliest first, with conflicting reports set side by side; Peter's
+  page now has it too (Rome, the upside-down cross, and "Babylon" in
+  1 Peter 5:13). The questions include whether John died, who wrote the
+  Johannine books, the letter of James and Hebrews, whether Bartholomew is
+  Nathanael and Matthew is Levi, Thaddaeus's three names, how Judas died
+  and whether he was beyond mercy, whether the twelve were meant to
+  continue, whose son James was, the ending of Mark, the "we" of Acts, and
+  what Jude quotes from Enoch. The less prominent apostles are brief. The
+  Fathers are quoted through Adam Clarke, Albert Barnes, Calvin, the
+  Jamieson-Fausset-Brown commentary and the *Catena Aurea*; Quran 4:157
+  stands on Judas's page and Doctrine and Covenants 7, 3 Nephi 28 and
+  Joseph Smith—History on John's, Matthias's and James's. Side by side:
+  John 20:28, Matthew 10:3–4, Luke 6:16, Mark 6:3 and the end of Mark 16
+  in four editions.
+- **The rest of the twelve tribes** (Judaism, also listed under
+  Christianity), in the shape set by Reuben: Simeon, Levi, Judah, Dan,
+  Naphtali, Gad, Asher, Issachar, Zebulun, Ephraim, Manasseh and Benjamin,
+  and **The lost tribes**. Each follows the son's story, then the
+  promises, the conquest and the portion; Gad, Asher, Issachar and Zebulun
+  are brief. The disputed readings each have a question: why Simeon is
+  missing from Moses' blessing and Dan from Revelation 7; whether the
+  Levitical priesthood continues (Jewish, Christian and Latter-day Saint
+  answers); who or what "Shiloh" is; whose is the light in Galilee; what
+  Ezekiel's two sticks are; who Benjamin's wolf is; and whether the ten
+  tribes will return. Joseph's place goes to Ephraim and Manasseh, a page
+  each. Levi, Judah, Ephraim, Manasseh and the lost tribes are also listed
+  under the Latter-day Saints. Rashi throughout, with Ramban, Rashbam,
+  Bekhor Shor, Sforno and Ibn Ezra where they bear on a question, and
+  twelve verses side by side in four editions, among them "until Shiloh
+  come" in the JPS 1917 ("as long as men come to Shiloh") and the Vulgate,
+  and Judges 18:30's "Manasseh" or "Moses".
+- **Reuben**, the first page under The twelve tribes (Judaism, also listed
+  under Christianity), and the shape for the rest: the son's story, then
+  the promises (Jacob's and Moses' blessings), the conquest (the land east
+  of the Jordan, the altar Ed, Deborah's "searchings of heart") and the
+  portion, to Ezekiel 48 and Revelation 7. What his sin with Bilhah was, as
+  Calvin reads the verse and as the Talmud and Rashi read it; *pachaz*,
+  "unstable as water", in the KJV, the JPS 1917, the Septuagint and the NIV
+  side by side.
+- **Peter**, the first page under The disciples (also listed under the
+  Latter-day Saints): his life from the call by the lake to "Feed my
+  sheep" and the letters under his name; what Catholic, Orthodox,
+  Protestant and Latter-day Saint teaching hold "this rock" and the keys to
+  be, with Augustine's two readings, Chrysostom, Calvin and Adam Clarke;
+  and who wrote 1 and 2 Peter. With Matthew 16:18 in the Textus Receptus,
+  the Vulgate, the KJV and the Douay-Rheims side by side, *agapaō* and
+  *phileō* in John 21:15–17, and the Quran's unnamed disciples.
+- **Healing**, a Christian topic (under Sin and salvation, also listed
+  under the Latter-day Saints): from "I am the LORD that healeth thee" to
+  the leaves "for the healing of the nations"; whether bodily healing is
+  promised in the atonement; whether the gifts of healing continue; the
+  anointing of the sick as sacrament, priesthood ordinance or prayer; and
+  faith and medicine. With Isaiah 53:4 in the KJV ("griefs"), the JPS 1917
+  ("diseases"), the Septuagint ("sins") and the NIV side by side, *sōzō* in
+  James 5:15, Rashi and Ibn Ezra, and the Quran and Bukhari on healing.
+- **The Final Judgment**, a Christian topic (under The last things, also
+  listed under the Latter-day Saints): from "Shall not the Judge of all the
+  earth do right?" to the great white throne; what people are judged by
+  (faith alone, faith working through love, works and the desires of the
+  heart); those who never heard; whether punishment is without end
+  (everlasting, destruction, restoration of all, degrees of glory); and
+  purgatory. With Matthew 25:46's one word rendered "everlasting" and
+  "eternal", 2 Maccabees 12 in the Douay-Rheims and the KJV side by side,
+  Ibn Ezra on Isaiah 66:24, and the Quran's Day of Judgment.
+- **The Resurrection**, a Christian topic (under The last things, also listed
+  under the Latter-day Saints): from Abraham on Moriah and Ezekiel's dry
+  bones to "the first resurrection"; what body is raised (the same body
+  glorified, flesh and bone restored to its frame, or a spirit body); where
+  the dead are until then (with Christ, asleep, or in the spirit world); and
+  one resurrection or two. With Job 19:26 in the KJV ("in my flesh"), the
+  JPS 1917 ("without my flesh") and the Septuagint side by side, Ibn Ezra,
+  Rashi and Radak, and the Quran on the raising of the dead and of Jesus.
+- **The Lord's Supper**, a Christian topic (under Church and sacraments,
+  also listed under the Latter-day Saints): the meal from Melchizedek's bread
+  and wine and the Passover to the marriage supper of the Lamb; how Christ is
+  present (the change, sacramental union, a memorial, spiritual presence,
+  emblems renewing the covenant); whether it is a sacrifice; and bread and
+  wine, water, or grape juice. With *koinōnia* in 1 Corinthians 10:16 in the
+  Greek, KJV, Douay-Rheims and NIV side by side, Rashi on Genesis 14:18, and
+  the Quran's table spread from heaven (5:112–115).
+- **Baptism**, a Christian topic (under Church and sacraments, also listed
+  under the Latter-day Saints): baptism from Naaman in the Jordan to the
+  letters; what it does (new birth, the believer's answer, the covenant's
+  seal, a saving ordinance by authority); infants or believers only, or from
+  the age of eight; and immersion or pouring. The Septuagint's *ebaptisato*
+  in 2 Kings 5:14, Mark 7:4's "washing of cups", and Acts 8:37, which most
+  modern Bibles leave out.
+- **The Church**, a Christian topic (under Church and sacraments, also listed
+  under the Latter-day Saints): the assembly from Sinai to the bride of the
+  Lamb; where the one Church is to be found (Catholic, Orthodox, Protestant,
+  Latter-day Saint); whether the ministry is handed on in an unbroken line
+  from the apostles; and what Christ gave to Peter. Tyndale's "congregacion"
+  beside the KJV's "church", and Rashi and Ramban on "a kingdom of priests".
+- **The Bible**, a Christian topic (under Scripture, also listed under the
+  Latter-day Saints): how the Bible speaks of its own writings; which books
+  belong (the wider canon of the Catholic and Orthodox churches, the Hebrew
+  canon of the Protestants, with the books each Bible on this site holds);
+  Scripture alone or with Tradition, and the Latter-day Saints' further
+  scripture; and how far the Bible is without error.
+- **The Holy Spirit**, a Christian topic (a person, also listed under the
+  Latter-day Saints): the Spirit from Genesis 1:2 to Pentecost and the
+  letters; whether the Spirit is a person and God (creedal, Oneness, Jehovah's
+  Witness and Unitarian, Latter-day Saint); the Filioque; whether tongues,
+  prophecy and healing continue; and whether the baptism in the Spirit is a
+  second experience. Rashi's dove over the waters, the Quran's "holy Spirit",
+  and "Comforter" to "advocate" across ten English Bibles.
+
+### Fixed
+- **No more sign-in page in the second after a restart or deploy.** Spring
+  Boot opens the port before it starts the Vaadin servlet, and until it has,
+  Vaadin's security check cannot tell a public page from a private one: for
+  about a second every page — the landing page, the reader, every topic — was
+  sent to `/login`. A startup gate now answers those requests with a `503`, a
+  `Retry-After: 1` and a page in the visitor's language that reloads itself;
+  the API is never held.
+
 ## [1.2.5] — 2026-12-04
 
 ### Changed
+- **Heavenly Father and Holy Spirit.** The topics titled "God the Father"
+  and "The Holy Spirit" are now "Heavenly Father" and "Holy Spirit", so the
+  God category no longer repeats "God" and the Holy Spirit card loses its
+  article. Heavenly Father's address follows, `/topics/christianity/heavenly-father`,
+  and the other topics' related-topic lists use the new names.
+- **Jesus Christ on the Latter-day Saints' page.** The page is now listed
+  under the Latter-day Saints too, with a new closing section, "Jesus in
+  Latter-day Saint teaching": the Son as a being separate from the Father,
+  the Firstborn, Jehovah, Gethsemane and the visit to the Americas, from
+  their scriptures in our corpus. As with the Quran's Jesus, "Same Jesus, or
+  another?" gives each side's answer, attributed: many Christian churches
+  hold their Jesus to be other than the Christ of the creeds; the
+  Latter-day Saints hold him to be the same Christ, taught again. The
+  summary says so too.
+- **The New Testament writers, a category of their own.** Paul, Mark, Luke,
+  James the Lord's brother and Jude move from "People" to "The New Testament
+  writers", shown just before the disciples, with Paul first. The name is in
+  all 14 languages. Matthew, John and Peter, who also wrote, stay with the
+  disciples.
+- **The twelve tribes last on Christianity's page.** The fourteen tribe
+  pages are Judaism's, listed under Christianity too; there they now come
+  after every other category instead of between the patriarchs and the
+  prophets, so the Christian topics lead. Judaism's and the Latter-day
+  Saints' pages are unchanged. The topics API gives each religion's category
+  order, which the phone app follows from its next build (older builds keep
+  the shared order).
+- **The God category in its own order.** Heavenly Father, Jesus Christ and
+  Holy Spirit now lead it in that order, before the topics listed by title.
+  A draft sets its place with `Order: **n**` in its preamble; topics without
+  one follow alphabetically, as before. The phone app gets the same order
+  from the topics API.
 - **The phone app's Topics as on the website.** The Topics screen now shows
   one tile per religion, with its count and first titles; a tile opens the
   religion's screen, with its line from Abraham to today and its topics under

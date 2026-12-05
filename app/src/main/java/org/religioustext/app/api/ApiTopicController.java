@@ -84,7 +84,7 @@ public class ApiTopicController {
 
     /**
      * @param aTranslations the translations
-     * @param theTopics     the topics to serve, by title
+     * @param theTopics     the topics to serve, in the catalog's listed order
      * @param aLineage      a religion's line from Abraham, as Markdown, if it has one
      */
     ApiTopicController(final I18NProvider aTranslations, final List<Topic> theTopics,
@@ -120,6 +120,9 @@ public class ApiTopicController {
             g.put("name", t(locale, "topics.religion." + religion));
             g.put("href", TopicPaths.groupHref(religion));
             g.put("topics", held.stream().map(Topic::slug).toList());
+            // the order its screen shows the categories in; part of the version, so a change reaches the phone
+            g.put("categories", TopicCatalog.categoriesFor(religion));
+            all.append('|').append(String.join(",", TopicCatalog.categoriesFor(religion)));
             lineage.apply(religion).ifPresent(md -> {
                 g.put("lineage", TopicMarkdown.toBlocks(md, 0).stream().map(ApiTopicController::block).toList());
                 all.append('|').append(digest(md));
