@@ -132,7 +132,7 @@ public final class TopicLinks {
      */
     private static void section(final Div aGroup, final String aReligion, final String aCategory,
                                 final List<TopicCatalog.Topic> theTopics, final Function<String, String> theT) {
-        final List<TopicCatalog.Topic> in = theTopics.stream().filter(t -> t.category().equals(aCategory)).toList();
+        final List<TopicCatalog.Topic> in = theTopics.stream().filter(t -> t.shownUnder(aCategory)).toList();
         if (in.isEmpty()) return;
         final Div section = new Div();
         section.addClassName("topic-category");

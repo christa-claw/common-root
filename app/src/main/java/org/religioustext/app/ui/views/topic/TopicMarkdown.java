@@ -12,10 +12,13 @@ import java.util.regex.Pattern;
  *
  * <p>Supported: {@code ###}/{@code ####} headings, paragraphs, {@code -} lists nested by
  * two-space indents, {@code **bold**}, {@code *italic*}, {@code `code`} and
- * {@code [text](url)} links. All text is HTML-escaped first, so nothing in a draft
+ * {@code [text](url)} links, and a line that is only {@code ![caption](/images/…)}, a figure
+ * with its caption. All text is HTML-escaped first, so nothing in a draft
  * can inject markup. Only {@code http(s)} and site-relative link targets are kept,
  * and {@code https://common-root.org/} links are made site-relative, so a draft's
- * reader links open on whichever host serves the page (localhost included).
+ * reader links open on whichever host serves the page (localhost included). An image
+ * comes only from the site's own {@code /images/} folder ({@link #IMAGE_SRC}); any other
+ * source leaves the line as text.
  *
  * <p>Inside a paragraph, a line that opens on an italic label ending in a colon
  * ({@code *Held by:*}, {@code *Sources:*}, {@code *Claim:*}) or on bold (a
@@ -31,7 +34,7 @@ import java.util.regex.Pattern;
  * <p>Pattern: Strategy — one line walker, two outputs ({@code HtmlOut}, {@code BlockOut}).
  *
  * @author Christa Claw
- * @version 1.2.0-SNAPSHOT
+ * @version 1.2.7-SNAPSHOT
  * @since 1.2.0
  */
 public final class TopicMarkdown {
@@ -43,6 +46,9 @@ public final class TopicMarkdown {
     private static final Pattern CODE = Pattern.compile("`([^`]+)`");
     private static final Pattern LIST_ITEM = Pattern.compile("^( *)- (.*)$");
     private static final Pattern LABEL = Pattern.compile("\\*\\*|\\*[^*\\s][^*]*:\\*");
+    private static final Pattern IMAGE_LINE = Pattern.compile("^!\\[([^\\]]+)]\\(([^)\\s]+)\\)$");
+    /** The only image sources a draft may use: a file in the site's {@code /images/} folder. */
+    static final Pattern IMAGE_SRC = Pattern.compile("^/images/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.(svg|png|jpg|webp)$");
     private static final Pattern TAG = Pattern.compile("<(/?)(strong|em|code|a|br)(?: href=\"([^\"]*)\")?>");
 
     private TopicMarkdown() { }
@@ -78,10 +84,11 @@ public final class TopicMarkdown {
     /**
      * One block of a topic page.
      *
-     * @param type  {@value #HEADING}, {@value #PARAGRAPH}, {@value #ITEM} or {@value #RULE}
+     * @param type  {@value #HEADING}, {@value #PARAGRAPH}, {@value #ITEM}, {@value #RULE} or {@value #IMAGE}
      * @param level a heading's level (after the shift), a list item's depth from
      *              {@code 0}; {@code 0} otherwise
-     * @param runs  the block's text, empty for a rule
+     * @param runs  the block's text, empty for a rule; for an image, its caption, linked to the
+     *              image, so a client that predates images shows the caption as a link to it
      */
     public record Block(String type, int level, List<Run> runs) {
 
@@ -111,12 +118,15 @@ public final class TopicMarkdown {
     public static final String ITEM = "item";
     /** Block type: a horizontal rule. */
     public static final String RULE = "rule";
+    /** Block type: a figure; its runs are the caption, linked to the image. */
+    public static final String IMAGE = "image";
 
     /** What the line walker produces; {@link HtmlOut} writes HTML, {@link BlockOut} blocks. */
     private interface Out {
         void heading(int aLevel, String anInlineHtml);
         void paragraph(String anInlineHtml);
         void rule();
+        void image(String aSrc, String aCaptionHtml);
         void openList();
         void closeList();
         void openItem(String anInlineHtml);
@@ -149,6 +159,13 @@ public final class TopicMarkdown {
                 flushPara(anOut, para);
                 itemOpen = closeLists(anOut, openLists, -1, itemOpen);
                 anOut.rule();
+                continue;
+            }
+            final Matcher img = IMAGE_LINE.matcher(line);
+            if (img.matches() && IMAGE_SRC.matcher(img.group(2)).matches()) {
+                flushPara(anOut, para);
+                itemOpen = closeLists(anOut, openLists, -1, itemOpen);
+                anOut.image(img.group(2), inline(img.group(1)));
                 continue;
             }
             if (li.matches()) {
@@ -210,6 +227,11 @@ public final class TopicMarkdown {
         }
         @Override public void paragraph(final String anInlineHtml) { html.append("<p>").append(anInlineHtml).append("</p>"); }
         @Override public void rule() { html.append("<hr>"); }
+        @Override public void image(final String aSrc, final String aCaptionHtml) {
+            html.append("<figure class=\"topic-figure\"><img src=\"").append(aSrc)
+                .append("\" alt=\"").append(TAG.matcher(aCaptionHtml).replaceAll(""))
+                .append("\" loading=\"lazy\"><figcaption>").append(aCaptionHtml).append("</figcaption></figure>");
+        }
         @Override public void openList() { html.append("<ul>"); }
         @Override public void closeList() { html.append("</ul>"); }
         @Override public void openItem(final String anInlineHtml) { html.append("<li>").append(anInlineHtml); }
@@ -226,6 +248,9 @@ public final class TopicMarkdown {
         @Override public void heading(final int aLevel, final String anInlineHtml) { add(HEADING, aLevel, anInlineHtml); }
         @Override public void paragraph(final String anInlineHtml) { add(PARAGRAPH, 0, anInlineHtml); }
         @Override public void rule() { add(RULE, 0, ""); }
+        @Override public void image(final String aSrc, final String aCaptionHtml) {
+            add(IMAGE, 0, "<a href=\"" + aSrc + "\">" + aCaptionHtml + "</a>");
+        }
         @Override public void openList() { depth++; openItems.add(null); }
         @Override public void closeList() { depth--; openItems.remove(openItems.size() - 1); }
         @Override public void openItem(final String anInlineHtml) { openItems.set(depth - 1, add(ITEM, depth - 1, anInlineHtml)); }

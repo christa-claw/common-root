@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 597" width="400" height="597" font-family="Georgia, 'Times New Roman', serif" role="img">
+<rect width="400" height="597" fill="#f3efe6"/>
+<path d="M236.7,0.0 L231.8,17.3 L202.4,73.2 L187.8,115.6 L182.9,140.7 L179.6,163.8 L163.3,158.0 L160.0,186.9 L158.4,200.4 L153.5,221.6 L146.9,260.2 L138.8,287.2 L138.8,298.7 L130.6,308.4 L120.8,333.4 L112.7,356.5 L98.0,381.6 L80.0,410.5 L49.0,451.0 L16.3,472.2 L0.0,479.9 L-16.3,479.9 L-16.3,-19.3 L236.7,-19.3 Z" fill="#cfe0ea"/>
+<path d="M120.8,333.4 L112.7,356.5 L98.0,381.6 L80.0,410.5 L49.0,451.0 L16.3,472.2 L0.0,479.9 L11.4,510.7 L40.8,549.3 L76.7,578.2 L138.8,564.7 L204.1,539.6 L244.9,510.7 L233.5,506.9 L231.8,472.2 L236.7,433.6 L236.7,404.7 L243.3,375.8 L249.8,362.3 L261.2,362.3 L253.1,352.7 L236.7,356.5 L220.4,360.4 L209.8,362.3 L204.1,358.5 L187.8,354.6 L168.2,366.2 L158.4,360.4 L146.9,360.4 L129.0,343.1 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M81.6,433.6 L130.6,429.8 L171.4,452.9 L171.4,487.6 L130.6,506.9 L81.6,491.5 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M261.2,362.3 L253.1,352.7 L236.7,356.5 L220.4,360.4 L209.8,362.3 L204.1,358.5 L187.8,354.6 L187.8,341.1 L207.3,331.5 L228.6,333.4 L244.9,337.3 L261.2,333.4 L261.2,346.9 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M187.8,354.6 L168.2,366.2 L158.4,360.4 L146.9,360.4 L129.0,343.1 L120.8,333.4 L130.6,308.4 L138.8,298.7 L158.4,298.7 L171.4,318.0 L179.6,333.4 L187.8,341.1 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M261.2,333.4 L244.9,337.3 L228.6,333.4 L207.3,331.5 L187.8,341.1 L179.6,333.4 L171.4,318.0 L158.4,298.7 L138.8,298.7 L138.8,287.2 L163.3,289.1 L187.8,287.2 L207.3,294.9 L220.4,279.5 L233.5,285.2 L240.0,294.9 L258.0,298.7 L259.6,314.1 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M138.8,287.2 L163.3,289.1 L187.8,287.2 L207.3,294.9 L220.4,279.5 L233.5,285.2 L240.0,294.9 L258.0,298.7 L258.0,279.5 L259.6,260.2 L261.2,237.1 L236.7,237.1 L218.8,233.2 L207.3,217.8 L200.8,206.2 L189.4,190.8 L160.0,186.9 L158.4,200.4 L153.5,221.6 L146.9,260.2 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M282.4,279.5 L310.2,289.1 L326.5,318.0 L342.9,327.6 L351.0,308.4 L383.7,240.9 L383.7,125.3 L342.9,77.1 L293.9,86.7 L271.0,111.8 L272.7,146.5 L274.3,152.3 L277.6,163.8 L275.9,179.2 L277.6,183.1 L274.3,240.9 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M200.8,206.2 L207.3,217.8 L218.8,233.2 L236.7,237.1 L261.2,237.1 L262.9,212.0 L266.1,183.1 L253.1,185.0 L235.1,185.0 L220.4,194.7 L207.3,198.5 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M189.4,190.8 L187.8,179.2 L200.8,163.8 L212.2,156.1 L228.6,154.2 L236.7,167.7 L235.1,185.0 L220.4,194.7 L207.3,198.5 L200.8,206.2 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M236.7,0.0 L231.8,17.3 L202.4,73.2 L187.8,115.6 L182.9,140.7 L179.6,163.8 L163.3,158.0 L160.0,186.9 L189.4,190.8 L187.8,179.2 L200.8,163.8 L212.2,156.1 L220.4,134.9 L225.3,106.0 L236.7,67.5 L249.8,38.5 L253.1,0.0 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M212.2,156.1 L220.4,134.9 L225.3,106.0 L236.7,67.5 L249.8,38.5 L253.1,0.0 L285.7,0.0 L282.4,38.5 L277.6,77.1 L271.0,111.8 L272.7,146.5 L264.5,146.5 L258.0,152.3 L256.3,163.8 L261.2,175.4 L266.1,183.1 L253.1,185.0 L235.1,185.0 L236.7,167.7 L228.6,154.2 Z" fill="#dc9d55" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M261.2,346.9 L277.6,346.9 L303.7,356.5 L326.5,352.7 L342.9,352.7 L342.9,418.2 L326.5,420.2 L302.0,424.0 L285.7,422.1 L266.1,424.0 L267.8,391.2 L261.2,362.3 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M261.2,346.9 L261.2,333.4 L259.6,314.1 L258.0,298.7 L258.0,279.5 L259.6,260.2 L261.2,237.1 L262.9,212.0 L266.1,183.1 L277.6,183.1 L274.3,240.9 L282.4,279.5 L310.2,289.1 L326.5,318.0 L342.9,327.6 L342.9,352.7 L326.5,352.7 L303.7,356.5 L277.6,346.9 Z" fill="#e6dfcf" stroke="#9c917c" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M212.2,156.1 L220.4,134.9 L225.3,106.0 L236.7,67.5 L249.8,38.5 L253.1,0.0 L285.7,0.0 L282.4,38.5 L277.6,77.1 L271.0,111.8 L272.7,146.5 L264.5,146.5 L258.0,152.3 L256.3,163.8 L261.2,175.4 L266.1,183.1 L253.1,185.0 L235.1,185.0 L236.7,167.7 L228.6,154.2 Z" fill="none" stroke="#8a5a1f" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M261.2,362.3 L267.8,391.2 L266.1,424.0 L264.5,462.6 L258.0,491.5 L244.9,510.7 L233.5,506.9 L231.8,472.2 L236.7,433.6 L236.7,404.7 L243.3,375.8 L249.8,362.3 Z" fill="#cfe0ea" stroke="#4d6f86" stroke-width="0.6"/>
+<path d="M266.1,183.1 L275.9,179.2 L277.6,163.8 L274.3,152.3 L272.7,146.5 L264.5,146.5 L258.0,152.3 L256.3,163.8 L261.2,175.4 Z" fill="#cfe0ea" stroke="#4d6f86" stroke-width="0.6"/>
+<path d="M261.2,362.3 L261.2,346.9 L261.2,333.4 L259.6,314.1 L258.0,298.7 L258.0,279.5 L259.6,260.2 L261.2,237.1 L262.9,212.0 L266.1,183.1" fill="none" stroke="#4d6f86" stroke-width="1.2"/>
+<path d="M272.7,146.5 L271.0,111.8 L277.6,77.1" fill="none" stroke="#4d6f86" stroke-width="1.2"/>
+<path d="M236.7,0.0 L231.8,17.3 L202.4,73.2 L187.8,115.6 L182.9,140.7 L179.6,163.8 L163.3,158.0 L160.0,186.9 L158.4,200.4 L153.5,221.6 L146.9,260.2 L138.8,287.2 L138.8,298.7 L130.6,308.4 L120.8,333.4 L112.7,356.5 L98.0,381.6 L80.0,410.5 L49.0,451.0 L16.3,472.2 L0.0,479.9" fill="none" stroke="#4d6f86" stroke-width="0.8"/>
+<text x="199.2" y="102.1" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Asher</text>
+<text x="249.8" y="121.4" font-size="12" font-weight="bold" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Naphtali</text>
+<text x="212.2" y="173.5" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Zebulun</text>
+<text x="240.0" y="208.1" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Issachar</text>
+<text x="199.2" y="246.7" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Manasseh</text>
+<text x="331.4" y="198.5" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Manasseh</text>
+<text x="207.3" y="312.2" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Ephraim</text>
+<text x="225.3" y="345.9" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Benjamin</text>
+<text x="153.5" y="329.6" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Dan</text>
+<text x="168.2" y="404.7" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Judah</text>
+<text x="125.7" y="468.3" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Simeon</text>
+<text x="302.0" y="387.4" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Reuben</text>
+<text x="295.5" y="316.1" font-size="9.5" font-weight="normal" fill="#2e271d" text-anchor="middle" dominant-baseline="middle">Gad</text>
+<circle cx="209.8" cy="360.4" r="2.6" fill="#2e271d"/>
+<text x="204.9" y="369.1" font-size="8.5" font-weight="normal" fill="#2e271d" text-anchor="end" dominant-baseline="middle">Jerusalem</text>
+<text x="65.3" y="212.0" font-size="11" font-weight="normal" fill="#4d6f86" text-anchor="middle" dominant-baseline="middle" font-style="italic">Mediterranean</text>
+<text x="65.3" y="231.3" font-size="11" font-weight="normal" fill="#4d6f86" text-anchor="middle" dominant-baseline="middle" font-style="italic">Sea</text>
+<text x="249.8" y="437.5" font-size="7.5" font-weight="normal" fill="#4d6f86" text-anchor="middle" dominant-baseline="middle" font-style="italic">Dead</text>
+<text x="249.8" y="449.1" font-size="7.5" font-weight="normal" fill="#4d6f86" text-anchor="middle" dominant-baseline="middle" font-style="italic">Sea</text>
+<text x="326.5" y="481.8" font-size="9" font-weight="normal" fill="#9c917c" text-anchor="middle" dominant-baseline="middle" font-style="italic">Moab</text>
+</svg>

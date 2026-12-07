@@ -60,14 +60,17 @@ public class TextQueryService {
         + "    if ($firstInCh) then $ch/rt:intro ! serialize(., $o) else (), "
         + "    $v/rt:comment ! serialize(., $o)), ''), '[&#13;&#10;]+', ' ') }; ";
 
-    private final BaseXProperties baseXProperties;
-    private final RestTemplate    restTemplate;
+    private final BaseXProperties  baseXProperties;
+    private final RestTemplate     restTemplate;
+    private final QueryResultCache cache;
 
     public TextQueryService(
-             final BaseXProperties aBaseXProperties
-            , final RestTemplate    aRestTemplate) {
+             final BaseXProperties  aBaseXProperties
+            , final RestTemplate     aRestTemplate
+            , final QueryResultCache aCache) {
         this.baseXProperties = aBaseXProperties;
         this.restTemplate    = aRestTemplate;
+        this.cache           = aCache;
     }
 
     // ── Source listing ────────────────────────────────────────────────
@@ -446,7 +449,19 @@ public class TextQueryService {
         catch (final Exception e) { return 0; }
     }
 
+    /**
+     * Runs a read query, or answers it from the {@link QueryResultCache} when the same
+     * query has run before. Only a query that reached BaseX and came back is stored: a
+     * failure returns an empty list that is not remembered.
+     *
+     * @param anXquery the XQuery text
+     * @return the non-blank result lines, trimmed; empty when the query failed
+     */
     private List<String> executeQuery(final String anXquery) {
+        final List<String> cached = cache.get(anXquery);
+        if (cached != null) {
+            return cached;
+        }
         final List<String> results = new ArrayList<>();
         try {
             final URI uri = UriComponentsBuilder
@@ -475,6 +490,7 @@ public class TextQueryService {
                     if (!line.isBlank()) results.add(line.trim());
                 }
             }
+            cache.put(anXquery, results);
         } catch (final Exception e) {
             log.error("XQuery execution failed: {}", e.getMessage(), e);
         }

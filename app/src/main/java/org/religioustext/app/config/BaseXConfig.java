@@ -26,14 +26,40 @@ public class BaseXConfig {
     @Value("${basex.database}")
     private String database;
 
+    @Value("${basex.max-concurrent:6}")
+    private int maxConcurrent;
+
+    @Value("${basex.queue-wait-ms:20000}")
+    private long queueWaitMillis;
+
     @Bean
     public BaseXProperties baseXProperties() {
         return new BaseXProperties(uri, username, password, database);
     }
 
+    /**
+     * The gate every BaseX request passes: at most {@code basex.max-concurrent} open at
+     * once, each waiting at most {@code basex.queue-wait-ms} for its turn.
+     *
+     * @return the gate, shared by the app's one {@link RestTemplate}
+     */
     @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
+    public BaseXGate baseXGate() {
+        return new BaseXGate(uri, maxConcurrent, queueWaitMillis);
+    }
+
+    /**
+     * The shared HTTP client for BaseX and Meilisearch, with the {@link BaseXGate} in
+     * front of BaseX.
+     *
+     * @param aGate the BaseX concurrency gate
+     * @return the client
+     */
+    @Bean
+    public RestTemplate restTemplate(final BaseXGate aGate) {
+        final RestTemplate template = new RestTemplate();
+        template.getInterceptors().add(aGate);
+        return template;
     }
 
     /**

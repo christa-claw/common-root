@@ -103,6 +103,9 @@ vaadin-dialog-overlay.instant-close::part(backdrop) {
 .topic-body li { margin: 6px 0; }
 .topic-body a { color: var(--lumo-primary-text-color); }
 .topic-body code { font-size: .9em; background: var(--lumo-contrast-5pct); padding: 1px 4px; border-radius: 4px; }
+.topic-figure { margin: 20px 0 24px; }
+.topic-figure img { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 8px; border: 1px solid var(--lumo-contrast-10pct); }
+.topic-figure figcaption { font-size: 14px; line-height: 1.5; color: var(--lumo-secondary-text-color); margin-top: 8px; max-width: 420px; }
 .topic-lineage { margin-bottom: 8px; }
 .topic-lineage h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
 .topic-lineage > ul { list-style: none; padding-left: 0; margin: 20px 0 0; }

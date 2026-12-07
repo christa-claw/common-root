@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.religioustext</groupId>
         <artifactId>religious-texts-parent</artifactId>
-        <version>1.2.6</version>
+        <version>1.2.7</version>
     </parent>
 
     <artifactId>app</artifactId>
@@ -142,12 +142,19 @@
                     <include>api-postman-collection.json</include>   <!-- linked from /api/docs -->
                 </includes>
             </resource>
-            <!-- Topic pages (/topics, /topic/<slug>), read by TopicCatalog. -->
+            <!-- Topic pages (/topics/<group>/<slug>), one folder per group as in the URL;
+                 read by TopicCatalog. lineage/ and i18n/ are not pages. -->
             <resource>
                 <directory>${project.basedir}/../docs/topics</directory>
                 <targetPath>topics</targetPath>
                 <filtering>false</filtering>
-                <includes><include>*.md</include></includes>
+                <includes>
+                    <include>judaism/*.md</include>
+                    <include>christianity/*.md</include>
+                    <include>islam/*.md</include>
+                    <include>lds/*.md</include>
+                    <include>across/*.md</include>
+                </includes>
             </resource>
             <!-- Each religion's line from Abraham, atop its group page; read by TopicLineage. -->
             <resource>

@@ -32,6 +32,31 @@ class TopicMarkdownTest {
     }
 
     @Test
+    void anImageLineBecomesAFigure() {
+        assertThat(TopicMarkdown.toHtml("![The portion of *Dan*](/images/tribes/dan.svg)", 1))
+            .isEqualTo("<div class=\"topic-body\"><figure class=\"topic-figure\">"
+                + "<img src=\"/images/tribes/dan.svg\" alt=\"The portion of Dan\" loading=\"lazy\">"
+                + "<figcaption>The portion of <em>Dan</em></figcaption></figure></div>");
+    }
+
+    @Test
+    void anImageOnlyComesFromTheSitesOwnImages() {
+        for (final String src : new String[] {"https://evil.example/x.svg", "//evil.example/x.svg",
+                "javascript:alert(1)", "/reader?x.svg", "/images/../x.svg"}) {
+            assertThat(TopicMarkdown.toHtml("![x](" + src + ")", 1)).doesNotContain("<img");
+        }
+    }
+
+    @Test
+    void anImageIsABlockThatOlderAppsReadAsALinkedCaption() {
+        final var blocks = TopicMarkdown.toBlocks("![The portion of Dan](/images/tribes/dan.svg)", 1);
+        assertThat(blocks).hasSize(1);
+        assertThat(blocks.get(0).type()).isEqualTo(TopicMarkdown.IMAGE);
+        assertThat(blocks.get(0).runs()).containsExactly(
+            new TopicMarkdown.Run("The portion of Dan", false, false, false, "/images/tribes/dan.svg"));
+    }
+
+    @Test
     void nestedListsCloseCleanly() {
         final String html = TopicMarkdown.toHtml("- a\n  - b\n  - c\n- d\n\nafter", 1);
         assertThat(html).isEqualTo("<div class=\"topic-body\"><ul><li>a<ul><li>b</li><li>c</li></ul></li>"
@@ -153,6 +178,32 @@ class TopicMarkdownTest {
         assertThat(groups.get("christianity")).containsExactly(shema);
         assertThat(groups.get("islam")).isEmpty();
         assertThat(groups.get("other")).containsExactly(messiah);
+    }
+
+    @Test
+    void aTopicMayBeListedUnderSeveralCategoriesWithTheFirstItsHome() {
+        final TopicCatalog.Topic john = TopicCatalog.parse("john-the-apostle",
+            "Religion: **christianity**. Category: **disciples**, **writers**, **nonsense**.\n---\n## John");
+        assertThat(john.category()).isEqualTo("disciples");
+        assertThat(john.alsoIn()).containsExactly("writers");
+        assertThat(john.shownUnder("disciples")).isTrue();
+        assertThat(john.shownUnder("writers")).isTrue();
+        assertThat(john.shownUnder("people")).isFalse();
+        assertThat(john.shownUnder("")).isFalse();
+    }
+
+    @Test
+    void orderLastComesAfterTheTopicsListedByTitle() {
+        final TopicCatalog.Topic andrew = TopicCatalog.parse("andrew", "Category: **disciples**.\n---\n## Andrew");
+        final TopicCatalog.Topic thomas = TopicCatalog.parse("thomas", "Category: **disciples**.\n---\n## Thomas");
+        final TopicCatalog.Topic judas = TopicCatalog.parse("judas",
+            "Category: **disciples**. Order: **last**.\n---\n## Judas Iscariot");
+        final TopicCatalog.Topic matthias = TopicCatalog.parse("matthias",
+            "Category: **disciples**. Order: **last**.\n---\n## Matthias");
+        final TopicCatalog.Topic paul = TopicCatalog.parse("paul", "Category: **writers**. Order: **1**.\n---\n## Paul");
+        final var listed = new java.util.ArrayList<>(java.util.List.of(matthias, thomas, judas, paul, andrew));
+        listed.sort(TopicCatalog.LISTED);
+        assertThat(listed).containsExactly(paul, andrew, thomas, judas, matthias);
     }
 
     @Test

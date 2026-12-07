@@ -85,6 +85,130 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.7] — 2026-12-07
+
+### Added
+- **Aaron** (Judaism, The prophets, listed second; also Christianity, Islam
+  and the Latter-day Saints): his story as Moses' spokesman, the first high
+  priest, the calf and his death on Mount Hor, through the Torah, the
+  Writings and the New Testament; common ground; and three questions, each
+  reading attributed: who made the calf (Rashi and Ramban, Calvin and
+  Clarke, the Quran's al-Sāmirī), where he died (Rashi, Calvin, Kennicott
+  on the Samaritan Pentateuch), and what "like Aaron to Moses" means for
+  Ali. Aaron in Islam, with *Hārūn* counted in the Quran (20 times); Aaron
+  in Latter-day Saint teaching; the key words *Aharon*, *kohen*, and the
+  Urim and Thummim. Linked from the Moses, Levi and Sunni and Shia pages.
+- **Moses** (Judaism, The prophets, listed first; also Christianity, Islam
+  and the Latter-day Saints): his story through the Torah, the Prophets,
+  the Writings and the New Testament; common ground across the four
+  traditions; and three questions, each reading attributed: who the
+  prophet "like unto me" is (Rashi and Ramban, the churches and the Book of
+  Mormon, Muslim scholars), why he did not enter the land (Rashi,
+  Maimonides and Rabbenu Chananel as Ramban gives them, Calvin), and
+  whether he died (Rashi, Alma 45:19, al-Bukhari 1339). Moses in Islam,
+  with *Mūsā* counted in the Quran (136 times) and the hadith; Moses in
+  Latter-day Saint teaching; the key words *Mosheh* and *qaran*, the
+  shining or "horned" face. Quotations checked against the corpus; the
+  rest listed as not yet checked. Linked from the Tawrat, Levi, Muhammad
+  and Shema pages.
+- **Sharia** (Islam, Practice and law): God's law as Muslims understand it,
+  and *fiqh*, the jurists' working out of it. The verses that name the law
+  and those the jurists draw on (judging, ease, food, family and wealth,
+  penalties, leaving Islam); the hadith, with the gradings our copy records
+  where later scholars grade a report weak; common ground with the Torah
+  and the apostles' letter in Acts 15; and four questions, each reading
+  attributed: God's law or the jurists' reading, its sources, the fixed
+  penalties, and whether leaving Islam carries a penalty. *Sharīʿa*, *fiqh*
+  and *ḥudūd* counted in the Quran, beside the Hebrew *halakha*.
+  Quotations checked against the corpus; the rest listed as not yet
+  checked. The Quran and Hadith pages now give the gradings of Ibn Majah
+  1944 and at-Tirmidhi 3786 from our copy.
+- **Hadith** (Islam, Scripture, listed second): the reports of what
+  Muhammad said and did. The verses cited for following the Prophet and
+  those cited for the Quran alone; the chain and the text, read from the
+  Arabic of al-Bukhari 1; the hadith on lying about him, on writing and on
+  passing reports on, the man on his couch, and the two things left behind
+  in Muslim's, at-Tirmidhi's and Malik's forms. Four questions, each reading
+  attributed: authority beside the Quran, whose hadith, the Sunnah where the
+  Quran is silent or differs (stoning beside 24:2), and how far the chains
+  can be trusted. *Ḥadīth* and *sunna* counted in the Quran, beside the Greek
+  *paradosis*. Quotations checked against the corpus; the rest listed as not
+  yet checked. The Sunni and Shia page now cites Malik's version of the two
+  weighty things from our copy.
+- **The Quran** (Islam, Scripture, listed first): the scripture of Islam,
+  in what it says of itself: its names, how it came down, its keeping, the
+  challenge, the books before it, clear and allegorical verses, abrogation,
+  the unlettered prophet and recitation. The hadith of the first
+  revelation, the gathering under Abu Bakr, Uthman's copies, the seven ways
+  and the yearly review; and four questions, each reading attributed:
+  created or uncreated, complete as it came down, how much was abrogated,
+  and where its stories come from. *Qurʾān* beside the Hebrew *qara* and
+  *miqra*. Quotations checked against the corpus; the rest listed as not
+  yet checked. The Tawrat, Zabur, Injil, Tahrif, Islamic Dilemma and
+  Muhammad pages link to it.
+- **The Zabur** (Islam, Scripture): the
+  scripture the Quran says God gave to David. Its three verses and the
+  plural *zubur*, "scriptures"; David's praise with the hills and birds,
+  beside Psalm 148; the hadith (David's recitation, which the Arabic calls
+  *al-qurʾān*; the *mizmār* of David's family; the four books); and three
+  questions, each reading attributed: whether the Book of Psalms is the
+  Zabur, whether it held a law, and who will inherit the earth, with 21:105
+  beside Psalm 37:29 in the Quran's Arabic, the Hebrew and the Smith & Van
+  Dyck Arabic. Psalm 151 and Goliath. Quotations checked against the
+  corpus; the rest listed as not yet checked. The Tawrat, Injil, Tahrif,
+  Islamic Dilemma and Bible pages list it among their related topics.
+- **A map on each tribe's page.** Under *The portion*, the land of the
+  twelve tribes with that tribe's portion filled in: both halves of
+  Manasseh, Simeon within Judah, Dan's later city in the north, and none
+  for Levi, whose cities lay within the other tribes. The borders follow
+  Joshua 13–19 as Bible atlases commonly draw them, and each caption says
+  they are approximate. Drawn by `scripts/site/make_tribe_maps.py`.
+- **Figures in topic pages.** A draft line of the form
+  `![caption](/images/…)` now shows the image with its caption. Only the
+  site's own `/images/` folder is allowed. The topics API sends it as an
+  `image` block whose text is the caption, linked to the image, so phone
+  builds that predate it show the caption as a link.
+
+### Changed
+- **The topic drafts are filed by religion, as the site addresses them.**
+  `docs/topics/<group>/<slug>.md`, one folder for each group of
+  `/topics/<group>/<slug>` (judaism, christianity, islam, lds, across); the
+  addresses themselves are unchanged. The app pom packs the five folders,
+  and `TopicFolderTest` fails if a draft sits in another religion's folder
+  or is left loose in `docs/topics/`, where it would not be packed.
+- **Topics are listed only under the religions that inherit from them.**
+  Christianity inherits from Judaism, and Islam and the Latter-day Saints
+  from both; Judaism from none. The Tawrat is no longer listed under
+  Judaism, the Injil and the Islamic Dilemma under Christianity, or the
+  Zabur under either: each is an Islamic teaching about an earlier
+  scripture, not a doctrine of the earlier religion. They stay under
+  Islam, and the Shema and Bible pages still name them among their
+  related topics.
+- **John, Peter and Matthew among the New Testament writers.** A topic may
+  now be listed under more than one category (`Category: **disciples**,
+  **writers**`, the first its home); the three stay under the disciples
+  and now appear among the writers too, on the website and in the phone
+  app.
+- **Judas Iscariot and Matthias close the list of the disciples.** A draft
+  may set `Order: **last**`; Judas comes last, with Matthias after him, and
+  Matthias's summary now opens with his taking Judas's place.
+
+### Fixed
+- **A crawler can no longer slow the reader for everyone.** On 2026-12-07 a
+  crawler using a new IP for every page opened about 400 reader pages a
+  minute, in waves two hours apart. About 100 reader queries were then in
+  BaseX at once, and a verse query that takes about 20 ms took 15–18 s (worst
+  96 s) for every reader on the site. The app now lets at most six requests
+  into BaseX at a time (`basex.max-concurrent`) and queues the rest in order,
+  failing one only after 20 s (`basex.queue-wait-ms`).
+- **The same passage is fetched from BaseX once.** Reader query results are
+  kept in memory, up to 32 million characters (`basex.query-cache-chars`),
+  the least recently used dropped first. The corpus does not change while the
+  app runs, and the app restarts whenever BaseX does.
+- **A visit is forgotten after 15 minutes idle, not 60.** Each visit holds a
+  reader in server memory until its session expires, and a crawler never
+  comes back: the crawler's waves held 2 GB for an hour each.
+
 ## [1.2.6] — 2026-12-05
 
 ### Added
