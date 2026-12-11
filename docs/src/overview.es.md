@@ -6,7 +6,7 @@ _Estudia los textos que dan forma a nuestro mundo._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.2.9 |
+| Version | 1.3.0 |
 | Generated | 2026-12-11 |
 <!-- /AUTOGEN:meta -->
 

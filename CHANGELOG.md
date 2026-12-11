@@ -85,6 +85,18 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-11
+
+The features that arrived in 1.2.8 (day and night, the texts page, the new
+topics, the eight Qur'an riwāyāt held back for now) made that a minor release
+in all but number; the version line now says so.
+
+### Changed
+- **New screenshots on the Android page.** Eighteen pictures from the phone,
+  by day and by night, replace the ten from November. They now include
+  search, topics, the edition picker and the Day-and-night setting. A
+  signed-in reader who reads the site at night sees the night pictures.
+
 ## [1.2.9] — 2026-12-11
 
 ### Fixed

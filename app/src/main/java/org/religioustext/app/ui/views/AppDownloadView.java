@@ -191,20 +191,24 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
     }
 
     /**
-     * The screenshots, in the order a reader meets them: file stem, caption key.
-     * The number in the stem is that order, so the folder lists them as shown.
+     * The screenshots, in the order a reader meets them: the day picture, the
+     * night one (null where there is none, and the day one is shown at night
+     * too), and the caption key. The page shows whichever matches the site's
+     * own day/night setting. The number in a file's name is the order in
+     * which they were taken: 01x by day, 02x by night.
      */
     private static final String[][] SHOTS = {
-        {"01-app-reader", "app.shots.chapter"},
-        {"02-app-verse-notes", "app.shots.notes"},
-        {"03-app-verse-comments", "app.shots.comments"},
-        {"04-app-verse-compare", "app.shots.compare"},
-        {"05-app-verse-cross-ref", "app.shots.crossRef"},
-        {"06-app-verse-strongs", "app.shots.words"},
-        {"07-app-search", "app.shots.search"},
-        {"08-app-topics", "app.shots.topics"},
-        {"09-app-verse-commentary", "app.shots.commentary"},
-        {"10-app-reader-signed-in", "app.shots.signedIn"},
+        {"011_reader", "023_reader", "app.shots.chapter"},
+        {"012_verse_notes", "024_verse_notes", "app.shots.notes"},
+        {"013_verse_comments", "025_verse_comments", "app.shots.comments"},
+        {"014_verse_commentary", "026_verse_commentary", "app.shots.commentary"},
+        {"015_verse_compare", "027_verse_compare", "app.shots.compare"},
+        {"016_verse_cross_ref", "028_verse_cross_ref", "app.shots.crossRef"},
+        {"017_verse_strongs", "029_verse_strongs", "app.shots.words"},
+        {"018_search", null, "app.shots.search"},
+        {"019_topics", null, "app.shots.topics"},
+        {"022_select_text", null, "app.shots.editions"},
+        {"021_settings", null, "app.shots.dayNight"},
     };
 
     /** Width of the picture in focus, in CSS pixels; the stage leaves room for its neighbours. */
@@ -215,8 +219,33 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
     private static final int SHOT_HEIGHT = Math.round(SHOT_WIDTH * 1041f / 480f);
 
     /**
+     * One screenshot. A day or night one carries {@code data-shot}, which the
+     * theme's styles.css uses to show only the one matching the site's mode;
+     * the hidden one is lazy, so it is not fetched until the mode changes.
+     *
+     * @param aSrc      the picture
+     * @param aCaption  its alt text
+     * @param aShot     "day", "night", or null for one shown in both modes
+     * @return the image
+     */
+    private static Image shot(final String aSrc, final String aCaption, final String aShot) {
+        final Image img = new Image(aSrc, aCaption);
+        img.getElement().setAttribute("width", "480");
+        img.getElement().setAttribute("height", "1041");
+        img.getElement().setAttribute("draggable", "false");
+        img.getElement().setAttribute("loading", "lazy");
+        if (aShot != null) {
+            img.getElement().setAttribute("data-shot", aShot);
+        }
+        img.getStyle()
+            .set("width", "100%").set("height", "auto")
+            .set("border-radius", "14px").set("border", "1px solid var(--cr-line, #d8dee6)");
+        return img;
+    }
+
+    /**
      * What the app looks like: screenshots from a real phone
-     * ({@code /images/app/<nn>-app-*.webp}, 480 px wide, about 430 KB together) in a
+     * ({@code /images/app/<nnn>_*.webp}, 480 px wide, about 35 KB each) in a
      * cover-flow carousel. The picture in focus stands in the middle at full
      * size; the ones beside it sit smaller and behind it, and the outer two
      * smaller and fainter still, so five are in view at once and the row
@@ -244,16 +273,15 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         for (int i = 0; i < SHOTS.length; i++) {
             final String[] shot = SHOTS[i];
             final String src = "images/app/" + shot[0] + ".webp";
-            final String caption = t(shot[1]);
-            final Image img = new Image(src, caption);
-            img.getElement().setAttribute("width", "480");
-            img.getElement().setAttribute("height", "1041");
-            img.getElement().setAttribute("draggable", "false");
-            img.getStyle()
-                .set("width", "100%").set("height", "auto").set("display", "block")
-                .set("border-radius", "14px").set("border", "1px solid var(--cr-line, #d8dee6)");
-            final Anchor slide = new Anchor(src, img);
+            final String caption = t(shot[2]);
+            final Anchor slide = new Anchor(src, shot(src, caption, shot[1] == null ? null : "day"));
+            if (shot[1] != null) {
+                final String night = "images/app/" + shot[1] + ".webp";
+                slide.add(shot(night, caption, "night"));
+                slide.getElement().setAttribute("data-night", night);
+            }
             slide.setTarget("_blank");
+            slide.getElement().setAttribute("data-day", src);
             slide.getElement().setAttribute("data-slide", "");
             slide.getElement().setAttribute("data-caption", caption);
             slide.getElement().setAttribute("aria-label", caption);
@@ -362,6 +390,8 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         };
         const go = (i) => { cur = ((i %% n) + n) %% n; place(); };
         slides.forEach((s, i) => s.addEventListener('click', (e) => {
+          const dark = (document.documentElement.getAttribute('theme') || '').includes('dark');
+          s.href = dark && s.dataset.night ? s.dataset.night : s.dataset.day;
           if (moved || i !== cur) { e.preventDefault(); if (!moved) go(i); }
         }));
         box.querySelector('[data-prev]').onclick = () => go(cur - 1);

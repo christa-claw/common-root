@@ -170,3 +170,8 @@ html[theme~="dark"] .text-card-download:focus-visible {
 .theme-toggle .tt-sun { display: none; }
 html[theme~="dark"] .theme-toggle .tt-moon { display: none; }
 html[theme~="dark"] .theme-toggle .tt-sun { display: inline; }
+
+/* /app screenshots: show the day or the night picture to match the site. */
+[data-slide] img { display: block; }
+html[theme~="dark"] [data-shot="day"],
+html:not([theme~="dark"]) [data-shot="night"] { display: none; }
