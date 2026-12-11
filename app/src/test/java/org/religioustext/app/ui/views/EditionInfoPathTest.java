@@ -35,6 +35,23 @@ class EditionInfoPathTest {
         assertThat(EditionInfo.forPathInfo("edition/WLC")).isNotNull();
     }
 
+    /** A withdrawn edition's page resolves to nothing for both listeners, so the
+     *  served head of {@code /edition/Q-WARSH} is the site's own and never names it;
+     *  the other pages, and the same page once the edition is back, are unaffected. */
+    @Test
+    void aWithdrawnEditionsPageResolvesToNothing() {
+        final org.religioustext.app.service.CorpusWithdrawal warshOff =
+            new org.religioustext.app.service.CorpusWithdrawal("quran-ar-kfgqpc-warsh");
+        final org.religioustext.app.service.CorpusWithdrawal nothingOff =
+            new org.religioustext.app.service.CorpusWithdrawal("");
+
+        assertThat(EditionInfo.forPathInfo("/edition/Q-WARSH")).isNotNull();
+        assertThat(EditionInfo.forPathInfo("/edition/Q-WARSH", warshOff)).isNull();
+        assertThat(EditionInfo.forPathInfo("/edition/Q-HAFS", warshOff)).isNotNull();
+        assertThat(EditionInfo.forPathInfo("/edition/WLC", warshOff)).isNotNull();
+        assertThat(EditionInfo.forPathInfo("/edition/Q-WARSH", nothingOff)).isNotNull();
+    }
+
     @Test
     void unknownAndForeignPathsResolveToNothing() {
         assertThat(EditionInfo.forPathInfo("/edition/NOPE")).isNull();

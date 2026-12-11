@@ -89,7 +89,7 @@ public class AppSignInView extends VerticalLayout implements BeforeEnterObserver
     public void beforeEnter(final BeforeEnterEvent anEvent) {
         panel.removeAll();
         final H1 title = new H1(t("appSignIn.title"));
-        title.getStyle().set("color", NAVY).set("font-size", "28px").set("margin", "0 0 16px 0");
+        title.getStyle().set("color", "var(--cr-ink-navy, #1a3a5c)").set("font-size", "28px").set("margin", "0 0 16px 0");
         panel.add(title);
 
         final Map<String, List<String>> q = anEvent.getLocation().getQueryParameters().getParameters();

@@ -25,6 +25,9 @@ KJV and nothing else):
   * Hash guard, per edition. An edition is skipped when its hash matches the state
     file AND the index already holds that many documents for it, so a wiped index
     is never mistaken for an up-to-date one. --force overrides.
+  * CORPUS_WITHDRAWN (comma-separated edition ids, as the app reads it): those
+    editions are never indexed, and every run deletes whatever of theirs the
+    index holds, narrowed run or not.
   * --prune removes scripture documents of editions that are no longer in BaseX.
     It is refused on a narrowed run, because there it would delete the rest.
   * Comments are upserted the same way (live writes by the app are never lost to
@@ -92,6 +95,11 @@ BASEX_DB   = os.environ.get("BASEX_DB", "religioustext")
 EDITIONS   = [e.strip() for e in
               os.environ.get("SCRIPTURE_EDITIONS", "").split(",")
               if e.strip()]
+# Editions taken off the site on request (the app's CorpusWithdrawal reads the same
+# variable): never indexed, and purged from the index on every run.
+WITHDRAWN  = sorted({e.strip() for e in
+                     os.environ.get("CORPUS_WITHDRAWN", "").split(",")
+                     if e.strip()})
 
 # MySQL over TCP (pymysql). Default host is the container name so a one-off
 # container on religioustext-net needs no override; set DB_HOST=localhost only
@@ -373,7 +381,14 @@ def save_state(state):
 
 # ----------------------------------------------------------------------------- main
 def index_scripture(a, explicit):
-    editions = a.editions or EDITIONS or list_editions()
+    editions = [ed for ed in (a.editions or EDITIONS or list_editions())
+                if ed.removesuffix(".xml") not in WITHDRAWN]
+    for sid in WITHDRAWN:
+        if a.dry_run:
+            print(f"[scripture]   {sid}: WOULD purge (withdrawn)")
+        else:
+            delete_by_filter(f'source_id = "{sid}"')
+            print(f"[scripture]   {sid}: purged (withdrawn)")
     print(f"[scripture] {len(editions)} edition(s)"
           + ("" if explicit else " (every resource in BaseX)"))
     state = load_state()

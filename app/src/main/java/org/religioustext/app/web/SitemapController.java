@@ -48,6 +48,15 @@ public class SitemapController {
 
     private static final String ORIGIN = "https://common-root.org";
 
+    private final org.religioustext.app.service.CorpusWithdrawal withdrawal;
+
+    /**
+     * @param aWithdrawal the editions withdrawn from the site, whose pages are not listed
+     */
+    public SitemapController(final org.religioustext.app.service.CorpusWithdrawal aWithdrawal) {
+        this.withdrawal = aWithdrawal;
+    }
+
     @GetMapping(value = "/sitemap.xml", produces = MediaType.APPLICATION_XML_VALUE)
     public ResponseEntity<String> sitemap() {
         // The registries are populated in static initialisers and never change
@@ -55,7 +64,7 @@ public class SitemapController {
         // headers for the crawler are all the caching this needs.
         return ResponseEntity.ok()
             .cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePublic())
-            .body(build());
+            .body(build(withdrawal::isWithdrawn));
     }
 
     /**
@@ -67,6 +76,14 @@ public class SitemapController {
      * @return sitemap XML listing every registered indexable page
      */
     static String build() {
+        return build(anId -> false);
+    }
+
+    /**
+     * @param theWithdrawnTest whether an edition id is withdrawn from the site
+     * @return the sitemap, without the pages of withdrawn editions
+     */
+    static String build(final java.util.function.Predicate<String> theWithdrawnTest) {
         final StringBuilder xml = new StringBuilder(16 * 1024);
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
            .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n")
@@ -85,12 +102,16 @@ public class SitemapController {
             if ("en".equals(lang)) continue;   // /reader/en canonicalises to /reader
             url(xml, "/reader/" + lang, "weekly", "0.7", alternatesFor("/reader"));
         }
+        url(xml, "/texts", "weekly", "0.8", null);   // every text, with its card (TextsView)
 
         for (final String code : LandingPage.PAGES.keySet()) {
             url(xml, LandingPage.PREFIX + code, "monthly", "0.8", null);
         }
 
         for (final String abbr : EditionInfo.PAGES.keySet()) {
+            if (theWithdrawnTest.test(EditionInfo.PAGES.get(abbr).editionId)) {
+                continue;
+            }
             // Language variants ("fi/WLC") rank below the base page ("WLC"),
             // mirroring the weights the hand-maintained file used.
             final boolean variant = abbr.indexOf('/') >= 0;

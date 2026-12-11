@@ -8,6 +8,7 @@ import com.vaadin.flow.server.communication.IndexHtmlResponse;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.religioustext.app.i18n.LocaleUtil;
+import org.religioustext.app.service.CorpusWithdrawal;
 import org.religioustext.app.ui.views.EditionInfo;
 import org.religioustext.app.ui.views.LandingPage;
 import org.slf4j.Logger;
@@ -48,6 +49,17 @@ public class SocialPreviewInitListener implements VaadinServiceInitListener {
             "Read the Bible, Qur'an, and Hadith in parallel columns, with sourced "
                     + "commentary anchored verse by verse.";
     private static final String IMAGE = ORIGIN + "/images/og-cover.png";
+
+    /** A withdrawn edition's page is not an edition page here either, so it gets the
+     *  site's default head, as an unknown address does. */
+    private final CorpusWithdrawal withdrawal;
+
+    /**
+     * @param aWithdrawal the editions withdrawn from the site
+     */
+    public SocialPreviewInitListener(final CorpusWithdrawal aWithdrawal) {
+        this.withdrawal = aWithdrawal;
+    }
 
     private static final Map<String, LanguageMeta> LANGUAGE_META = Map.ofEntries(
             Map.entry("en", new LanguageMeta(
@@ -125,7 +137,7 @@ public class SocialPreviewInitListener implements VaadinServiceInitListener {
             // parameter the language logic cares about instead.
             final String lang = aResponse.getVaadinRequest().getParameter("lang");
             final String queryString = (lang == null) ? null : "lang=" + lang;
-            if (isLandingPage(pathInfo) || isEditionPage(pathInfo)) return;
+            if (isLandingPage(pathInfo) || EditionInfo.forPathInfo(pathInfo, withdrawal) != null) return;
             applyTo(aResponse.getDocument(), pathInfo, queryString);
         } catch (final RuntimeException ex) {
             log.warn("SocialPreviewInitListener: failed to process index.html request: {}", ex.toString());
@@ -205,10 +217,6 @@ public class SocialPreviewInitListener implements VaadinServiceInitListener {
 
     static boolean isLandingPage(final String aPath) {
         return LandingPage.forPathInfo(aPath) != null;
-    }
-
-    static boolean isEditionPage(final String aPath) {
-        return EditionInfo.forPathInfo(aPath) != null;
     }
 
     static String canonicalUrlFor(final String aPath) {

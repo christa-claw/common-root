@@ -23,6 +23,16 @@ class SitemapControllerTest {
 
     private static final String XML = SitemapController.build();
 
+    // ── withdrawal ───────────────────────────────────────────────────
+
+    @Test
+    void aWithdrawnEditionsPageIsNotListed() {
+        final String xml = SitemapController.build("quran-ar-kfgqpc-warsh"::equals);
+        assertThat(XML).contains("<loc>https://common-root.org/edition/Q-WARSH</loc>");
+        assertThat(xml).doesNotContain("/edition/Q-WARSH<");
+        assertThat(xml).contains("<loc>https://common-root.org/edition/Q-QALOON</loc>");
+    }
+
     // ── completeness ─────────────────────────────────────────────────
 
     @Test
@@ -48,12 +58,17 @@ class SitemapControllerTest {
     }
 
     @Test
+    void listsTheTextsPage() {
+        assertThat(XML).contains("<loc>https://common-root.org/texts</loc>");
+    }
+
+    @Test
     void listsNothingElse() {
         final Matcher m = Pattern.compile("<loc>([^<]+)</loc>").matcher(XML);
         int count = 0;
         while (m.find()) count++;
-        // / and /reader, plus a language variant of each per non-English locale.
-        final int fixed = 2 * LocaleUtil.LOCALES.size();
+        // / and /reader, plus a language variant of each per non-English locale, and /texts.
+        final int fixed = 2 * LocaleUtil.LOCALES.size() + 1;
         assertThat(count)
             .isEqualTo(fixed + LandingPage.PAGES.size() + EditionInfo.PAGES.size());
     }

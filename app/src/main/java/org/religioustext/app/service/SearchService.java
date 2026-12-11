@@ -46,10 +46,25 @@ public class SearchService {
 
     private final RestTemplate http;
     private final MeiliProperties meili;
+    private final CorpusWithdrawal withdrawal;
 
-    public SearchService(final RestTemplate aHttp, final MeiliProperties aMeili) {
-        this.http  = aHttp;
-        this.meili = aMeili;
+    /**
+     * @param aHttp        the client for Meilisearch
+     * @param aMeili       its address, key and index
+     * @param aWithdrawal  the editions to leave out of every scripture result
+     */
+    public SearchService(final RestTemplate aHttp, final MeiliProperties aMeili,
+                         final CorpusWithdrawal aWithdrawal) {
+        this.http       = aHttp;
+        this.meili      = aMeili;
+        this.withdrawal = aWithdrawal;
+    }
+
+    /** The scripture filter, without the editions withdrawn from the site. */
+    private String scriptureFilter() {
+        final String kinds = "kind IN [" + String.join(", ", SCRIPTURE_KINDS) + "]";
+        final String gone  = withdrawal == null ? "" : withdrawal.searchFilter();
+        return gone.isEmpty() ? kinds : kinds + " AND " + gone;
     }
 
     // ── result DTOs ───────────────────────────────────────────────────
@@ -97,7 +112,7 @@ public class SearchService {
             "indexUid", meili.index(),
             "q", q,
             "limit", aLimitPerKind,
-            "filter", "kind IN [" + String.join(", ", SCRIPTURE_KINDS) + "]",
+            "filter", scriptureFilter(),
             // Collapse to ONE hit per verse-ref: the same verse exists in many
             // editions, so without this the verse repeats once per translation.
             // The matched translations are fetched on demand by translationsFor()
@@ -138,8 +153,7 @@ public class SearchService {
             "indexUid", meili.index(),
             "q", q,
             "limit", 50,
-            "filter", "kind IN [" + String.join(", ", SCRIPTURE_KINDS)
-                      + "] AND ref = \"" + aRef + "\"",
+            "filter", scriptureFilter() + " AND ref = \"" + aRef + "\"",
             "attributesToHighlight", List.of("text"),
             "highlightPreTag", "<mark>",
             "highlightPostTag", "</mark>");

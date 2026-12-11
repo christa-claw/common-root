@@ -23,6 +23,7 @@ import org.religioustext.app.i18n.LocaleUtil;
 import org.religioustext.app.model.DisplayOptions;
 import org.religioustext.app.model.DisplayOptions.OrderMode;
 import org.religioustext.app.model.user.ReaderLook;
+import org.religioustext.app.model.user.ReaderTheme;
 import org.religioustext.app.model.user.UserPreferences;
 import org.religioustext.app.service.CommentQueryService;
 import org.religioustext.app.service.TextQueryService;
@@ -124,6 +125,16 @@ public class PreferencesView extends VerticalLayout {
         lookSel.setItemLabelGenerator(v -> t("prefs.look." + v));
         lookSel.setWidth("320px");
         lookSel.setValue(look.book() ? ReaderLook.BOOK : ReaderLook.CLASSIC);
+
+        // ── Day and night ─────────────────────────────────────────────
+        // Light text on a dark page, a signed-in feature like the book look. The
+        // header's moon/sun switch changes the same value; empty follows the device.
+        final Select<String> themeSel = new Select<>();
+        themeSel.setLabel(t("prefs.theme"));
+        themeSel.setItems(ReaderTheme.DEVICE, ReaderTheme.LIGHT, ReaderTheme.DARK);
+        themeSel.setItemLabelGenerator(v -> t("prefs.theme." + (v.isEmpty() ? "device" : v)));
+        themeSel.setWidth("320px");
+        themeSel.setValue(ReaderTheme.of(true, existing));
 
         // The accent is a row of swatches, as on the print designer's page —
         // the colour is the choice, so it is shown rather than named in a list.
@@ -295,6 +306,7 @@ public class PreferencesView extends VerticalLayout {
                     p.setReaderStyle(lookSel.getValue());
                     p.setReaderAccent(accentChoice[0]);
                     p.setReaderLongTitles(Boolean.TRUE.equals(titlesBox.getValue()));
+                    p.setReaderTheme(ReaderTheme.stored(themeSel.getValue()));
                     p.setShowCommentsPanel(Boolean.TRUE.equals(panelBox.getValue()));
                     p.setShowCommentMarkers(Boolean.TRUE.equals(markersBox.getValue()));
                     p.setShowXrefMarkers(Boolean.TRUE.equals(xrefBox.getValue()));
@@ -305,6 +317,9 @@ public class PreferencesView extends VerticalLayout {
                     p.setUiLanguage(lang == null ? null : lang.getLanguage());
                 });
                 Notification.show(t("prefs.saved"), 2500, Notification.Position.TOP_CENTER);
+                // the page takes the new day/night choice at once, as the header switch does
+                getElement().executeJs("window.crTheme && window.crTheme.set($0)",
+                    ReaderTheme.normalize(themeSel.getValue()));
                 // The language preference also applies to THIS session right
                 // away; a reload re-renders the whole UI in it.
                 if (lang != null && !Objects.equals(lang, LocaleUtil.currentLocale())) {
@@ -324,7 +339,7 @@ public class PreferencesView extends VerticalLayout {
             e -> getUI().ifPresent(ui -> ui.navigate("profile")));
         profile.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
 
-        add(title, intro, bibleBox, modeSel, orderSel, lookSel, accentBlock,
+        add(title, intro, bibleBox, modeSel, orderSel, lookSel, accentBlock, themeSel,
             boolGroup, mutedBox, langSel, save, profile, back, aBuildInfo.pinned());
     }
 

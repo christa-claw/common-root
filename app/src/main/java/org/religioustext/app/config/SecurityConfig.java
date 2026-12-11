@@ -49,6 +49,7 @@ public class SecurityConfig extends VaadinWebSecurity {
                 // The typeset look's stylesheet and self-hosted fonts: used by the
                 // print designer page, which is public, as well as the reader.
                 new AntPathRequestMatcher("/book-look.css"),
+                new AntPathRequestMatcher("/riwayat-fonts.css"),
                 // The print designer is a static page linked from public edition
                 // pages; without this it falls through to Vaadin's router, which
                 // answers "Could not navigate to 'edition-designer.html'". The
@@ -62,6 +63,7 @@ public class SecurityConfig extends VaadinWebSecurity {
                 // anonymous caller gets a JSON reason instead of a redirect to the login page.
                 new AntPathRequestMatcher("/designer/package/**"),
                 new AntPathRequestMatcher("/print-fonts/**"),
+                new AntPathRequestMatcher("/fonts/kfgqpc/**"),   // EditionFontController
                 // Generated chapter audio (mp3 + its per-verse offsets JSON),
                 // served by AudioStaticConfig at /audio/*. Without this the
                 // filter chain 302s them to /login: <audio> gets a redirect to

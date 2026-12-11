@@ -1,0 +1,33 @@
+/*
+ * The King Fahd Complex's riwayat, each in the Complex's own font (served by
+ * EditionFontController from outside the repository; a withdrawn edition's font
+ * answers 404). Their texts spell some marks in a way only that font draws.
+ * The reader marks each column's content with data-edition: the font is set on
+ * its verse elements (the reader sets one on them), and --bk-font carries it
+ * into the book look. A face loads only when a
+ * column of its edition is open.
+ */
+@font-face{ font-family:"KFGQPC hafs"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-hafs.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-hafs"]{ --bk-font:"KFGQPC hafs","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-hafs"] :where(div, span){ font-family:"KFGQPC hafs","Scheherazade Web",serif; }
+@font-face{ font-family:"KFGQPC shouba"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-shouba.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-shouba"]{ --bk-font:"KFGQPC shouba","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-shouba"] :where(div, span){ font-family:"KFGQPC shouba","Scheherazade Web",serif; }
+@font-face{ font-family:"KFGQPC warsh"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-warsh.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-warsh"]{ --bk-font:"KFGQPC warsh","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-warsh"] :where(div, span){ font-family:"KFGQPC warsh","Scheherazade Web",serif; }
+@font-face{ font-family:"KFGQPC qaloon"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-qaloon.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-qaloon"]{ --bk-font:"KFGQPC qaloon","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-qaloon"] :where(div, span){ font-family:"KFGQPC qaloon","Scheherazade Web",serif; }
+@font-face{ font-family:"KFGQPC bazzi"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-bazzi.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-bazzi"]{ --bk-font:"KFGQPC bazzi","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-bazzi"] :where(div, span){ font-family:"KFGQPC bazzi","Scheherazade Web",serif; }
+@font-face{ font-family:"KFGQPC qumbul"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-qumbul.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-qumbul"]{ --bk-font:"KFGQPC qumbul","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-qumbul"] :where(div, span){ font-family:"KFGQPC qumbul","Scheherazade Web",serif; }
+@font-face{ font-family:"KFGQPC doori"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-doori.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-doori"]{ --bk-font:"KFGQPC doori","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-doori"] :where(div, span){ font-family:"KFGQPC doori","Scheherazade Web",serif; }
+@font-face{ font-family:"KFGQPC soosi"; font-display:swap; src:url("/fonts/kfgqpc/quran-ar-kfgqpc-soosi.otf") format("opentype"); }
+[data-edition="quran-ar-kfgqpc-soosi"]{ --bk-font:"KFGQPC soosi","Scheherazade Web",serif; font-size:1.25em; line-height:2; }
+[data-edition="quran-ar-kfgqpc-soosi"] :where(div, span){ font-family:"KFGQPC soosi","Scheherazade Web",serif; }

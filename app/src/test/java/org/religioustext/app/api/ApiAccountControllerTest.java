@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ApiAccountControllerTest {
 
     private static PrefsIn only(final Position aPosition) {
-        return new PrefsIn(null, null, null, null, null, null, aPosition);
+        return new PrefsIn(null, null, null, null, null, null, aPosition, null);
     }
 
     @Test
@@ -24,7 +24,7 @@ class ApiAccountControllerTest {
         final UserPreferences row = new UserPreferences();
         row.setDefaultSource("niv");
         row.setShowXrefMarkers(true);
-        ApiAccountController.apply(row, new PrefsIn("fi", null, true, null, null, null, null));
+        ApiAccountController.apply(row, new PrefsIn("fi", null, true, null, null, null, null, null));
         assertThat(row.getUiLanguage()).isEqualTo("fi");
         assertThat(row.isShowCommentMarkers()).isTrue();
         assertThat(row.getDefaultSource()).isEqualTo("niv");
@@ -55,7 +55,7 @@ class ApiAccountControllerTest {
     void anEmptyStringClears() {
         final UserPreferences row = new UserPreferences();
         row.setUiLanguage("fi");
-        ApiAccountController.apply(row, new PrefsIn("", null, null, null, null, null, null));
+        ApiAccountController.apply(row, new PrefsIn("", null, null, null, null, null, null, null));
         assertThat(row.getUiLanguage()).isNull();
     }
 
@@ -73,7 +73,7 @@ class ApiAccountControllerTest {
     void resumeOffForgetsThePositionAndIgnoresANewOne() {
         final UserPreferences row = new UserPreferences();
         row.setLastPosition("c1.src=kjv&c1.ref=JHN.3");
-        ApiAccountController.apply(row, new PrefsIn(null, null, null, null, null, false, new Position("kjv", "GEN.1")));
+        ApiAccountController.apply(row, new PrefsIn(null, null, null, null, null, false, new Position("kjv", "GEN.1"), null));
         assertThat(row.isResumeEnabled()).isFalse();
         assertThat(row.getLastPosition()).isNull();
         assertThat(ApiAccountController.view(row).get("position")).isNull();
@@ -82,7 +82,7 @@ class ApiAccountControllerTest {
     @Test
     void mutedVoicesRoundTrip() {
         final UserPreferences row = new UserPreferences();
-        ApiAccountController.apply(row, new PrefsIn(null, null, null, null, List.of("A", " B ", "A"), null, null));
+        ApiAccountController.apply(row, new PrefsIn(null, null, null, null, List.of("A", " B ", "A"), null, null, null));
         assertThat(ApiAccountController.view(row).get("mutedVoices")).isEqualTo(List.of("A", "B"));
     }
 
@@ -94,9 +94,29 @@ class ApiAccountControllerTest {
 
     @Test
     void valuesTheWebsiteWouldNotAcceptAreRefused() {
-        assertThat(ApiAccountController.problemWith(new PrefsIn("xx", null, null, null, null, null, null))).isNotNull();
-        assertThat(ApiAccountController.problemWith(new PrefsIn("fi", "kjv", null, null, null, null, null))).isNull();
+        assertThat(ApiAccountController.problemWith(new PrefsIn("xx", null, null, null, null, null, null, null))).isNotNull();
+        assertThat(ApiAccountController.problemWith(new PrefsIn("fi", "kjv", null, null, null, null, null, null))).isNull();
         assertThat(ApiAccountController.problemWith(only(new Position("kjv", "JHN.3&c2.src=x")))).isNotNull();
         assertThat(ApiAccountController.problemWith(only(new Position("kjv", "Q.2.255")))).isNull();
+        assertThat(ApiAccountController.problemWith(theme("sepia"))).isNotNull();
+        assertThat(ApiAccountController.problemWith(theme("dark"))).isNull();
+    }
+
+    private static PrefsIn theme(final String aTheme) {
+        return new PrefsIn(null, null, null, null, null, null, null, aTheme);
+    }
+
+    @Test
+    void dayOrNightRoundTripsAndEmptyFollowsTheDevice() {
+        final UserPreferences row = new UserPreferences();
+        assertThat(ApiAccountController.view(row)).containsEntry("theme", "");
+        ApiAccountController.apply(row, theme("dark"));
+        assertThat(row.getReaderTheme()).isEqualTo("dark");
+        assertThat(ApiAccountController.view(row)).containsEntry("theme", "dark");
+        ApiAccountController.apply(row, new PrefsIn("fi", null, null, null, null, null, null, null));
+        assertThat(row.getReaderTheme()).as("a PUT without theme leaves it").isEqualTo("dark");
+        ApiAccountController.apply(row, theme(""));
+        assertThat(row.getReaderTheme()).as("follow the device is stored as null").isNull();
+        assertThat(ApiAccountController.view(row)).containsEntry("theme", "");
     }
 }

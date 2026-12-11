@@ -86,6 +86,7 @@ import java.util.List;
  * the window, not tracked as separate load state.
  */
 @Route("reader")
+@com.vaadin.flow.component.dependency.StyleSheet("context://riwayat-fonts.css")
 @PageTitle("Common Root? — Reader")
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
@@ -744,7 +745,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
                 .set("text-decoration", "none");
             final Button signOut = new Button(t("action.signOut"), e -> authContext.logout());
             signOut.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-            toolbar.add(title, version, refsField, spacer, langSelect, aboutLink, donateLink, profileLink, signOut, searchBtn, commentsBtn, copyLinkBtn, addBtn);
+            toolbar.add(title, version, refsField, spacer, langSelect, aboutLink, donateLink, profileLink, signOut, org.religioustext.app.ui.components.ThemeToggle.ifSignedIn(t("theme.toggle")), searchBtn, commentsBtn, copyLinkBtn, addBtn);
         } else {
             // A Button (not a static Anchor) so the CURRENT reader state is captured at click
             // time: the live link is stashed in the session and replayed after a successful
@@ -1887,8 +1888,8 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
      *  when the column's edition has no info page. */
     private static String editionInfoUrl(final SourceColumn aColumn, final String aLang) {
         if (aColumn == null) return null;
-        final String abbr = aColumn.getAbbreviation();
-        if (abbr == null || !EditionInfo.PAGES.containsKey(abbr)) return null;
+        final String abbr = EditionInfo.pageKey(aColumn.getAbbreviation());   // shared pages too
+        if (abbr == null) return null;
         final StringBuilder url = new StringBuilder(EditionInfo.PREFIX)
             .append(EditionInfo.slugFor(abbr, aLang));
         final DisplayOptions opts = aColumn.getDisplayOptions();
@@ -2038,10 +2039,9 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             }
             // The info button only shows for an edition that has an info page.
             if (aState.infoBtn != null)
-                aState.infoBtn.setVisible(EditionInfo.PAGES.containsKey(sel[2]));
-            // RTL applies to the verse CONTENT only — keep the header/nav controls
-            // LTR so the toolbar doesn't reverse and clip the eye / sync / remove
-            // buttons off the column's (left) edge.
+                aState.infoBtn.setVisible(EditionInfo.pageKey(sel[2]) != null);
+            aState.content.getElement().setAttribute("data-edition", aColumn.getSourceId());   // riwayat-fonts.css
+            // RTL on the verse content only: an RTL toolbar clips its buttons off the column's edge.
             if (aColumn.isRtl()) {
                 aState.content.getStyle().set("direction", "rtl");
                 aState.content.getElement().setAttribute("dir", "rtl");   // the book look keys on it
@@ -3257,7 +3257,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             + "const paint = (el, on) => {"
             + "  if (!el) return;"
             + "  el.style.transition = 'background-color .4s';"
-            + "  el.style.backgroundColor = on ? 'rgba(255,235,59,.45)' : '';"
+            + "  el.style.backgroundColor = on ? 'var(--cr-flash, rgba(255,235,59,.45))' : '';"
             + "};"
             + "const timer = setInterval(() => {"
             + "  const el = this.querySelector(sel);"
@@ -4078,7 +4078,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             + "const paint = (el, on) => {"
             + "  if (!el) return;"
             + "  el.style.transition = 'background-color .4s';"
-            + "  el.style.backgroundColor = on ? 'rgba(255,235,59,.45)' : '';"
+            + "  el.style.backgroundColor = on ? 'var(--cr-flash, rgba(255,235,59,.45))' : '';"
             + "};"
             + "const timer = setInterval(() => {"
             + "  const el = this.querySelector(sel);"
@@ -4148,7 +4148,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             + "const paint = (el, on) => {"
             + "  if (!el) return;"
             + "  el.style.transition = 'background-color .4s';"
-            + "  el.style.backgroundColor = on ? 'rgba(255,235,59,.45)' : '';"
+            + "  el.style.backgroundColor = on ? 'var(--cr-flash, rgba(255,235,59,.45))' : '';"
             + "};"
             + "const hit = (code, c, v) => specs.some(s =>"
             + "  s[0] === code"
@@ -4200,7 +4200,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             + "const paint = (el, on) => {"
             + "  if (!el) return;"
             + "  el.style.transition = 'background-color .4s';"
-            + "  el.style.backgroundColor = on ? 'rgba(255,235,59,.45)' : '';"
+            + "  el.style.backgroundColor = on ? 'var(--cr-flash, rgba(255,235,59,.45))' : '';"
             + "};"
             + "const timer = setInterval(() => {"
             + "  const hits = []; let start = null;"

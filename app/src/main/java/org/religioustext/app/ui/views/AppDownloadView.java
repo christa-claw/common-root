@@ -61,7 +61,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         getStyle().set("overflow-y", "auto").set("overflow-x", "hidden");
 
         final Optional<AndroidRelease> release = AndroidRelease.current();
-        final Anchor allTexts = new Anchor("/", t("edition.allTexts"));
+        final Anchor allTexts = new Anchor("/texts", t("edition.allTexts"));
         allTexts.getStyle()
             .set("font-size", "14px").set("color", "var(--lumo-secondary-text-color)")
             .set("text-decoration", "none").set("white-space", "nowrap");
@@ -175,7 +175,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         steps.getStyle().set("padding-inline-start", "22px").set("margin", "0 0 8px 0");
         for (int i = 1; i <= 5; i++) {
             final ListItem li = new ListItem(t("app.install." + i));
-            li.getStyle().set("color", "#333").set("line-height", "1.7")
+            li.getStyle().set("color", "var(--cr-ink, #333)").set("line-height", "1.7")
                 .set("font-size", "15px").set("margin-bottom", "8px");
             steps.add(li);
         }
@@ -251,7 +251,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
             img.getElement().setAttribute("draggable", "false");
             img.getStyle()
                 .set("width", "100%").set("height", "auto").set("display", "block")
-                .set("border-radius", "14px").set("border", "1px solid #d8dee6");
+                .set("border-radius", "14px").set("border", "1px solid var(--cr-line, #d8dee6)");
             final Anchor slide = new Anchor(src, img);
             slide.setTarget("_blank");
             slide.getElement().setAttribute("data-slide", "");
@@ -271,7 +271,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         caption.getElement().setAttribute("aria-live", "polite");
         caption.getStyle()
             .set("display", "block").set("font-size", "14px").set("line-height", "1.45")
-            .set("color", "#444").set("margin-top", "12px").set("text-align", "center")
+            .set("color", "var(--cr-ink, #444)").set("margin-top", "12px").set("text-align", "center")
             .set("min-height", "2.9em");
 
         final Div dots = new Div();
@@ -283,7 +283,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
             dot.getStyle()
                 .set("width", "9px").set("height", "9px").set("padding", "0")
                 .set("border", "none").set("border-radius", "50%").set("cursor", "pointer")
-                .set("background", i == 0 ? NAVY : "#c9d3de");
+                .set("background", i == 0 ? "var(--cr-ink-navy, #1a3a5c)" : "var(--cr-line, #c9d3de)");
             dots.add(dot);
         }
         final Div controls = new Div(arrow("‹", "data-prev", t("app.shots.prev")), dots,
@@ -311,7 +311,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         b.getElement().setAttribute("aria-label", aLabel);
         b.getStyle()
             .set("width", "34px").set("height", "34px").set("border-radius", "50%")
-            .set("border", "1px solid #c9d3de").set("background", "white").set("color", NAVY)
+            .set("border", "1px solid var(--cr-line, #c9d3de)").set("background", "var(--cr-surface, white)").set("color", "var(--cr-ink-navy, #1a3a5c)")
             .set("font-size", "22px").set("line-height", "1").set("cursor", "pointer")
             .set("padding", "0 0 3px 0");
         return b;
@@ -355,7 +355,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
             s.setAttribute('aria-hidden', a === 0 ? 'false' : 'true');
           });
           dots.forEach((dot, i) => {
-            dot.style.background = i === cur ? '%s' : '#c9d3de';
+            dot.style.background = i === cur ? 'var(--cr-ink-navy, %s)' : 'var(--cr-line, #c9d3de)';
             dot.setAttribute('aria-current', i === cur ? 'true' : 'false');
           });
           out.textContent = slides[cur].dataset.caption;
@@ -394,8 +394,8 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
             final Span sum = new Span(aRelease.get().sha256());
             sum.getStyle()
                 .set("font-family", "ui-monospace, Menlo, monospace").set("font-size", "13px")
-                .set("background", "#f0f4f8").set("padding", "8px 12px").set("border-radius", "6px")
-                .set("display", "block").set("overflow-wrap", "anywhere").set("color", NAVY);
+                .set("background", "var(--cr-surface-2, #f0f4f8)").set("padding", "8px 12px").set("border-radius", "6px")
+                .set("display", "block").set("overflow-wrap", "anywhere").set("color", "var(--cr-ink-navy, #1a3a5c)");
             s.add(heading(t("app.verify.title")), prose(t("app.verify.body")), sum);
         }
 
@@ -406,14 +406,14 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
 
     private static H2 heading(final String aText) {
         final H2 h = new H2(aText);
-        h.getStyle().set("font-size", "20px").set("color", NAVY)
+        h.getStyle().set("font-size", "20px").set("color", "var(--cr-ink-navy, #1a3a5c)")
             .set("margin", "28px 0 10px 0").set("font-weight", "700");
         return h;
     }
 
     private static Paragraph prose(final String aText) {
         final Paragraph p = new Paragraph(aText);
-        p.getStyle().set("color", "#444").set("line-height", "1.75")
+        p.getStyle().set("color", "var(--cr-ink, #444)").set("line-height", "1.75")
             .set("font-size", "15px").set("margin", "0 0 12px 0");
         return p;
     }

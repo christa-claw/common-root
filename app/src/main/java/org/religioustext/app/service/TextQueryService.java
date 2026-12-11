@@ -63,14 +63,38 @@ public class TextQueryService {
     private final BaseXProperties  baseXProperties;
     private final RestTemplate     restTemplate;
     private final QueryResultCache cache;
+    private final CorpusWithdrawal withdrawal;
 
+    /**
+     * @param aBaseXProperties where BaseX is and which database to read
+     * @param aRestTemplate    the client for its REST API (reads only)
+     * @param aCache           recent query results
+     * @param aWithdrawal      the editions withdrawn from the site, which no query returns
+     */
     public TextQueryService(
              final BaseXProperties  aBaseXProperties
             , final RestTemplate     aRestTemplate
-            , final QueryResultCache aCache) {
+            , final QueryResultCache aCache
+            , final CorpusWithdrawal aWithdrawal) {
         this.baseXProperties = aBaseXProperties;
         this.restTemplate    = aRestTemplate;
         this.cache           = aCache;
+        this.withdrawal      = aWithdrawal;
+    }
+
+    /**
+     * The XQuery expression for one edition's document: {@code db:open} with the id
+     * escaped, or the empty sequence {@code ()} for an edition withdrawn from the site
+     * (see {@link CorpusWithdrawal}), so every query over it returns no rows.
+     *
+     * @param aSourceId the edition id, i.e. the document name without {@code .xml}
+     * @return an XQuery expression yielding the document, or {@code ()}
+     */
+    private String doc(final String aSourceId) {
+        if (withdrawal.isWithdrawn(aSourceId)) {
+            return "()";
+        }
+        return "db:open('" + xqEscape(baseXProperties.database()) + "', '" + xqEscape(aSourceId) + ".xml')";
     }
 
     // ── Source listing ────────────────────────────────────────────────
@@ -83,7 +107,26 @@ public class TextQueryService {
 
         return executeQuery(xquery).stream()
             .map(row -> row.split("\\|", -1))
+            .filter(row -> !withdrawal.isWithdrawn(row[0]))
             .toList();
+    }
+
+    /**
+     * The first book of every commentary, so the texts page can open each one where it
+     * has something to show (Barnes starts at Matthew, Rashi on the Prophets at Joshua).
+     *
+     * @return commentary abbreviation → book code; withdrawn editions left out
+     */
+    public java.util.Map<String, String> commentaryStarts() {
+        final String xquery = NS_DECL
+            + "for $t in db:open('" + baseXProperties.database() + "')//rt:text[@type='commentary'] "
+            + "return string-join((string($t/@id), string($t/@abbreviation), string(($t/rt:book)[1]/@code)), '|')";
+        final java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        for (final String row : executeQuery(xquery)) {
+            final String[] f = row.split("\\|", -1);
+            if (f.length == 3 && !withdrawal.isWithdrawn(f[0]) && !f[2].isBlank()) out.put(f[1], f[2]);
+        }
+        return out;
     }
 
     // ── Book listing ──────────────────────────────────────────────────
@@ -104,7 +147,7 @@ public class TextQueryService {
             default            -> "xs:integer($b/@canonicalOrder)";
         };
         final String xquery = NS_DECL
-            + "for $b in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "for $b in " + doc(aSourceId) + ""
             + "/rt:text/rt:book "
             + "order by " + orderAttr + " "
             + "return string-join((string($b/@name), string(count($b/rt:chapter)), string($b/@arabicName), string($b/@code), "
@@ -130,7 +173,7 @@ public class TextQueryService {
      */
     public List<String[]> listChronologicalChunks(final String aSourceId) {
         final String xquery = NS_DECL
-            + "for $c in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "for $c in " + doc(aSourceId) + ""
             + "/rt:text/rt:book/rt:chapter "
             + "let $minSeq := min(for $v in $c/rt:verse "
             + "                   return (if (exists($v/@globalChronologicalSeq)) "
@@ -153,7 +196,7 @@ public class TextQueryService {
             , final DisplayOptions anOptions) {
 
         final String xquery = NS_DECL
-            + "let $book := db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "let $book := " + doc(aSourceId) + ""
             + "/rt:text/rt:book[@name='" + aBookName + "'] "
             + "let $code := string($book/@code) "
             + "for $v in $book/rt:chapter[@number='" + aChapterNumber + "']/rt:verse "
@@ -185,7 +228,7 @@ public class TextQueryService {
         };
 
         final String xquery = NS_DECL
-            + "for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "for $v in " + doc(aSourceId) + ""
             + "/rt:text//rt:verse "
             + "let $seq := if (exists($v/" + orderAttr + ")) "
             + "            then xs:integer($v/" + orderAttr + ") "
@@ -262,7 +305,7 @@ public class TextQueryService {
      */
     public int minSeq(final String aSourceId, final DisplayOptions.OrderMode anOrderMode) {
         final String xquery = NS_DECL
-            + "min(for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "min(for $v in " + doc(aSourceId) + ""
             + "/rt:text//rt:verse "
             + seqLet(anOrderMode)
             + "return $seq)";
@@ -281,7 +324,7 @@ public class TextQueryService {
                                  final String aBookName,
                                  final int aChapterNumber) {
         final String xquery = NS_DECL
-            + "min(for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "min(for $v in " + doc(aSourceId) + ""
             + "/rt:text/rt:book[@name='" + xqEscape(aBookName) + "']"
             + "/rt:chapter[@number='" + aChapterNumber + "']/rt:verse "
             + seqLet(anOrderMode)
@@ -304,7 +347,7 @@ public class TextQueryService {
                          final int aVerseNumber) {
         if (aVerseNumber > 0) {
             final String xquery = NS_DECL
-                + "for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+                + "for $v in " + doc(aSourceId) + ""
                 + "/rt:text/rt:book[@name='" + xqEscape(aBookName) + "']"
                 + "/rt:chapter[@number='" + aChapterNumber + "']"
                 + "/rt:verse[@number='" + aVerseNumber + "'] "
@@ -326,7 +369,7 @@ public class TextQueryService {
                                           final int aFromSeq,
                                           final int aCount) {
         final String xquery = NS_DECL
-            + "(for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "(for $v in " + doc(aSourceId) + ""
             + "/rt:text//rt:verse "
             + seqLet(anOptions.getOrderMode())
             + "where $seq >= " + aFromSeq + " "
@@ -350,7 +393,7 @@ public class TextQueryService {
         // then the caller/Java re-sorts ascending. Doing the slice in XQuery
         // keeps the payload to `count` rows rather than everything-before.
         final String xquery = NS_DECL
-            + "(for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "(for $v in " + doc(aSourceId) + ""
             + "/rt:text//rt:verse "
             + seqLet(anOptions.getOrderMode())
             + "where $seq < " + aBeforeSeq + " "
@@ -377,7 +420,7 @@ public class TextQueryService {
                                                  final int aFromCanon,
                                                  final int aToCanon) {
         final String xquery = NS_DECL
-            + "for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "for $v in " + doc(aSourceId) + ""
             + "/rt:text//rt:verse "
             + "where xs:integer($v/@globalCanonicalSeq) >= " + aFromCanon
             + " and xs:integer($v/@globalCanonicalSeq) <= " + aToCanon + " "
@@ -407,7 +450,7 @@ public class TextQueryService {
                                               final String aBookCode,
                                               final int aChapterNumber) {
         final String xquery = NS_DECL
-            + "for $v in db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "for $v in " + doc(aSourceId) + ""
             + "/rt:text/rt:book[@code='" + xqEscape(aBookCode) + "']"
             + "/rt:chapter[@number='" + aChapterNumber + "']/rt:verse "
             + VERSE_RETURN;
@@ -430,7 +473,7 @@ public class TextQueryService {
      */
     public boolean hasBookCode(final String aSourceId, final String aBookCode) {
         final String xquery = NS_DECL
-            + "boolean(db:open('" + baseXProperties.database() + "', '" + aSourceId + ".xml')"
+            + "boolean(" + doc(aSourceId) + ""
             + "/rt:text/rt:book[@code='" + xqEscape(aBookCode) + "']//rt:verse[1])";
         final List<String> rows = executeQuery(xquery);
         return !rows.isEmpty() && "true".equalsIgnoreCase(rows.get(0).trim());

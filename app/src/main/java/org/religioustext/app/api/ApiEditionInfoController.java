@@ -110,7 +110,8 @@ public class ApiEditionInfoController {
     static String pageKey(final String anAbbr) {
         if (anAbbr == null) return null;
         final String abbr = anAbbr.toUpperCase(Locale.ROOT);
-        if (EditionInfo.PAGES.containsKey(abbr)) return abbr;
+        final String shared = EditionInfo.pageKey(abbr);   // its own page, or one it is covered by
+        if (shared != null) return shared;
         final int dash = abbr.lastIndexOf('-');
         if (dash <= 0) return null;
         final String pair = abbr.substring(0, dash);

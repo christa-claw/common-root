@@ -2,26 +2,16 @@
 // Copyright (C) 2026 Christa Claw
 package org.religioustext.app.ui.views;
 
-import org.religioustext.app.ui.views.reader.SourceRow;
-
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Turns one row of the corpus catalogue into an "Available Texts" card, for every
- * Bible the hand-tuned list in {@link AboutView} does not already cover.
- *
- * <p>The About page shows everything the corpus holds. The hand-tuned cards keep their
- * chosen names, language labels and licence wording; any other Bible is derived from its
- * catalogue row, so a newly ingested edition appears on its own, in its language group,
- * and the nightly job fills in its info page later.
- *
- * <p>A card is a {@code String[]}: {abbreviation, name, language key, year, licence,
- * status}. The language key is either a key of {@code about.lang.*} ("arabic") or
- * {@code "iso:ja"} for a language the bundles have no word for yet, which is then named by
- * the JDK in the reader's own language.
+ * Names and languages for the texts page's cards ({@link TextCatalogue}): a catalogue
+ * name in another script shown by its Latin gloss, and a corpus language code turned
+ * into a key of {@code about.lang.*}, or {@code "iso:ja"} for a language the bundles
+ * have no word for yet, which is then named by the JDK in the reader's own language.
  */
 final class AboutCards {
 
@@ -38,20 +28,6 @@ final class AboutCards {
     private static final Pattern LATIN_IN_BRACKETS = Pattern.compile("\\(([^()]*[A-Za-z][^()]*)\\)");
 
     private AboutCards() { }
-
-    /** The card for a catalogue row, or null when the row is not a Bible or has no abbreviation. */
-    static String[] derive(final String[] aRow) {
-        final SourceRow r = SourceRow.of(aRow);
-        if (r == null || !r.isBible()) return null;
-        final String abbr = r.abbreviation();
-        if (abbr == null || abbr.isBlank()) return null;
-        final String year = r.year();
-        return new String[] {
-            abbr, displayName(r.name(), abbr), languageKey(r.language()),
-            year == null || year.isBlank() ? "—" : year,
-            r.license() == null || r.license().isBlank() ? "—" : r.license(),
-            "✅"};
-    }
 
     /** The name a card shows. A catalogue name in another script carries its own Latin
      *  gloss in brackets where it has one; otherwise the name is used as it stands. */

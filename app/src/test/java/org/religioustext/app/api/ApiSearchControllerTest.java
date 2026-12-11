@@ -25,7 +25,7 @@ class ApiSearchControllerTest {
         "quran-en-yusufali", new String[] {"quran-en-yusufali", "Yusuf Ali", "Q-YA", "ltr", "Public Domain", "", "quran", "en"});
 
     private static ApiSearchController controller(final Results theResults) {
-        final SearchService search = new SearchService(null, null) {
+        final SearchService search = new SearchService(null, null, null) {
             @Override public Results search(final String aQuery, final int aLimit) {
                 if ("down".equals(aQuery)) throw new SearchUnavailableException("down", null);
                 return theResults;

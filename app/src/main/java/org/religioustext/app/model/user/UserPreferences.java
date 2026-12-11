@@ -78,6 +78,11 @@ public class UserPreferences {
     @Column(name = "reader_long_titles")
     private Boolean readerLongTitles;
 
+    /** Day or night colours (V27): 'light' | 'dark'. Null = follow the device.
+     *  See {@link ReaderTheme}. */
+    @Column(name = "reader_theme", length = 10)
+    private String readerTheme;
+
     @Column(name = "last_position", length = 2000)
     private String lastPosition;
 
@@ -105,6 +110,7 @@ public class UserPreferences {
     public String  getReaderStyle()        { return readerStyle; }
     public String  getReaderAccent()       { return readerAccent; }
     public Boolean getReaderLongTitles()   { return readerLongTitles; }
+    public String  getReaderTheme()        { return readerTheme; }
     public String  getUiLanguage()         { return uiLanguage; }
     public LocalDateTime getUpdatedAt()    { return updatedAt; }
 
@@ -122,5 +128,6 @@ public class UserPreferences {
     public void setReaderStyle(final String aReaderStyle)         { this.readerStyle = aReaderStyle; }
     public void setReaderAccent(final String aReaderAccent)       { this.readerAccent = aReaderAccent; }
     public void setReaderLongTitles(final Boolean aReaderLongTitles) { this.readerLongTitles = aReaderLongTitles; }
+    public void setReaderTheme(final String aReaderTheme)         { this.readerTheme = aReaderTheme; }
     public void setUiLanguage(final String aUiLanguage)         { this.uiLanguage = aUiLanguage; }
 }

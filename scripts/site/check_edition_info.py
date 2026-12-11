@@ -138,9 +138,50 @@ def locales():
     return [t.strip().lower() for t in m.group(1).split(",") if t.strip()]
 
 
+BASEX = os.environ.get("BASEX_URL", "http://localhost:8984")
+BASEX_AUTH = (os.environ.get("BASEX_USER", "admin"), os.environ.get("BASEX_PASSWORD", "admin"))
+CARDS = os.path.join(REPO, "app", "src", "main", "resources", "text-cards.properties")
+# The documents of one work share a card on /texts and one info page
+# (TextCatalogue.workKey): a hadith collection's Arabic and English, a
+# commentary's Hebrew and English. Keep this rule in step with that method.
+WORK_SUFFIXES = {"hadith": ("-AR", "-EN"), "commentary": ("-HE", "-EN")}
+
+
+def work_key(abbr, kind):
+    for s in WORK_SUFFIXES.get(kind, ()):
+        if abbr.upper().endswith(s) and len(abbr) > len(s):
+            return abbr[: -len(s)]
+    return abbr
+
+
 def roster():
-    src = open(os.path.join(VIEWS, "AboutView.java"), encoding="utf-8").read()
-    return re.findall(r'addTextCard\(\w+,\s*"([A-Za-z0-9-]+)"', src)
+    """Every card on /texts, as (work key, type), from the corpus catalogue — the
+    same source the page draws from, so a text that has a card is a text that
+    needs a page. Falls back to the hand-tuned card list when BaseX is down."""
+    import base64
+    import urllib.parse
+    import urllib.request
+    query = ('declare default element namespace "http://religioustext.org/schema/1.0"; '
+             'for $t in db:open("religioustext")/text order by string($t/@type), string($t/@abbreviation) '
+             'return concat($t/@abbreviation, "|", $t/@type)')
+    req = urllib.request.Request(BASEX + "/rest/religioustext?query=" + urllib.parse.quote(query))
+    req.add_header("Authorization", "Basic " + base64.b64encode(":".join(BASEX_AUTH).encode()).decode())
+    try:
+        rows = urllib.request.urlopen(req, timeout=10).read().decode("utf-8").splitlines()
+    except OSError as e:
+        print("  (BaseX unreachable at %s: %s — roster from text-cards.properties only)" % (BASEX, e))
+        keys = []
+        for line in open(CARDS, encoding="utf-8"):
+            if "=" in line and not line.lstrip().startswith("#"):
+                keys.append((line.split("=", 1)[0].strip(), line.split("=", 1)[1].split("|")[0]))
+        return keys
+    out = []
+    for row in rows:
+        abbr, _, kind = row.partition("|")
+        key = (work_key(abbr.strip(), kind.strip()), kind.strip())
+        if abbr.strip() and key not in out:
+            out.append(key)
+    return out
 
 
 def blob(e):
@@ -161,7 +202,8 @@ def main():
     quiet = "--quiet" in sys.argv
     pages = load_pages()
     locs = locales()
-    cards = roster()
+    kinds = dict(roster())
+    cards = list(kinds)
 
     by = collections.defaultdict(dict)
     for e in pages.values():
@@ -226,15 +268,19 @@ def main():
     print("COVERAGE — %d roster cards, %d locales, %d possible entries, %d written"
           % (len(cards), len(locs), len(cards) * len(locs), len(pages)))
     nopage = [a for a in cards if a not in by]
+    # a page names its corpus documents with covers= when they share it; the work key is its abbr
     partial = {a: sorted(set(locs) - set(by[a])) for a in by if set(locs) - set(by[a])}
     print("  complete (all %d locales): %s" % (len(locs), sorted(a for a in by if not set(locs) - set(by[a]))))
-    print("  no page at all (%d): %s" % (len(nopage), " ".join(nopage)))
+    print("  no page at all (%d):" % len(nopage))
+    for kind in sorted({kinds[a] for a in nopage}):
+        group = [a for a in nopage if kinds[a] == kind]
+        print("    %-10s (%d): %s" % (kind, len(group), " ".join(group)))
     print("  partial (%d):" % len(partial))
     for a in sorted(partial, key=lambda x: len(partial[x])):
         print("    %-9s missing %2d: %s" % (a, len(partial[a]), " ".join(partial[a])))
     orphans = [a for a in by if a not in cards]
     if orphans:
-        print("  ORPHANS (page but no AboutView card): %s" % " ".join(orphans))
+        print("  ORPHANS (page but no text in the corpus): %s" % " ".join(orphans))
 
     sys.exit(1 if (fails or stale) else 0)
 

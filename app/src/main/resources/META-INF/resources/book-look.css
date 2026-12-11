@@ -103,3 +103,15 @@
    code that finds the chapter on screen; invisible to the eye. */
 .book-look .bk-sr{ position:absolute; width:1px; height:1px; overflow:hidden;
   clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* ── night (the reader only) ───────────────────────────────────────────────
+   Light ink on the dark page, and the five accents lifted so they still read
+   against it. The print designer's preview stays on paper. */
+html[theme~="dark"] .book-look,
+html[theme~="dark"] .book-look.accent-rubric{ --bk-accent:#e58a7d; }
+html[theme~="dark"] .book-look.accent-black{  --bk-accent:#ececec; }
+html[theme~="dark"] .book-look.accent-indigo{ --bk-accent:#a9b8f0; }
+html[theme~="dark"] .book-look.accent-sepia{  --bk-accent:#d6ae84; }
+html[theme~="dark"] .book-look.accent-forest{ --bk-accent:#8ccca5; }
+html[theme~="dark"] .book-look .ch-text{ color:var(--lumo-body-text-color); }
+html[theme~="dark"] .book-look .vn{ color:var(--lumo-secondary-text-color) !important; }

@@ -7,6 +7,8 @@ import com.vaadin.flow.component.page.Inline;
 import com.vaadin.flow.server.AppShellSettings;
 import com.vaadin.flow.theme.Theme;
 import com.vaadin.flow.theme.lumo.Lumo;
+import org.religioustext.app.service.ReaderThemeService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -33,6 +35,10 @@ public class ReligiousTextsApp implements AppShellConfigurator {
     @Value("${religioustext.umami.website-id:}")
     private String umamiWebsiteId;
 
+    /** The signed-in reader's day/night choice, written into each page head. */
+    @Autowired
+    private ReaderThemeService readerTheme;
+
     @Override
     public void configurePage(final AppShellSettings settings) {
         // ── SEO / link previews ────────────────────────────────────────
@@ -50,6 +56,11 @@ public class ReligiousTextsApp implements AppShellConfigurator {
         // were dead weight that only served to collide with the correct
         // property="og:..." ones.
         settings.setPageTitle("Common Root? — read the Bible, Quran and Hadith side by side");
+        // Day/night: a signed-in reader's choice (or their device's mode) is applied before the
+        // body paints, so there is no white flash; a signed-out reader always gets the day page.
+        settings.addInlineWithContents(Inline.Position.PREPEND,
+            org.religioustext.app.ui.components.ThemeToggle.bootScript(readerTheme.current()),
+            Inline.Wrapping.JAVASCRIPT);
 
         if (umamiSrc != null && !umamiSrc.isBlank()
                 && umamiWebsiteId != null && !umamiWebsiteId.isBlank()) {

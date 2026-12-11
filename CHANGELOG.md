@@ -85,6 +85,101 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.2.9] — 2026-12-11
+
+### Fixed
+- **A withdrawn edition's page no longer names it.** While prod keeps the
+  King Fahd Complex's riwayat hidden, their info pages already showed
+  "could not navigate", but the HTML the server sent still carried each
+  edition's title, description, link-preview tags and a crawlable copy of its
+  facts, which search engines and link previews read. A withdrawn edition's
+  address now gets the site's ordinary head, as an unknown address does.
+
+## [1.2.8] — 2026-12-11
+
+### Added
+- **Day and night.** A signed-in reader gets a night page as well as a day
+  one, on the website and in the phone app. It follows the device until they
+  choose, and the choice is kept in their account (a header switch on the
+  site, a Day and night row in Preferences, a Day/Night choice in the app's
+  Settings), so it follows them to any browser and to the app. A signed-out
+  reader always gets the day page. Schema: `user_preferences.reader_theme`
+  (V27). The phone app has it from 1.2.2.
+- **The King Fahd Complex's eight riwayat** (Arabic): Hafs and Shu'ba from
+  'Asim, Warsh and Qalun from Nafi', al-Bazzi and Qunbul from Ibn Kathir,
+  al-Duri and al-Susi from Abu 'Amr, each the Complex's Uthmanic Script text
+  unaltered and shown in the Complex's own font, each with its own verse count
+  (6236, 6214, 6220, 6218). Hidden by default on prod; the formal letter to the
+  Complex's Secretary-General (2026-12-09) says that the update planned for
+  the week of 14 December 2026 includes some of them. Verses are matched across
+  editions by number, and the counts differ, so Warsh 2:255 stands beside
+  Hafs 2:255, which is a different verse.
+- **A page of every text, `/texts`**: one card per work, built from the
+  corpus catalogue instead of written by hand, so a newly ingested text gets
+  its card on its own and a withdrawn one loses it. It adds what the front
+  page never listed: the eight riwāyāt and all 50 commentary works, grouped
+  as Jewish, Catholic and Protestant. A commentary card opens beside the Bible
+  it was written on, at the first book it comments on; where a Jewish
+  commentary has an English translation, its Hebrew and English are one card
+  and open side by side. The translation-lineage section moved there with the
+  Bible cards. The front page now shows a one-line count linking to it
+  ("See all 139 texts in 18 languages"), and every "All texts & languages"
+  link goes there.
+- **One info page can describe several documents** (`covers=` in its file):
+  a commentary's Hebrew and English, and each hadith collection's Arabic and
+  English, which also gives the reader's ℹ button to hadith columns.
+- **Info pages for the eight riwayat** (English; translations to follow): each
+  reading's chain of transmission, where it is read, its verse count, and what
+  sets it apart in the Complex's own text (Maliki or Māliki at 1:4, where verses
+  divide, al-Susi's assimilation across words). A page goes with its edition
+  when the edition is withdrawn: the page answers 404 and leaves the sitemap.
+- **Withdrawing an edition without a new corpus**: `CORPUS_WITHDRAWN` in the
+  server's environment takes an edition out of the reader, the app's API,
+  search and every link, and stops serving its font, on an app restart.
+- **Miriam** (Judaism, The prophets, listed third; also Christianity and
+  Islam): her story as the sister at the river, the prophetess of the song
+  at the sea, her leprosy after speaking against Moses, and her death at
+  Kadesh, through the Torah and the Prophets; common ground; and three
+  questions, each reading attributed: who the "Ethiopian woman" was (Rashi,
+  Calvin and Clarke, Rashbam), why Miriam alone was struck, and whether the
+  Quran's "sister of Aaron" is Miriam (the Christians of Najran and the
+  Prophet's answer in Sahih Muslim). Moses' sister in Islam; the key words
+  *Miryam*, *neviah* and *Kushit*. Linked from the Moses, Aaron and Levi
+  pages.
+- **Elijah and Elisha** (Judaism, The prophets, listed fourth; also
+  Christianity, Islam and the Latter-day Saints): the drought, Carmel,
+  Horeb, Naboth's vineyard and the going up in the whirlwind; Elisha's
+  mantle and works; the letter in 2 Chronicles, Malachi's promise, Sirach
+  and 1 Maccabees, and the New Testament. Three questions, each reading
+  attributed: whether Elijah died (Keil and Delitzsch, Clarke, Kimchi and
+  Ibn Ezra as Lightfoot gives them, the Doctrine and Covenants), whether
+  John the Baptist is Elijah (the church fathers in the *Catena Aurea*,
+  Calvin, Lightfoot, the Latter-day Saints), and Elisha and the bears.
+  Elijah and Elisha in Islam and in Latter-day Saint teaching; the key
+  words *Eliyahu*, *Elisha*, "a still small voice" and "a double
+  portion". Linked from the Moses, Healing, Resurrection, Baptism and
+  James son of Zebedee pages.
+
+### Changed
+- **The home page's header is shorter**: it no longer repeats Topics, the
+  Android app and the reader, which the buttons just below it already offer.
+- **Romans 9:7 in the lineages**: Paul's reading of the line through Isaac
+  now stands beside Genesis 17:20–21 and 21:12 in the Christian, Jewish and
+  Islamic lineage pages, attributed to Paul.
+- **The Messiah lives under Judaism.** The idea, and the word *mashiach*,
+  start in the Hebrew Bible, so the page moves to Judaism, under The last
+  things, and is listed under Christianity and Islam as well. Its address is
+  now `/topics/judaism/messiah`; the old `/topics/across/messiah` redirects.
+  "Across traditions" held only this page, so the group is gone from
+  `/topics` and from the phone app; it returns if a topic is ever given
+  `Religion: **other**`.
+- **The phone app's Topics, folded.** A religion's screen opens on its
+  headings, each category with its number of topics, and a tap opens one;
+  the line from Abraham to today folds the same way. Christianity's 48
+  topics fit one screen as nine headings. The Topics button in the reader is
+  now a drawn page of writing, in place of the pilcrow (¶) that read as a
+  broken character. In the phone app from 1.2.2.
+
 ## [1.2.7] — 2026-12-07
 
 ### Added

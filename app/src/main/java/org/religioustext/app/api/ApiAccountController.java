@@ -4,6 +4,7 @@ package org.religioustext.app.api;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.religioustext.app.i18n.LocaleUtil;
+import org.religioustext.app.model.user.ReaderTheme;
 import org.religioustext.app.model.user.UserPreferences;
 import org.religioustext.app.service.ApiKeyService;
 import org.religioustext.app.service.ApiKeyService.CreatedKey;
@@ -115,10 +116,12 @@ public class ApiAccountController {
      * @param mutedVoices    commenters hidden by default
      * @param resume         whether to open where the reader stopped
      * @param position       where the reader stopped; ignored while resume is off
+     * @param theme          day or night: {@code ""} follows the device, {@code "light"} or
+     *                       {@code "dark"} fixes it (see {@link ReaderTheme})
      */
     public record PrefsIn(String uiLanguage, String defaultSource, Boolean commentMarkers,
                           Boolean xrefMarkers, List<String> mutedVoices, Boolean resume,
-                          Position position) { }
+                          Position position, String theme) { }
 
     /**
      * A reading position: an edition and a reference in link format.
@@ -297,6 +300,9 @@ public class ApiAccountController {
         if (aPrefs.mutedVoices() != null && aPrefs.mutedVoices().size() > 200) {
             return "mutedVoices holds at most 200 names.";
         }
+        if (aPrefs.theme() != null && !ReaderTheme.valid(aPrefs.theme())) {
+            return "theme is \"\" (follow the device), \"light\" or \"dark\".";
+        }
         final Position pos = aPrefs.position();
         if (pos != null && (pos.src() == null || !SRC.matcher(pos.src()).matches()
                 || pos.ref() == null || !REF.matcher(pos.ref()).matches())) {
@@ -322,6 +328,7 @@ public class ApiAccountController {
             // the website forgets the position when resume is switched off; so does the app
             if (!aPrefs.resume()) aRow.setLastPosition(null);
         }
+        if (aPrefs.theme() != null) aRow.setReaderTheme(ReaderTheme.stored(aPrefs.theme()));
         if (aPrefs.position() != null && aRow.isResumeEnabled()) {
             aRow.setLastPosition("c1.src=" + enc(aPrefs.position().src()) + "&c1.ref=" + enc(aPrefs.position().ref()));
         }
@@ -344,6 +351,7 @@ public class ApiAccountController {
         body.put("mutedVoices", new ArrayList<>(CommentQueryService.parseMuted(p.getMutedVoices())));
         body.put("resume", p.isResumeEnabled());
         body.put("position", p.isResumeEnabled() ? position(p.getLastPosition()) : null);
+        body.put("theme", ReaderTheme.normalize(p.getReaderTheme()));
         body.put("updatedAt", p.getUpdatedAt() == null ? null : p.getUpdatedAt().toString());
         return body;
     }

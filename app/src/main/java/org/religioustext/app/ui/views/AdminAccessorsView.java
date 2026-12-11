@@ -70,7 +70,7 @@ public class AdminAccessorsView extends VerticalLayout {
         getStyle().set("overflow-y", "auto").set("padding", "28px 32px");
 
         final H2 title = new H2("Users & groups");
-        title.getStyle().set("font-size", "26px").set("font-weight", "700").set("color", "#1a3a5c")
+        title.getStyle().set("font-size", "26px").set("font-weight", "700").set("color", "var(--cr-ink-navy, #1a3a5c)")
             .set("margin", "0 0 4px").set("border-bottom", "3px solid #c9a84c")
             .set("padding-bottom", "8px").set("display", "inline-block");
 
@@ -78,7 +78,7 @@ public class AdminAccessorsView extends VerticalLayout {
             "Invite accounts, set their role on the ladder, and manage the groups access is "
             + "granted through. What an accessor may DO with an object is edited on the ACLs "
             + "page — this page manages who the accessors are.");
-        intro.getStyle().set("font-size", "14px").set("color", "#555")
+        intro.getStyle().set("font-size", "14px").set("color", "var(--cr-ink-2, #555)")
             .set("max-width", "620px").set("line-height", "1.7").set("margin", "12px 0 20px");
 
         list.getStyle().set("width", "280px").set("flex-shrink", "0")
@@ -157,7 +157,7 @@ public class AdminAccessorsView extends VerticalLayout {
 
     private Span sectionHeading(final String aText) {
         final Span heading = new Span(aText);
-        heading.getStyle().set("font-size", "12px").set("font-weight", "700").set("color", "#888")
+        heading.getStyle().set("font-size", "12px").set("font-weight", "700").set("color", "var(--cr-ink-3, #888)")
             .set("text-transform", "uppercase").set("letter-spacing", "0.04em")
             .set("margin", "10px 0 4px");
         return heading;
@@ -181,17 +181,17 @@ public class AdminAccessorsView extends VerticalLayout {
         final Div item = new Div();
         final boolean selected = anId.equals(selectedId);
         item.getStyle().set("cursor", "pointer").set("border-radius", "6px").set("padding", "8px 10px")
-            .set("background", selected ? "#1a3a5c" : "#f8fafc")
-            .set("border", selected ? "1px solid #1a3a5c" : "1px solid var(--lumo-contrast-10pct)");
+            .set("background", selected ? "#1a3a5c" : "var(--cr-surface-2, #f8fafc)")
+            .set("border", selected ? "1px solid var(--cr-ink-navy, #1a3a5c)" : "1px solid var(--lumo-contrast-10pct)");
 
         final Span name = new Span(aName);
         name.getStyle().set("display", "block").set("font-size", "14px")
-            .set("color", selected ? "white" : "#1a3a5c")
+            .set("color", selected ? "white" : "var(--cr-ink-navy, #1a3a5c)")
             .set("overflow", "hidden").set("text-overflow", "ellipsis").set("white-space", "nowrap");
 
         final Span sub = new Span(aSub);
         sub.getStyle().set("display", "block").set("font-size", "11px")
-            .set("color", selected ? "#c9d4e0" : "#888");
+            .set("color", selected ? "#c9d4e0" : "var(--cr-ink-3, #888)");
 
         item.add(name, sub);
         item.addClickListener(e -> { selectedId = anId; refreshList(); renderEditor(); });
@@ -228,7 +228,7 @@ public class AdminAccessorsView extends VerticalLayout {
             + (user.system() ? " · channel account" : "")
             + (user.verified() ? "" : " · invite not yet claimed")
             + (user.active() ? "" : " · inactive"));
-        meta.getStyle().set("display", "block").set("font-size", "13px").set("color", "#888")
+        meta.getStyle().set("display", "block").set("font-size", "13px").set("color", "var(--cr-ink-3, #888)")
             .set("margin", "0 0 14px");
         editor.add(meta);
 
@@ -276,13 +276,13 @@ public class AdminAccessorsView extends VerticalLayout {
         editor.add(editorTitle(group.label() != null ? group.label() : group.name()));
 
         final Span meta = new Span(group.name() + (group.system() ? " · system group" : ""));
-        meta.getStyle().set("display", "block").set("font-size", "13px").set("color", "#888")
+        meta.getStyle().set("display", "block").set("font-size", "13px").set("color", "var(--cr-ink-3, #888)")
             .set("margin", "0 0 6px");
         editor.add(meta);
 
         if (group.description() != null) {
             final Paragraph desc = new Paragraph(group.description());
-            desc.getStyle().set("font-size", "14px").set("color", "#555")
+            desc.getStyle().set("font-size", "14px").set("color", "var(--cr-ink-2, #555)")
                 .set("max-width", "560px").set("line-height", "1.6").set("margin", "0 0 14px");
             editor.add(desc);
         }
@@ -291,7 +291,7 @@ public class AdminAccessorsView extends VerticalLayout {
         final List<MemberRow> members = accessors.members(email, selectedId);
         if (members.isEmpty()) {
             final Span none = new Span("No members yet.");
-            none.getStyle().set("font-size", "13px").set("color", "#888");
+            none.getStyle().set("font-size", "13px").set("color", "var(--cr-ink-3, #888)");
             editor.add(none);
         }
         for (final MemberRow m : members) editor.add(memberRow(m));
@@ -308,7 +308,7 @@ public class AdminAccessorsView extends VerticalLayout {
 
     private H2 editorTitle(final String aText) {
         final H2 t = new H2(aText);
-        t.getStyle().set("font-size", "18px").set("font-weight", "700").set("color", "#1a3a5c")
+        t.getStyle().set("font-size", "18px").set("font-weight", "700").set("color", "var(--cr-ink-navy, #1a3a5c)")
             .set("margin", "0 0 2px");
         return t;
     }
@@ -389,7 +389,7 @@ public class AdminAccessorsView extends VerticalLayout {
 
         final Span note = new Span("The invitee gets an email with a link to choose a password "
             + "(valid 7 days). The account is unusable until they claim it.");
-        note.getStyle().set("font-size", "12px").set("color", "#888").set("line-height", "1.5");
+        note.getStyle().set("font-size", "12px").set("color", "var(--cr-ink-3, #888)").set("line-height", "1.5");
 
         final VerticalLayout form = new VerticalLayout(inviteeEmail, displayName, role, note);
         form.setPadding(false);

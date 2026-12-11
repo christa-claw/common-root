@@ -6,8 +6,8 @@ _研读塑造我们世界的文本。_
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.2.7 |
-| Generated | 2026-12-07 |
+| Version | 1.2.9 |
+| Generated | 2026-12-11 |
 <!-- /AUTOGEN:meta -->
 
 ## 这是什么
@@ -285,12 +285,20 @@ Version，后者修订自 Revised Version，再往上是英王钦定本（KJV）
 | `lds-book-of-mormon` | en | 15 | 6604 |
 | `lds-doctrine-and-covenants` | en | 1 | 3654 |
 | `lds-pearl-of-great-price` | en | 5 | 635 |
+| `quran-ar-kfgqpc-bazzi` | ar | 114 | 6220 |
+| `quran-ar-kfgqpc-doori` | ar | 114 | 6218 |
+| `quran-ar-kfgqpc-hafs` | ar | 114 | 6236 |
+| `quran-ar-kfgqpc-qaloon` | ar | 114 | 6214 |
+| `quran-ar-kfgqpc-qumbul` | ar | 114 | 6220 |
+| `quran-ar-kfgqpc-shouba` | ar | 114 | 6236 |
+| `quran-ar-kfgqpc-soosi` | ar | 114 | 6218 |
+| `quran-ar-kfgqpc-warsh` | ar | 114 | 6214 |
 | `quran-ar-uthmani` | ar | 114 | 6236 |
 | `quran-en-pickthall` | en | 114 | 6236 |
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_163 translations, 2,196,825 verses total._
+_171 translations, 2,246,601 verses total._
 <!-- /AUTOGEN:translations -->
 
 更多译本与传统——包括《古兰经》、各圣训集，以及多种语言的更多圣经版本——正在持续添加。

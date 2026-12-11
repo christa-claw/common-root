@@ -31,7 +31,7 @@ final class AppLink {
         a.getElement().setAttribute("data-umami-event", "app-page");
         a.getElement().setAttribute("data-umami-event-from", "header");
         a.getStyle()
-            .set("font-size", "14px").set("color", "var(--lumo-primary-color)")
+            .set("font-size", "14px").set("color", "var(--cr-brand, var(--lumo-primary-color))")
             .set("font-weight", "600").set("text-decoration", "none")
             .set("margin-right", "16px").set("white-space", "nowrap");
         return a;

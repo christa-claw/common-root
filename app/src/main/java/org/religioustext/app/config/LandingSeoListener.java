@@ -7,6 +7,7 @@ import com.vaadin.flow.server.VaadinServiceInitListener;
 import com.vaadin.flow.server.communication.IndexHtmlResponse;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.religioustext.app.service.CorpusWithdrawal;
 import org.religioustext.app.ui.views.EditionInfo;
 import org.religioustext.app.ui.views.LandingPage;
 import org.slf4j.Logger;
@@ -57,6 +58,17 @@ public class LandingSeoListener implements VaadinServiceInitListener {
 
     private static final Logger log = LoggerFactory.getLogger(LandingSeoListener.class);
 
+    /** A withdrawn edition's page is left to {@link org.religioustext.app.SocialPreviewInitListener},
+     *  which writes the site's own head: the served HTML must not name it. */
+    private final CorpusWithdrawal withdrawal;
+
+    /**
+     * @param aWithdrawal the editions withdrawn from the site, whose pages get no head of their own
+     */
+    public LandingSeoListener(final CorpusWithdrawal aWithdrawal) {
+        this.withdrawal = aWithdrawal;
+    }
+
     @Override
     public void serviceInit(final ServiceInitEvent anEvent) {
         anEvent.addIndexHtmlRequestListener(this::injectLandingTags);
@@ -65,13 +77,13 @@ public class LandingSeoListener implements VaadinServiceInitListener {
     private void injectLandingTags(final IndexHtmlResponse aResponse) {
         try {
             // One shared resolver per page family with SocialPreviewInitListener's
-            // isLandingPage/isEditionPage — see each forPathInfo's own javadoc.
+            // isLandingPage and the withdrawal-aware EditionInfo.forPathInfo — see each forPathInfo's own javadoc.
             // Anything neither claims (an unknown code, or any other route)
             // belongs to that other listener, which has already written that
             // page's head. Leave it alone.
             final String path = aResponse.getVaadinRequest().getPathInfo();
             final LandingPage readPage = LandingPage.forPathInfo(path);
-            final EditionInfo editionPage = readPage == null ? EditionInfo.forPathInfo(path) : null;
+            final EditionInfo editionPage = readPage == null ? EditionInfo.forPathInfo(path, withdrawal) : null;
             if (readPage == null && editionPage == null) return;
 
             final String title, description, canonicalUrl;

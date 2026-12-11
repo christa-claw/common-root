@@ -91,6 +91,6 @@ class QueryResultCacheTest {
 
     private static TextQueryService service(final RestTemplate anHttp) {
         return new TextQueryService(new BaseXProperties("http://basex:8984/rest", "u", "p", "religioustext"),
-            anHttp, new QueryResultCache(1_000_000));
+            anHttp, new QueryResultCache(1_000_000), new CorpusWithdrawal(""));
     }
 }

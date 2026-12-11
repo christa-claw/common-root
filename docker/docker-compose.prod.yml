@@ -94,6 +94,9 @@ services:
       # index.json from it, to know which chapters have audio; the mp3s
       # themselves are never served through the app.
       - ./audio:/srv/audio:ro
+      # The King Fahd Complex's riwaya fonts, rsynced from the Mac's
+      # sources/qiraat/fonts/ (never in git or the image); EditionFontController.
+      - ./fonts/kfgqpc:/srv/fonts/kfgqpc:ro
     container_name: religioustext-app
     restart: unless-stopped
     ports:
@@ -110,6 +113,15 @@ services:
       - SERVER_SERVLET_SESSION_COOKIE_SECURE=true    # TLS now terminates at Caddy
       - SERVER_FORWARD_HEADERS_STRATEGY=native       # trust Caddy's X-Forwarded-Proto/Host
       - MEILI_URL=http://meilisearch:7700
+      # Editions withdrawn from the site (CorpusWithdrawal), from .env. Fail-closed:
+      # while .env has no CORPUS_WITHDRAWN line at all, the King Fahd Complex's
+      # eight riwayat stay hidden. The letter to the Complex's Secretary-General
+      # (2026-12-09) announces some of them for the deploy of the week of
+      # 14 December 2026; the maintainer decides which. From then, .env carries
+      # CORPUS_WITHDRAWN= (empty, or the ids the Complex asked to remove). `-`, not `:-`, so that
+      # an empty value is honoured.
+      - CORPUS_WITHDRAWN=${CORPUS_WITHDRAWN-quran-ar-kfgqpc-hafs,quran-ar-kfgqpc-shouba,quran-ar-kfgqpc-warsh,quran-ar-kfgqpc-qaloon,quran-ar-kfgqpc-bazzi,quran-ar-kfgqpc-qumbul,quran-ar-kfgqpc-doori,quran-ar-kfgqpc-soosi}
+      - CORPUS_FONTS_DIR=/srv/fonts/kfgqpc
       - MEILI_KEY=${MEILI_MASTER_KEY}
       # Web API (0.8.0): the attestation secret MUST be set in /opt/common-root/.env
       # (any long random string); unset, the app mints a per-boot secret and every

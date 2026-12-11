@@ -56,9 +56,9 @@ KNOWN = {
         "builder. Was ~3000 when the notes were written, so it is still growing.",
     ),
     "app/src/main/java/org/religioustext/app/ui/views/AboutView.java": (
-        1309,
-        "split candidate. The translation grids (addTextCard and the roster) are the "
-        "obvious extraction.",
+        1008,
+        "split candidate. The translation grids moved to TextsView on 2026-12-09 "
+        "(1309 -> 1008); the How-to and Display-modes sections are the next extraction.",
     ),
 }
 

@@ -30,6 +30,9 @@ class TopicFolderTest {
     /** The drafts folder, from the app module's working directory. */
     private static final Path DRAFTS = Path.of("..", "docs", "topics");
 
+    /** Files in {@link #DRAFTS} that are not pages: the reviewer's running notes. */
+    private static final List<String> NOT_PAGES = List.of("review_notes.md");
+
     @Test
     void everyDraftLivesInTheFolderOfItsHomeReligion() {
         final List<String> misfiled = new ArrayList<>();
@@ -47,7 +50,8 @@ class TopicFolderTest {
     @Test
     void noDraftIsLeftLooseInTheTopicsFolder() throws IOException {
         try (Stream<Path> loose = Files.list(DRAFTS)) {
-            assertThat(loose.filter(p -> p.toString().endsWith(".md"))).isEmpty();
+            assertThat(loose.filter(p -> p.toString().endsWith(".md"))
+                .filter(p -> !NOT_PAGES.contains(p.getFileName().toString()))).isEmpty();
         }
     }
 

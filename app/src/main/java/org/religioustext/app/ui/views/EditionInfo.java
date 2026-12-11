@@ -109,6 +109,10 @@ public final class EditionInfo {
      * say the first without implying the second.
      */
     public final String thanks;
+    /** The corpus edition id this page describes ({@code edition=} in its file), so a
+     *  page can be hidden with its edition ({@code CorpusWithdrawal}); {@code null}
+     *  for the pages written before the key existed, which are never withdrawn. */
+    public final String editionId;
 
     EditionInfo(final String anAbbr, final String aLang,
                 final String aTitle, final String aDescription,
@@ -123,6 +127,15 @@ public final class EditionInfo {
                 final String aHeroHeading, final String aHeroBody,
                 final Map<String, String> theFacts, final String aReaderHref,
                 final String aThanks) {
+        this(anAbbr, aLang, aTitle, aDescription, aHeroHeading, aHeroBody,
+             theFacts, aReaderHref, aThanks, null);
+    }
+
+    EditionInfo(final String anAbbr, final String aLang,
+                final String aTitle, final String aDescription,
+                final String aHeroHeading, final String aHeroBody,
+                final Map<String, String> theFacts, final String aReaderHref,
+                final String aThanks, final String anEditionId) {
         abbr = anAbbr;
         lang = aLang;
         slug = "en".equals(aLang) ? anAbbr : aLang + "/" + anAbbr;
@@ -133,6 +146,7 @@ public final class EditionInfo {
         facts = theFacts;
         readerHref = aReaderHref;
         thanks = aThanks;
+        editionId = anEditionId;
     }
 
     // ── The pages ─────────────────────────────────────────────────────
@@ -152,6 +166,12 @@ public final class EditionInfo {
         ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT);
 
     public static final Map<String, EditionInfo> PAGES = new LinkedHashMap<>();
+
+    /** Corpus abbreviation to the page that describes it, for the documents that share a
+     *  page rather than having one each: a commentary's Hebrew original and its English
+     *  translation ({@code RASHI-TOR-HE}, {@code RASHI-TOR-EN} → {@code RASHI-TOR}).
+     *  Filled from each English page's {@code covers=} line. */
+    private static final Map<String, String> COVERED = new LinkedHashMap<>();
     static {
         loadBundles();
     }
@@ -202,7 +222,38 @@ public final class EditionInfo {
                     PAGES.put(page.slug, page);
                 }
             }
+            for (final String covered : covers(abbr)) {
+                COVERED.put(covered, abbr);
+            }
         }
+    }
+
+    /** The other abbreviations an English page declares it describes ({@code covers=},
+     *  comma-separated), or none. */
+    private static List<String> covers(final String anAbbr) {
+        try {
+            final ResourceBundle bundle = ResourceBundle.getBundle(BUNDLE_ROOT + anAbbr
+                , Locale.ROOT, EditionInfo.class.getClassLoader(), NO_FALLBACK);
+            if (!bundle.containsKey("covers")) return List.of();
+            return Arrays.stream(bundle.getString("covers").split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).toList();
+        } catch (final MissingResourceException e) {
+            return List.of();
+        }
+    }
+
+    /**
+     * The page describing a corpus abbreviation: its own, or the one page it shares with
+     * the other documents of the same work (see {@link #COVERED}).
+     *
+     * @param anAbbr a corpus abbreviation, e.g. {@code "RASHI-TOR-EN"}; may be {@code null}
+     * @return the English page's key, e.g. {@code "RASHI-TOR"}, or {@code null} when the
+     *         abbreviation has no page
+     */
+    public static String pageKey(final String anAbbr) {
+        if (anAbbr == null) return null;
+        if (PAGES.containsKey(anAbbr)) return anAbbr;
+        return COVERED.get(anAbbr);
     }
 
     /**
@@ -254,7 +305,9 @@ public final class EditionInfo {
                                , facts
                                , bundle.getString("readerHref")
                                , bundle.containsKey("thanks")
-                                   ? bundle.getString("thanks") : null);
+                                   ? bundle.getString("thanks") : null
+                               , bundle.containsKey("edition")
+                                   ? bundle.getString("edition") : null);
     }
 
     // ── Path resolution ────────────────────────────────────────
@@ -415,6 +468,22 @@ public final class EditionInfo {
         final String slug = slugFor(anAbbr, aLang);
         if (PAGES.containsKey(slug)) return PREFIX + slug;
         return "/reader?c1.src=" + anAbbr.toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * {@link #forPathInfo(String)} for the pages the site still serves: a page whose
+     * edition is withdrawn ({@code CORPUS_WITHDRAWN}) resolves to {@code null}, so the
+     * server-rendered head of {@code /edition/Q-WARSH} neither names nor describes it.
+     *
+     * @param aPathInfo   the request's path, e.g. {@code /edition/Q-WARSH}
+     * @param aWithdrawal the editions withdrawn from the site
+     * @return the page, or {@code null} when there is none or its edition is withdrawn
+     * @see org.religioustext.app.service.CorpusWithdrawal#isWithdrawn(String)
+     */
+    public static EditionInfo forPathInfo(final String aPathInfo,
+                                          final org.religioustext.app.service.CorpusWithdrawal aWithdrawal) {
+        final EditionInfo page = forPathInfo(aPathInfo);
+        return page == null || aWithdrawal.isWithdrawn(page.editionId) ? null : page;
     }
 
     public static EditionInfo forPathInfo(final String aPathInfo) {

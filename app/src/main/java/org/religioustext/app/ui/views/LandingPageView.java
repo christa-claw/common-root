@@ -84,7 +84,7 @@ public class LandingPageView extends VerticalLayout implements HasUrlParameter<S
      *  longer builds its own. The trailing link is this page's only
      *  page-specific chrome. */
     private Div buildNavBar() {
-        final Anchor allTexts = new Anchor("/", getTranslation("edition.allTexts", LocaleUtil.currentLocale()));
+        final Anchor allTexts = new Anchor("/texts", getTranslation("edition.allTexts", LocaleUtil.currentLocale()));
         allTexts.getStyle()
             .set("font-size", "14px").set("color", "var(--lumo-secondary-text-color)")
             .set("text-decoration", "none").set("white-space", "nowrap");
@@ -142,7 +142,7 @@ public class LandingPageView extends VerticalLayout implements HasUrlParameter<S
 
         for (final String para : page.heroBody.split("\n\n")) {
             final Paragraph p = new Paragraph(para.trim());
-            p.getStyle().set("color", "#444").set("line-height", "1.8")
+            p.getStyle().set("color", "var(--cr-ink, #444)").set("line-height", "1.8")
              .set("font-size", "16px").set("margin", "0 0 18px 0").set("max-width", "700px");
             s.add(p);
         }
@@ -156,7 +156,7 @@ public class LandingPageView extends VerticalLayout implements HasUrlParameter<S
         s.getStyle().set("padding", "0 10% 48px").set("box-sizing", "border-box");
 
         final H2 h = new H2("More on Common Root");
-        h.getStyle().set("font-size", "16px").set("color", "#1a3a5c").set("margin", "0 0 12px 0");
+        h.getStyle().set("font-size", "16px").set("color", "var(--cr-ink-navy, #1a3a5c)").set("margin", "0 0 12px 0");
         s.add(h);
 
         final Div links = new Div();
@@ -166,7 +166,7 @@ public class LandingPageView extends VerticalLayout implements HasUrlParameter<S
             if (other.getKey().equals(page.slug)) continue;   // don't link to self
             final Anchor a = new Anchor("/read/" + other.getKey(), other.getValue().heroHeading);
             a.getStyle()
-                .set("background", "#f0f4f8").set("color", "#1a3a5c")
+                .set("background", "var(--cr-surface-2, #f0f4f8)").set("color", "var(--cr-ink-navy, #1a3a5c)")
                 .set("padding", "8px 16px").set("border-radius", "20px")
                 .set("font-size", "13px").set("text-decoration", "none");
             links.add(a);

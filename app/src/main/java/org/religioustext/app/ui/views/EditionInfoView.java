@@ -52,9 +52,16 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
      *  validated, to forward to the order page so what was being read is what is ordered. */
     private String handOffOrdering, handOffMode;
     private final BuildInfo buildInfo;
+    private final org.religioustext.app.service.CorpusWithdrawal withdrawal;
 
-    public EditionInfoView(final BuildInfo aBuildInfo) {
-        this.buildInfo = aBuildInfo;
+    /**
+     * @param aBuildInfo  the version shown in the footer
+     * @param aWithdrawal the editions withdrawn from the site, whose pages answer 404
+     */
+    public EditionInfoView(final BuildInfo aBuildInfo,
+                           final org.religioustext.app.service.CorpusWithdrawal aWithdrawal) {
+        this.buildInfo  = aBuildInfo;
+        this.withdrawal = aWithdrawal;
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -70,6 +77,9 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
     public void setParameter(final BeforeEvent anEvent,
                              @WildcardParameter final String aParameter) {
         page = resolve(aParameter);
+        if (page != null && withdrawal.isWithdrawn(page.editionId)) {
+            page = null;                                   // its edition is off the site
+        }
         final java.util.Map<String, java.util.List<String>> q =
             anEvent.getLocation().getQueryParameters().getParameters();
         handOffOrdering = firstOf(q, "ordering");
@@ -153,7 +163,7 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
      *  longer builds its own. The trailing link is this page's only
      *  page-specific chrome. */
     private Div buildNavBar() {
-        final Anchor allTexts = new Anchor("/", t("edition.allTexts"));
+        final Anchor allTexts = new Anchor("/texts", t("edition.allTexts"));
         allTexts.getStyle()
             .set("font-size", "14px").set("color", "var(--lumo-secondary-text-color)")
             .set("text-decoration", "none").set("white-space", "nowrap");
@@ -235,7 +245,7 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
             .set("display", "grid")
             .set("grid-template-columns", "repeat(auto-fit, minmax(220px, 1fr))")
             .set("gap", "16px").set("max-width", "760px")
-            .set("background", "#f8fafc").set("border-radius", "8px")
+            .set("background", "var(--cr-surface-2, #f8fafc)").set("border-radius", "8px")
             .set("padding", "24px").set("box-sizing", "border-box");
 
         for (final var entry : page.facts.entrySet()) {
@@ -243,7 +253,7 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
             final Span label = new Span(entry.getKey());
             label.getStyle()
                 .set("display", "block").set("font-size", "11px").set("font-weight", "700")
-                .set("color", "#8a9bb0").set("text-transform", "uppercase")
+                .set("color", "var(--cr-ink-3, #8a9bb0)").set("text-transform", "uppercase")
                 .set("letter-spacing", "0.5px").set("margin-bottom", "4px");
             // The value may name other editions in [[ABBR|text]] markup; each
             // marked run becomes its own Anchor so the strip stays a lineage a
@@ -251,14 +261,14 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
             final Span value = new Span();
             value.getStyle()
                 .set("display", "block").set("font-size", "14px")
-                .set("color", "#1a3a5c").set("line-height", "1.5");
+                .set("color", "var(--cr-ink-navy, #1a3a5c)").set("line-height", "1.5");
             for (final EditionInfo.FactPart part : EditionInfo.parseFact(entry.getValue(), page.lang)) {
                 if (part.href() == null) {
                     value.add(new Span(part.text()));
                 } else {
                     final Anchor link = new Anchor(part.href(), part.text());
                     link.getStyle()
-                        .set("color", "#2c5f8d").set("text-decoration", "underline")
+                        .set("color", "var(--cr-link, #2c5f8d)").set("text-decoration", "underline")
                         .set("text-underline-offset", "2px");
                     value.add(link);
                 }
@@ -278,7 +288,7 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
             credit.getStyle()
                 .set("max-width", "760px").set("margin", "10px 0 0 0")
                 .set("font-size", "12px").set("font-style", "italic")
-                .set("color", "#8a9bb0").set("line-height", "1.5");
+                .set("color", "var(--cr-ink-3, #8a9bb0)").set("line-height", "1.5");
             wrap.add(credit);
         }
         return wrap;
@@ -292,7 +302,7 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
 
         for (final String para : page.heroBody.split("\n\n")) {
             final Paragraph p = new Paragraph(para.trim());
-            p.getStyle().set("color", "#444").set("line-height", "1.8")
+            p.getStyle().set("color", "var(--cr-ink, #444)").set("line-height", "1.8")
              .set("font-size", "16px").set("margin", "0 0 18px 0").set("max-width", "700px");
             s.add(p);
         }

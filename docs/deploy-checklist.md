@@ -5,6 +5,9 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
 
 ## 1. App (code)
 - GH build on the release tag → deploy the app image (green PROD chip, version bump).
+- Then `scripts/publish/prune_prod_images.sh`: removes app releases older than the
+  rollback and dangling images, and warns at 85% disk. Skipping it is how the
+  81 GB disk filled on 2026-12-07 (25 old app images, ~30 GB).
 
 ## 2. Scripture (BaseX) — separate image
 - Scripture lives in BaseX, shipped as its own image, NOT in the app jar.
@@ -46,6 +49,26 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
   is what makes newly shipped chapters visible.
 
 ## PENDING (as of 2026-10-06)
+- [ ] **Some of the King Fahd Complex's riwayat go live with the deploy of the
+  week of 14 December 2026; Christa says which**
+  (docs/kfgqpc-notice-2026-12-08.md). The notice was sent 2026-12-08; the Complex
+  asked for a formal letter to its Secretary-General, which says that next
+  week's update includes some of the editions. If the Complex has objected by
+  then, they stay hidden.
+  **On prod since 2026-12-11 (release 1.2.8), all eight hidden.** The corpus image
+  holds them (171 documents), the fonts are in `/opt/common-root/fonts/kfgqpc/`, and
+  prod's own compose file got the fail-closed `CORPUS_WITHDRAWN` line, `CORPUS_FONTS_DIR`
+  and the fonts mount (backup `docker-compose.prod.yml.bak-riwayat-20261211`; prod's copy
+  had none of them). Going live is now only the `.env` line, `up -d app` and the reindex.
+  Checked hidden: /texts 131 texts, fonts 404, edition pages "could not navigate", sitemap
+  without them. The page title of a hidden edition page still names it.
+  (History:) They are in local BaseX since 2026-12-09, so the next corpus image carries them,
+  but `docker-compose.prod.yml` keeps all eight withdrawn while prod `.env` has no
+  `CORPUS_WITHDRAWN` line. Before the first deploy of that image:
+  `rsync -a sources/qiraat/fonts/ <prod>:/opt/common-root/fonts/kfgqpc/` (fonts
+  are never in git or an image). At that deploy, if all eight go up: add `CORPUS_WITHDRAWN=` to prod `.env`, `up -d app`, run the search
+  reindex. If it objects to some: list those ids instead (and see the withdrawal
+  steps in `scripts/quran/ingest_riwayat.py`).
 - [x] **1.2.0 ships a new BaseX image as well as the app (2026-12-01).** The
   weekly corpus publish of 2026-11-30 failed (Docker `input/output error` in
   buildkit, during the Docker Desktop hang), so the published image is still

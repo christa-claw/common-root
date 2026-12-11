@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import org.religioustext.app.i18n.LocaleUtil;
 import org.religioustext.app.ui.components.LanguageSelect;
+import org.religioustext.app.ui.components.ThemeToggle;
 
 import java.util.Locale;
 import java.util.function.Function;
@@ -15,7 +16,7 @@ import java.util.function.Function;
 /**
  * The site header every content page carries: wordmark, version pill and
  * environment chip, language selector, the link to the Android app
- * ({@link AppDownloadView}), and whatever trailing links the page wants.
+ * ({@link AppDownloadView}), the day/night switch for a signed-in reader, and whatever trailing links the page wants.
  *
  * <p><b>Why this exists.</b> Four views had grown their own nav bar —
  * {@link ReaderView}, {@link AboutView}, {@link LandingPageView} and
@@ -73,7 +74,7 @@ public class SiteHeader extends Div {
         final Anchor logo = new Anchor("/", "✦ Common Root?");
         logo.getStyle()
             .set("font-weight", "700").set("font-size", "16px")
-            .set("color", "var(--lumo-primary-color)").set("text-decoration", "none")
+            .set("color", "var(--cr-brand, var(--lumo-primary-color))").set("text-decoration", "none")
             .set("white-space", "nowrap");
         add(logo);
 
@@ -90,6 +91,9 @@ public class SiteHeader extends Div {
         add(langSelect);
         add(org.religioustext.app.ui.views.topic.TopicLinks.nav(getTranslation("topics.nav", LocaleUtil.currentLocale())),
             AppLink.nav(getTranslation("app.nav", LocaleUtil.currentLocale())));
+        // day/night is a signed-in feature, like the book look: no switch for a guest
+        final ThemeToggle toggle = ThemeToggle.ifSignedIn(getTranslation("theme.toggle", LocaleUtil.currentLocale()));
+        if (toggle != null) add(toggle);
 
         for (final Component c : theTrailing) {
             if (c != null) add(c);

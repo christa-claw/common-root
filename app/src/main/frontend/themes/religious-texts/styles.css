@@ -126,3 +126,47 @@ vaadin-dialog-overlay.instant-close::part(backdrop) {
 .topic-card .topic-kind { margin: 0; }
 .topic-card-title { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 600; }
 .topic-card-summary { font-size: 14px; line-height: 1.55; color: var(--lumo-secondary-text-color); }
+
+/* ── Day / night ─────────────────────────
+   ThemeToggle.BOOT_SCRIPT sets theme="dark" on <html> (the device's setting,
+   or the reader's remembered choice). Lumo's own colours follow that attribute
+   by themselves. The site's hand-picked colours are written in the views as
+   var(--cr-*, <day colour>): by day no --cr-* is defined, so the day colour
+   stands exactly as before; by night these values take over. */
+html[theme~="dark"] {
+  color-scheme: dark;
+  --cr-ink-navy: #a9c8ea;   /* headings that are navy by day */
+  --cr-ink: #d5dde6;        /* body copy (#333/#444 by day) */
+  --cr-ink-2: #b4c0cd;      /* secondary copy (#555/#666) */
+  --cr-ink-3: #a6b3c2;      /* notes and meta (#888) */
+  --cr-link: #8cbbe8;       /* the blue links */
+  --cr-brand: var(--lumo-primary-text-color);   /* the header wordmark */
+  --cr-surface: var(--lumo-base-color);   /* white panels */
+  --cr-surface-2: hsl(214, 33%, 25%);     /* the pale-blue panels */
+  --cr-line: hsl(214, 25%, 35%);          /* hairlines and borders */
+  --cr-warn-ink: #f0c879;
+  --cr-warn-bg: #3d321a;
+  --cr-flash: rgba(255, 214, 0, 0.12);    /* the verse a link lands on */
+  /* Lumo's faintest text (version pill, source lines) reads at about 3.3:1 on
+     the dark page; lifted to clear 4.5:1. */
+  --lumo-tertiary-text-color: hsla(214, 87%, 92%, 0.66);
+}
+html[theme~="dark"] .text-card-download:hover,
+html[theme~="dark"] .text-card-download:focus-visible {
+  color: var(--cr-ink-navy) !important;
+  background: var(--cr-surface-2) !important;
+}
+
+/* The switch itself: a moon by day (press for night), a sun by night. */
+.theme-toggle {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; width: 32px; height: 32px; padding: 0; margin: 0;
+  border: 1px solid var(--lumo-contrast-20pct); border-radius: 50%;
+  background: transparent; color: var(--lumo-body-text-color);
+  font: 16px/1 var(--lumo-font-family); cursor: pointer;
+}
+.theme-toggle:hover { background: var(--lumo-contrast-5pct); }
+.theme-toggle:focus-visible { outline: 2px solid var(--lumo-primary-color); outline-offset: 2px; }
+.theme-toggle .tt-sun { display: none; }
+html[theme~="dark"] .theme-toggle .tt-moon { display: none; }
+html[theme~="dark"] .theme-toggle .tt-sun { display: inline; }
