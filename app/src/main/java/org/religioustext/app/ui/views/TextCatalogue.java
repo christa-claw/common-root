@@ -48,7 +48,7 @@ final class TextCatalogue {
 
     /** The page's sections, in page order. */
     enum Section {
-        BIBLE, GLOSS, QURAN, HADITH, LDS,
+        BIBLE, GLOSS, ETHIOPIC, QURAN, HADITH, LDS,
         COMMENTARY_JEWISH, COMMENTARY_CATHOLIC, COMMENTARY_ORTHODOX, COMMENTARY_PROTESTANT,
         COMMENTARY_OTHER;
 
@@ -180,6 +180,7 @@ final class TextCatalogue {
             final Section s = switch (c.group()) {
                 case "bible" -> Section.BIBLE;
                 case "gloss" -> Section.GLOSS;
+                case "ethiopic" -> Section.ETHIOPIC;
                 case "quran" -> Section.QURAN;
                 case "hadith" -> Section.HADITH;
                 case "lds" -> Section.LDS;
@@ -189,6 +190,7 @@ final class TextCatalogue {
         }
         return switch (aType == null ? "" : aType) {
             case "bible" -> Section.BIBLE;
+            case "ethiopic" -> Section.ETHIOPIC;
             case "quran" -> Section.QURAN;
             case "hadith" -> Section.HADITH;
             case "lds" -> Section.LDS;

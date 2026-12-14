@@ -166,14 +166,18 @@ public final class TopicCatalog {
      */
     public static final List<String> CATEGORIES = List.of(
         "god", "scripture", "salvation", "practice", "church", "last",
-        "patriarchs", "tribes", "prophets", "writers", "disciples", "people", "traditions");
+        "patriarchs", "tribes", "prophets", "hebrew-writers", "writers", "disciples", "people", "traditions");
 
     /**
      * The categories a religion's page shows after all its others, in this order: those
      * whose topics are all borrowed from another tradition and would otherwise crowd the
-     * top of its page (the twelve tribes on Christianity's).
+     * top of its page (the twelve tribes on Christianity's, the writers of the Hebrew
+     * Bible on every page but Judaism's).
      */
-    private static final Map<String, List<String>> SHOWN_LAST = Map.of("christianity", List.of("tribes"));
+    private static final Map<String, List<String>> SHOWN_LAST = Map.of(
+        "christianity", List.of("tribes", "hebrew-writers"),
+        "islam", List.of("hebrew-writers"),
+        "lds", List.of("hebrew-writers"));
 
     /**
      * @param aReligion a religion, or {@code other}

@@ -40,7 +40,7 @@ public class SearchService {
 
     /** Scripture document kinds, i.e. everything that is not a comment. */
     private static final List<String> SCRIPTURE_KINDS =
-        List.of("bible", "quran", "hadith", "lds");
+        List.of("bible", "quran", "hadith", "lds", "ethiopic");
 
     private static final int DEFAULT_LIMIT = 20;
 

@@ -1860,6 +1860,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             case "quran"      -> t("reader.group.quran");
             case "hadith"     -> t("reader.group.hadith");
             case "lds"        -> t("reader.group.lds");
+            case "ethiopic"   -> t("reader.group.ethiopic");
             case "commentary" -> t("reader.group.commentary");
             default           -> "";
         };

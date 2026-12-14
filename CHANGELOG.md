@@ -85,6 +85,59 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.2] — 2026-12-14
+
+### Added
+- **The King Fahd Complex's eight Qur'an riwāyāt are public.** Ḥafṣ and Shuʿba
+  from ʿĀṣim, Warsh and Qālūn from Nāfiʿ, al-Bazzī and Qunbul from Ibn Kathīr,
+  al-Dūrī and al-Sūsī from Abū ʿAmr, each in the Complex's own font, read-only
+  and unaltered, with an info page on its chain of transmission. They have been
+  on prod, hidden, since 1.2.8; the Complex was told by letter of 2026-12-09
+  that this update would include them, and any of them comes down within three
+  days if it asks.
+- **Topics: Judaism's and Islam's work lists are written.** New pages: the
+  Covenant, Torah and the Commandments, the World to Come, the Jewish
+  movements, Peoplehood; Noah, Abraham, Isaac and Ishmael, Jacob, Joseph;
+  Isaiah, Jeremiah, Ezekiel, Daniel, the Twelve, Jonah; David, Solomon; and
+  for Islam, the Hereafter and Prophethood. A new category, **The writers of
+  the Hebrew Bible** (in all 14 languages), lists Joshua, Samuel, Ezra and
+  Nehemiah (new pages) with Moses, David, Solomon and the prophets.
+- **Topic translations:** the Trinity in Hindi, Japanese, Turkish and
+  Chinese; the Atonement in German, Spanish, Finnish and Swedish.
+- **The app page shows the notes screen with an account connected** to every
+  visitor: the dark screenshot of a verse's notes is now a picture of its own,
+  after the guest's view of the same screen, instead of a night version only
+  signed-in readers saw. Its caption is in all 14 languages.
+- **1 Enoch and Jubilees, a new "Books of the Ethiopian Bible" collection.** The
+  two ancient Jewish books that the Ethiopian and Eritrean Orthodox Churches and
+  the Beta Israel read as scripture, and that no other Bible in the corpus
+  carries, in R. H. Charles's public-domain English translations (Enoch 1917,
+  Jubilees 1913). Each opens in the reader as its own source, has its own card
+  on the texts page and an English info page; 1 Enoch 1:9 can be read beside
+  Jude 14–15, which quotes it. Search covers them once prod is reindexed.
+
+### Fixed
+- **The home page no longer invites a signed-in reader to create an account.**
+  The "More with a free account" block, with its Create Free Account and Sign
+  In buttons, now shows to visitors only.
+
+## [1.3.1] — 2026-12-12
+
+### Changed
+- **The sign-up invitation lists what a free account gives.** The home
+  page's "Share Your Insights" block is now "More with a free account":
+  private notes, highlights, picking up where you left off, your own reader
+  settings, comments that stay private unless you publish them, and one
+  account for the website and the Android app. The Create Account page shows
+  the same list.
+
+### Fixed
+- **The Create Account page is translated.** It was English in every
+  language; its title, fields, buttons and error messages now follow the
+  reader's language in all 14.
+- **The Create Account page no longer cuts off its title** on short screens;
+  it starts at the top and scrolls.
+
 ## [1.3.0] — 2026-12-11
 
 The features that arrived in 1.2.8 (day and night, the texts page, the new

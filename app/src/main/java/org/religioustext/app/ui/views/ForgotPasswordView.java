@@ -61,7 +61,7 @@ public class ForgotPasswordView extends VerticalLayout {
         final EmailField email = new EmailField("Email");
         email.setWidthFull();
         email.setRequired(true);
-        email.setPlaceholder("your@email.com");
+        email.setPlaceholder("your@example.com");
 
         final Span errorMsg = new Span();
         errorMsg.getStyle()

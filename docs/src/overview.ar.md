@@ -6,8 +6,8 @@ _ادرس النصوص التي تشكّل عالمنا._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.0 |
-| Generated | 2026-12-11 |
+| Version | 1.3.2 |
+| Generated | 2026-12-14 |
 <!-- /AUTOGEN:meta -->
 
 ## ما هو
@@ -282,6 +282,8 @@ Standard Version، وهذه مراجعةٌ لترجمة Revised Version، وهذ
 | `commentary-tsk-en` | en | 66 | 31087 |
 | `commentary-turhaarokh-tor-he` | he | 5 | 2114 |
 | `commentary-wesley-en` | en | 64 | 16926 |
+| `ethiopic-1-enoch-charles` | en | 1 | 1062 |
+| `ethiopic-jubilees-charles` | en | 1 | 1308 |
 | `hadith-abudawud-ar` | ar | 43 | 5274 |
 | `hadith-abudawud-en` | en | 43 | 5274 |
 | `hadith-bukhari-ar` | ar | 98 | 7589 |
@@ -318,7 +320,7 @@ Standard Version، وهذه مراجعةٌ لترجمة Revised Version، وهذ
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_171 translations, 2,246,601 verses total._
+_173 translations, 2,248,971 verses total._
 <!-- /AUTOGEN:translations -->
 
 يجري باستمرار إضافة المزيد من الترجمات والتقاليد — بما في ذلك القرآن ومجموعات

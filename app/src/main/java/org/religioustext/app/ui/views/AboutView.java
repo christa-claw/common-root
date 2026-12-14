@@ -72,7 +72,7 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
             , buildAvailableTextsSection()
             , buildSearchSection()
             , buildSourcesSection()
-            , buildCommentsSection()
+            , authContext.isAuthenticated() ? new Div() : buildCommentsSection()   // visitors only
             , buildAboutSection()
             , buildFooter());
     }
@@ -785,19 +785,19 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
             .set("gap", "32px").set("flex-wrap", "wrap");
 
         final Div text = new Div();
-        text.getStyle().set("flex-grow", "1");
+        text.getStyle().set("flex-grow", "1").set("max-width", "520px");
 
-        final H2 title = new H2(t("about.comments.title"));
+        final H2 title = new H2(t("account.more.title"));
         title.getStyle()
             .set("color", "white").set("font-size", "22px")
             .set("font-weight", "700").set("margin", "0 0 10px 0");
 
-        final Paragraph body = new Paragraph(t("about.comments.body"));
+        final Paragraph body = new Paragraph(t("account.more.intro"));
         body.getStyle()
             .set("color", "rgba(255,255,255,0.85)").set("margin", "0")
-            .set("font-size", "14px").set("line-height", "1.6").set("max-width", "480px");
+            .set("font-size", "14px").set("line-height", "1.6").set("max-width", "520px");
 
-        text.add(title, body);
+        text.add(title, body, AccountPerks.list(this::t, "rgba(255,255,255,0.85)"));
 
         final Div buttons = new Div();
         buttons.getStyle().set("display", "flex").set("gap", "12px").set("flex-wrap", "wrap");

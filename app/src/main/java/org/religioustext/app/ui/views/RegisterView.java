@@ -15,12 +15,13 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.router.PageTitle;
+import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.religioustext.app.service.UserService;
+import org.religioustext.app.i18n.LocaleUtil;
 
 /**
  * Account creation page. Accessible without authentication.
@@ -28,13 +29,13 @@ import org.religioustext.app.service.UserService;
  * On success the user is redirected to /login?registered so a confirmation
  * notification is shown. Auto-login after registration is a future iteration.
  *
- * Reading and studying is always free — no account needed. An account only
- * adds the ability to leave private notes and comments on verses.
+ * Reading and studying is always free — no account needed. The page lists
+ * what an account adds ({@link AccountPerks}, shared with the home page), and
+ * everything on it is in the reader's language.
  */
 @Route("register")
-@PageTitle("Create Account — Common Root?")
 @AnonymousAllowed
-public class RegisterView extends VerticalLayout {
+public class RegisterView extends VerticalLayout implements HasDynamicTitle {
 
     private static final Logger log = LoggerFactory.getLogger(RegisterView.class);
 
@@ -45,9 +46,13 @@ public class RegisterView extends VerticalLayout {
 
         setSizeFull();
         setAlignItems(Alignment.CENTER);
-        setJustifyContentMode(JustifyContentMode.CENTER);
+        // Centred when it fits; on a short screen it starts at the top and scrolls
+        // (justify-content:center would push the title above the visible area).
+        setJustifyContentMode(JustifyContentMode.START);
+        getStyle().set("overflow", "auto");
 
         final Div card = new Div();
+        card.getStyle().set("margin", "auto 0");
         card.getStyle()
             .set("width", "100%")
             .set("max-width", "400px")
@@ -55,32 +60,32 @@ public class RegisterView extends VerticalLayout {
             .set("flex-direction", "column")
             .set("gap", "8px");
 
-        final H2 title = new H2("Create Account");
+        final H2 title = new H2(t("register.title"));
         title.getStyle().set("margin", "0 0 4px 0");
 
-        final Paragraph note = new Paragraph(
-            "Reading is always free — no account needed. "
-            + "Create an account to annotate verses with private notes and comments.");
+        final Paragraph note = new Paragraph(t("account.more.intro"));
         note.getStyle()
             .set("font-size", "13px")
             .set("color", "var(--lumo-secondary-text-color)")
-            .set("margin", "0 0 8px 0");
+            .set("margin", "0");
+        final var perks = AccountPerks.list(this::t, "var(--lumo-secondary-text-color)");
+        perks.getStyle().set("font-size", "13px").set("margin", "0 0 8px 0");
 
-        final EmailField email = new EmailField("Email");
+        final EmailField email = new EmailField(t("register.email"));
         email.setWidthFull();
         email.setRequired(true);
-        email.setPlaceholder("your@email.com");
+        email.setPlaceholder(t("register.email.placeholder"));
 
-        final TextField displayName = new TextField("Display name (optional)");
+        final TextField displayName = new TextField(t("register.displayName"));
         displayName.setWidthFull();
-        displayName.setPlaceholder("How you'll appear to others");
+        displayName.setPlaceholder(t("register.displayName.placeholder"));
 
-        final PasswordField password = new PasswordField("Password");
+        final PasswordField password = new PasswordField(t("register.password"));
         password.setWidthFull();
         password.setRequired(true);
-        password.setHelperText("At least 8 characters");
+        password.setHelperText(t("register.password.helper"));
 
-        final PasswordField confirm = new PasswordField("Confirm password");
+        final PasswordField confirm = new PasswordField(t("register.confirm"));
         confirm.setWidthFull();
         confirm.setRequired(true);
 
@@ -94,7 +99,7 @@ public class RegisterView extends VerticalLayout {
             .set("font-size", "13px")
             .set("display", "none");
 
-        final Button submit = new Button("Create Account");
+        final Button submit = new Button(t("register.submit"));
         submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         submit.setWidthFull();
         submit.addClickListener(e -> handleSubmit(
@@ -105,16 +110,16 @@ public class RegisterView extends VerticalLayout {
             e -> handleSubmit(email, displayName, password, confirm, errorMsg));
 
         final Paragraph signIn = new Paragraph();
-        signIn.add("Already have an account? ");
-        signIn.add(new Anchor("login", "Sign in"));
+        signIn.add(t("register.haveAccount") + " ");
+        signIn.add(new Anchor("login", t("register.signIn")));
         signIn.getStyle().set("font-size", "14px").set("margin-top", "4px");
 
         final Paragraph back = new Paragraph();
-        back.add(new Anchor("/", "\u2190 Back to Common Root?"));
+        back.add(new Anchor("/", t("register.back")));
         back.getStyle().set("font-size", "13px")
             .set("color", "var(--lumo-secondary-text-color)");
 
-        card.add(title, note, form, errorMsg, submit, signIn, back);
+        card.add(title, note, perks, form, errorMsg, submit, signIn, back);
         add(card, aBuildInfo.pinned());
     }
 
@@ -130,10 +135,10 @@ public class RegisterView extends VerticalLayout {
         final String passVal  = aPassword.getValue();
         final String confVal  = aConfirm.getValue();
 
-        if (emailVal.isEmpty())             { error(anErrorMsg, "Email is required."); return; }
-        if (!emailVal.contains("@"))        { error(anErrorMsg, "Enter a valid email address."); return; }
-        if (passVal.length() < 8)           { error(anErrorMsg, "Password must be at least 8 characters."); return; }
-        if (!passVal.equals(confVal))       { error(anErrorMsg, "Passwords don't match."); return; }
+        if (emailVal.isEmpty())             { error(anErrorMsg, t("register.error.emailRequired")); return; }
+        if (!emailVal.contains("@"))        { error(anErrorMsg, t("register.error.emailInvalid")); return; }
+        if (passVal.length() < 8)           { error(anErrorMsg, t("register.error.passwordShort")); return; }
+        if (!passVal.equals(confVal))       { error(anErrorMsg, t("register.error.mismatch")); return; }
 
         try {
             userService.register(emailVal, nameVal.isEmpty() ? null : nameVal, passVal);
@@ -141,12 +146,22 @@ public class RegisterView extends VerticalLayout {
             getUI().ifPresent(ui -> ui.navigate("login?registered"));
         } catch (final UserService.EmailAlreadyUsedException ex) {
             Analytics.trackWhenReady(this, "register-failure", "reason", "email-taken");   // never the address itself
-            error(anErrorMsg, "That email address is already registered.");
+            error(anErrorMsg, t("register.error.emailTaken"));
         } catch (final Exception ex) {
             Analytics.trackWhenReady(this, "register-failure", "reason", "error");
             log.error("Registration failed for {}", emailVal, ex);
-            error(anErrorMsg, "Something went wrong — please try again.");
+            error(anErrorMsg, t("register.error.failed"));
         }
+    }
+
+    @Override
+    public String getPageTitle() {
+        return t("register.title") + " — Common Root?";
+    }
+
+    /** Translate a key in the reader's language; unknown keys fall back to English. */
+    private String t(final String aKey) {
+        return getTranslation(aKey, LocaleUtil.currentLocale());
     }
 
     private void error(final Span anElement, final String aMessage) {

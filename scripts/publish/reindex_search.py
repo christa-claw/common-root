@@ -8,7 +8,7 @@ authoritative sources, per docs/search.md (step 1 of §8).
   * Scripture  -> BaseX  (every edition by default — see "Editions" below).
   * Comments   -> MySQL  (ONLY is_public=1 AND moderation_status='approved').
 
-One index, two document kinds (kind = bible|quran|hadith|lds | comment).
+One index, two document kinds (kind = bible|quran|hadith|lds|ethiopic | comment).
 Scope toggles in the UI are Meilisearch filter expressions, not code paths.
 
 How a run behaves (changed 2026-10: it used to delete the whole scripture slice,
@@ -111,7 +111,7 @@ DB_PASS = os.environ.get("DB_PASS", "rootpassword")
 DB_NAME = os.environ.get("DB_NAME", "religioustext")
 
 SYSTEM_USER_ID  = "usr-00000000-0000-7000-8000-000000000001"
-SCRIPTURE_KINDS = ["bible", "quran", "hadith", "lds"]
+SCRIPTURE_KINDS = ["bible", "quran", "hadith", "lds", "ethiopic"]
 BATCH           = 5000
 STATE_FILE      = os.environ.get(
     "SEARCH_STATE_FILE",

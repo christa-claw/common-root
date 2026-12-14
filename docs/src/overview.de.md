@@ -6,8 +6,8 @@ _Studieren Sie die Texte, die unsere Welt prägen._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.0 |
-| Generated | 2026-12-11 |
+| Version | 1.3.2 |
+| Generated | 2026-12-14 |
 <!-- /AUTOGEN:meta -->
 
 ## Was es ist
@@ -310,6 +310,8 @@ in einer Übersetzung erstellter Link in einer anderen korrekt öffnet.
 | `commentary-tsk-en` | en | 66 | 31087 |
 | `commentary-turhaarokh-tor-he` | he | 5 | 2114 |
 | `commentary-wesley-en` | en | 64 | 16926 |
+| `ethiopic-1-enoch-charles` | en | 1 | 1062 |
+| `ethiopic-jubilees-charles` | en | 1 | 1308 |
 | `hadith-abudawud-ar` | ar | 43 | 5274 |
 | `hadith-abudawud-en` | en | 43 | 5274 |
 | `hadith-bukhari-ar` | ar | 98 | 7589 |
@@ -346,7 +348,7 @@ in einer Übersetzung erstellter Link in einer anderen korrekt öffnet.
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_171 translations, 2,246,601 verses total._
+_173 translations, 2,248,971 verses total._
 <!-- /AUTOGEN:translations -->
 
 Weitere Übersetzungen und Traditionen — darunter der Koran, Hadith-Sammlungen und

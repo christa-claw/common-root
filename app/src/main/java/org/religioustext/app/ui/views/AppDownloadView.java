@@ -195,11 +195,14 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
      * night one (null where there is none, and the day one is shown at night
      * too), and the caption key. The page shows whichever matches the site's
      * own day/night setting. The number in a file's name is the order in
-     * which they were taken: 01x by day, 02x by night.
+     * which they were taken: 01x by day, 02x by night. The verse's notes come
+     * twice, in both modes: as a guest sees them by day, and with an account
+     * connected by night, since a guest has no notes to show.
      */
     private static final String[][] SHOTS = {
         {"011_reader", "023_reader", "app.shots.chapter"},
-        {"012_verse_notes", "024_verse_notes", "app.shots.notes"},
+        {"012_verse_notes", null, "app.shots.guest"},
+        {"024_verse_notes", null, "app.shots.notes"},
         {"013_verse_comments", "025_verse_comments", "app.shots.comments"},
         {"014_verse_commentary", "026_verse_commentary", "app.shots.commentary"},
         {"015_verse_compare", "027_verse_compare", "app.shots.compare"},

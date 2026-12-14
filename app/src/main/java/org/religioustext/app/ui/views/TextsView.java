@@ -53,17 +53,18 @@ public class TextsView extends VerticalLayout implements HasDynamicTitle {
         "notice", "texts.license.notice");
 
     /** Section → its heading key, and the note under it when there is one. */
-    private static final Map<Section, String[]> HEADINGS = Map.of(
-        Section.BIBLE, new String[] {"about.texts.bibleHeader", null},
-        Section.GLOSS, new String[] {"about.texts.glossHeader", "about.texts.glossNote"},
-        Section.QURAN, new String[] {"about.texts.quranHeader", null},
-        Section.HADITH, new String[] {"about.texts.hadithHeader", "about.texts.hadithNote"},
-        Section.LDS, new String[] {"about.texts.ldsHeader", "about.texts.ldsNote"},
-        Section.COMMENTARY_JEWISH, new String[] {"texts.commentary.jewish", null},
-        Section.COMMENTARY_CATHOLIC, new String[] {"texts.commentary.catholic", null},
-        Section.COMMENTARY_ORTHODOX, new String[] {"texts.commentary.orthodox", null},
-        Section.COMMENTARY_PROTESTANT, new String[] {"texts.commentary.protestant", null},
-        Section.COMMENTARY_OTHER, new String[] {"texts.commentary.other", null});
+    private static final Map<Section, String[]> HEADINGS = Map.ofEntries(
+        Map.entry(Section.BIBLE, new String[] {"about.texts.bibleHeader", null}),
+        Map.entry(Section.GLOSS, new String[] {"about.texts.glossHeader", "about.texts.glossNote"}),
+        Map.entry(Section.ETHIOPIC, new String[] {"about.texts.ethiopicHeader", "about.texts.ethiopicNote"}),
+        Map.entry(Section.QURAN, new String[] {"about.texts.quranHeader", null}),
+        Map.entry(Section.HADITH, new String[] {"about.texts.hadithHeader", "about.texts.hadithNote"}),
+        Map.entry(Section.LDS, new String[] {"about.texts.ldsHeader", "about.texts.ldsNote"}),
+        Map.entry(Section.COMMENTARY_JEWISH, new String[] {"texts.commentary.jewish", null}),
+        Map.entry(Section.COMMENTARY_CATHOLIC, new String[] {"texts.commentary.catholic", null}),
+        Map.entry(Section.COMMENTARY_ORTHODOX, new String[] {"texts.commentary.orthodox", null}),
+        Map.entry(Section.COMMENTARY_PROTESTANT, new String[] {"texts.commentary.protestant", null}),
+        Map.entry(Section.COMMENTARY_OTHER, new String[] {"texts.commentary.other", null}));
 
     private final TextQueryService textQuery;
     private final Div page = new Div();
