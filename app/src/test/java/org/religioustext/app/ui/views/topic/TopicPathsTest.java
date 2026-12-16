@@ -44,6 +44,28 @@ class TopicPathsTest {
     }
 
     @Test
+    void aSlugThatMovedRedirectsToThePageThatTookItOver() {
+        final TopicCatalog.Topic isaac =
+            new TopicCatalog.Topic("isaac", "Isaac", "person", "judaism", List.of(), "", "");
+        final Function<String, Optional<TopicCatalog.Topic>> lookup =
+            slug -> "isaac".equals(slug) ? Optional.of(isaac) : Optional.empty();
+        assertThat(TopicPaths.resolve("judaism/isaac-and-ishmael", lookup))
+            .isEqualTo(new TopicPaths.Redirect("/topics/judaism/isaac"));
+        assertThat(TopicPaths.resolve("isaac-and-ishmael", lookup))
+            .isEqualTo(new TopicPaths.Redirect("/topics/judaism/isaac"));
+        assertThat(TopicPaths.resolve("judaism/isaac", lookup)).isEqualTo(new TopicPaths.Page(isaac));
+    }
+
+    @Test
+    void everyMovedSlugLandsOnARealPageAndNoPageStillHasIt() {
+        final TopicCatalog catalog = TopicCatalog.shared();
+        TopicPaths.MOVED.forEach((theOld, theNew) -> {
+            assertThat(catalog.bySlug(theNew)).as(theOld + " -> " + theNew).isPresent();
+            assertThat(catalog.bySlug(theOld)).as(theOld + " is still a page").isEmpty();
+        });
+    }
+
+    @Test
     void emptyPathIsTheIndex() {
         assertThat(resolve(null)).isEqualTo(new TopicPaths.Index());
         assertThat(resolve("")).isEqualTo(new TopicPaths.Index());

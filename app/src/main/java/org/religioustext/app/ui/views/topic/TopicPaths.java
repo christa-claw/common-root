@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Christa Claw
 package org.religioustext.app.ui.views.topic;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -13,7 +14,9 @@ import java.util.function.Function;
  * <p>A slug is unique across all groups, so the group in a URL is for the reader,
  * not for lookup. A topic asked for under the wrong group, or by its slug alone
  * ({@code /topics/<slug>}), is redirected to its own address, so a link keeps
- * working when a topic moves to another group.
+ * working when a topic moves to another group. A slug a topic no longer has, because
+ * the page was renamed or split, is redirected to the page that took it over
+ * ({@link #MOVED}).
  *
  * @author Christa Claw
  * @version 1.2.0-SNAPSHOT
@@ -27,7 +30,26 @@ public final class TopicPaths {
     /** The URL group for topics across traditions (religion {@code other}). */
     static final String ACROSS = "across";
 
+    /**
+     * Slugs no page has any more, each with the slug of the page that took it over, so
+     * an old link still lands. {@code isaac-and-ishmael} was split on 2026-12-16 into
+     * {@code isaac} (the patriarchs) and {@code ishmael} (people).
+     */
+    static final Map<String, String> MOVED = Map.of("isaac-and-ishmael", "isaac");
+
     private TopicPaths() { }
+
+    /**
+     * @param aSlug   a slug from a URL
+     * @param aLookup finds a topic by slug
+     * @return the topic of that slug, or of the slug it {@link #MOVED} to
+     */
+    private static Optional<TopicCatalog.Topic> find(final String aSlug,
+                                                     final Function<String, Optional<TopicCatalog.Topic>> aLookup) {
+        final Optional<TopicCatalog.Topic> topic = aLookup.apply(aSlug);
+        if (topic.isPresent() || !MOVED.containsKey(aSlug)) return topic;
+        return aLookup.apply(MOVED.get(aSlug));
+    }
 
     /** What a path under {@code /topics} shows. */
     sealed interface Resolved permits Index, Group, Page, Redirect, NotFound { }
@@ -92,12 +114,12 @@ public final class TopicPaths {
         if (parts.length == 1) {
             final Optional<String> religion = religion(parts[0]);
             if (religion.isPresent()) return new Group(religion.get());
-            return aLookup.apply(parts[0]).<Resolved>map(t -> new Redirect(href(t))).orElse(new NotFound());
+            return find(parts[0], aLookup).<Resolved>map(t -> new Redirect(href(t))).orElse(new NotFound());
         }
         if (parts.length == 2) {
-            final Optional<TopicCatalog.Topic> topic = aLookup.apply(parts[1]);
+            final Optional<TopicCatalog.Topic> topic = find(parts[1], aLookup);
             if (topic.isEmpty()) return new NotFound();
-            return parts[0].equals(group(topic.get().religion()))
+            return parts[0].equals(group(topic.get().religion())) && parts[1].equals(topic.get().slug())
                 ? new Page(topic.get()) : new Redirect(href(topic.get()));
         }
         return new NotFound();

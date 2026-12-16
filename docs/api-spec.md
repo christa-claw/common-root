@@ -203,6 +203,7 @@ Everything lives under `/api/v1`. ⚖ Versioned from the first public call.
 | `GET /api/v1/search` | key | requests | Full-text search: verses and public comments (§0) |
 | `GET /api/v1/topics` | key | requests | Every topic, grouped by religion (§0) |
 | `GET /api/v1/topics/{slug}` | key | requests | One topic, its page as blocks (§0) |
+| `GET /api/v1/guide?lang=…` | key | requests | The home page's explanations for the phone app's "About & help": the reading modes and orders, where chapter and verse breaks distort the text, the Qur'an's structure, what an account adds; sections of paragraphs, cards and actions (`mode`, `order`, `passage`, `support`), in the language asked for |
 | `GET /api/v1/texts/{src}/{ref}/words` | key | requests | A passage word by word with Strong's numbers (§0) |
 | `GET /api/v1/strongs/{id}` | key | requests | A Strong's lexicon entry (§0) |
 | `GET /api/v1/strongs/{id}/occurrences` | key | requests | Where an edition uses a number (§0) |

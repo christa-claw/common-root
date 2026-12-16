@@ -6,7 +6,7 @@ _Studieren Sie die Texte, die unsere Welt prägen._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.3 |
+| Version | 1.3.4 |
 | Generated | 2026-12-16 |
 <!-- /AUTOGEN:meta -->
 

@@ -85,6 +85,26 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.4] — 2026-12-16
+
+### Added
+- **The API serves the home page's explanations, `GET /api/v1/guide?lang=…`,**
+  for the phone app's new "About & help" screen: the reading modes and orders
+  and where they come from, where chapter and verse breaks distort the text,
+  the Qur'an's own structure, what an account adds, the project and support.
+  It reads the same translations as the home page, in all 14 languages, and
+  leaves out what only the website has (its columns, the Qur'an's revelation
+  order).
+- **Topics: Isaac and Ishmael each have a page.** Isaac stays under The
+  patriarchs; Ishmael has his own page under People. The old address
+  `/topics/judaism/isaac-and-ishmael` forwards to Isaac.
+- **644 new arguments from the YouTube channels,** from the nightly extraction.
+
+### Changed
+- **The patriarchs are Abraham, Isaac and Jacob,** on the Judaism and
+  Christianity pages alike. Noah moves to People, and Joseph to The twelve
+  tribes, beside his brothers.
+
 ## [1.3.3] — 2026-12-16
 
 ### Added
