@@ -5,6 +5,8 @@ package org.religioustext.app.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.religioustext.app.config.MeiliConfig.MeiliProperties;
 import org.religioustext.app.model.VerseRef;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -14,8 +16,10 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Read side of full-text search. Queries the Meilisearch "search" index (one
@@ -47,6 +51,10 @@ public class SearchService {
     private final RestTemplate http;
     private final MeiliProperties meili;
     private final CorpusWithdrawal withdrawal;
+
+    /** The comments table, to drop hits whose comment is no longer public (see {@link #visibleCommentIds}). */
+    @PersistenceContext
+    private EntityManager em;
 
     /**
      * @param aHttp        the client for Meilisearch
@@ -137,9 +145,11 @@ public class SearchService {
         final JsonNode scriptureRes = results.path(0);
         final JsonNode commentRes   = results.path(1);
 
+        final List<CommentHit> found = parseComments(commentRes.path("hits"));
+        final List<CommentHit> shown = keepVisible(found, visibleCommentIds(found));
         return new Results(q,
             parseVerses(scriptureRes.path("hits")),  estimatedTotal(scriptureRes),
-            parseComments(commentRes.path("hits")),  estimatedTotal(commentRes));
+            shown, Math.max(shown.size(), estimatedTotal(commentRes) - (found.size() - shown.size())));
     }
 
     /** The editions in which {@code query} matched a given verse {@code ref}
@@ -183,6 +193,51 @@ public class SearchService {
                 h.path("language").asText("")));
         }
         return out;
+    }
+
+    /**
+     * The hits whose comment is still public, in their order.
+     *
+     * <p>The search index is rebuilt out of band ({@code reindex_search.py}), so a comment
+     * that was deleted, made private or rejected, or whose account was deleted, stays in it
+     * until the next rebuild. Checking each hit against the comments table keeps such a
+     * comment out of search from the moment it changes, which is what the privacy page
+     * promises.
+     *
+     * @param theHits      the comment hits from the index
+     * @param theVisibleIds the ids of those that are public and approved now
+     * @return the hits to show
+     */
+    static List<CommentHit> keepVisible(final List<CommentHit> theHits, final Set<String> theVisibleIds) {
+        final List<CommentHit> out = new ArrayList<>();
+        for (final CommentHit h : theHits) {
+            if (theVisibleIds.contains(h.id())) out.add(h);
+        }
+        return out;
+    }
+
+    /**
+     * Which of the hits' comments are public and approved now. When the database cannot be
+     * asked, none are: a comment may have been withdrawn, so search shows no comments rather
+     * than one that should be gone.
+     *
+     * @param theHits the comment hits from the index
+     * @return their ids that may be shown
+     */
+    private Set<String> visibleCommentIds(final List<CommentHit> theHits) {
+        if (theHits.isEmpty() || em == null) return Set.of();
+        final List<String> ids = theHits.stream().map(CommentHit::id).toList();
+        try {
+            @SuppressWarnings("unchecked")
+            final List<Object> rows = em.createNativeQuery(
+                    "SELECT id FROM comments WHERE id IN (:ids) AND is_public = 1 AND moderation_status = 'approved'")
+                .setParameter("ids", ids).getResultList();
+            final Set<String> out = new HashSet<>();
+            for (final Object r : rows) out.add(String.valueOf(r));
+            return out;
+        } catch (final RuntimeException ex) {
+            return Set.of();
+        }
     }
 
     private List<CommentHit> parseComments(final JsonNode theHits) {

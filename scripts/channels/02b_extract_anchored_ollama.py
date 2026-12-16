@@ -94,6 +94,12 @@ def ref_label(ref):
 # Scan order, highest priority first (the maintainer's list, by YouTube handle).
 # Channels not listed run afterwards, alphabetically.
 CHANNEL_PRIORITY = [
+    "PfanderFilms",                  # @pfanderfilms - Jay Smith. Outreach wants
+                                     #   BOTH his arguments and the eight riwayat
+                                     #   showcase (docs/outreach-pfanderfilms-draft.md),
+                                     #   so the mail waits on this extraction.
+                                     #   863 transcripts, none anchored.
+    "The Jay Smith Show",            # @thejaysmithshow - the same man, 103 more
     "Elijah Johnson Apologetics",    # @Eliapologetics - held from contact until
                                      #   a clean anchored re-extraction exists
                                      #   (docs/argument-analysis-queue.md)

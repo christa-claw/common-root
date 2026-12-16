@@ -103,6 +103,7 @@ public class SitemapController {
             url(xml, "/reader/" + lang, "weekly", "0.7", alternatesFor("/reader"));
         }
         url(xml, "/texts", "weekly", "0.8", null);   // every text, with its card (TextsView)
+        url(xml, "/privacy", "yearly", "0.3", null); // what is kept and how to delete it (PrivacyView)
 
         for (final String code : LandingPage.PAGES.keySet()) {
             url(xml, LandingPage.PREFIX + code, "monthly", "0.8", null);

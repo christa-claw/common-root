@@ -12,8 +12,12 @@
 #   - `npx eas-cli login` done on this Mac.
 # The first build downloads the NDK and Gradle's dependencies (several GB).
 #
-# Usage:  scripts/mobile/build_apk_local.sh
-# Writes: mobile/out/common-root-<version>.apk, then prints its size and SHA-256.
+# Usage:  scripts/mobile/build_apk_local.sh            # the APK for common-root.org/app
+#         scripts/mobile/build_apk_local.sh --bundle   # the .aab for Google Play ("playstore"
+#                                                      # profile: same key, same env, app-bundle)
+# Writes: mobile/out/common-root-<version>.apk (or .aab), then prints its size and SHA-256.
+# Build the APK and the bundle of one release from the same version; EAS keeps the
+# versionCode remotely and raises it for each build, so build both before the next release.
 set -euo pipefail
 
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
@@ -33,14 +37,16 @@ fi
 
 cd "$(dirname "$0")/../../mobile"
 version=$(node -p "require('./app.json').expo.version")
-apk="out/common-root-$version.apk"
+profile=production ext=apk
+if [ "${1:-}" = "--bundle" ]; then profile=playstore ext=aab; fi
+apk="out/common-root-$version.$ext"
 mkdir -p out
 if [ -e "$apk" ]; then
   echo "$apk already exists: set the next version first, or move it aside." >&2
   exit 1
 fi
 
-npx eas-cli build -p android --profile production --local --non-interactive --output "$apk"
+npx eas-cli build -p android --profile "$profile" --local --non-interactive --output "$apk"
 
 echo
 echo "built:  $apk"

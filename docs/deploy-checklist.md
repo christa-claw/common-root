@@ -49,7 +49,7 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
   is what makes newly shipped chapters visible.
 
 ## PENDING (as of 2026-10-06)
-- [ ] **Release 1.3.2 with the deploy of the week of 14 December 2026** (decided
+- [x] **Release 1.3.2 with the deploy of the week of 14 December 2026** — DONE: app 2026-12-14; the corpus (173 texts) was carried to prod over SSH and deployed with the search reindex on 2026-12-16 (decided
   2026-12-12). It carries, besides the riwayat switch below:
   - **1 Enoch and Jubilees** (commit `91d1bd44`, "Books of the Ethiopian Bible").
     They are only in local BaseX (173 texts), so this release needs a **new corpus
@@ -59,7 +59,7 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
     Ethiopian Bible"; `/reader?c1.src=enoch&c1.ref=1EN.1.9` has text.
   - **The home page's account block for visitors only** (commit `c9dbdb7e`).
     Check signed in: no "More with a free account" block on the home page.
-- [ ] **Some of the King Fahd Complex's riwayat go live with the deploy of the
+- [x] **Some of the King Fahd Complex's riwayat go live with the deploy of the
   week of 14 December 2026; Christa says which**
   (docs/kfgqpc-notice-2026-12-08.md). The notice was sent 2026-12-08; the Complex
   asked for a formal letter to its Secretary-General, which says that next

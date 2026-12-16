@@ -220,6 +220,35 @@ public class MailService {
             """.formatted(aNewEmail));
     }
 
+    /**
+     * Tells the moderators that a reader reported a published comment.
+     *
+     * @param aModerationEmail where reports go
+     * @param aLink            the comment's permalink
+     * @param aReason          the reason the reader chose
+     * @param aDetail          the reader's own words, or {@code null}
+     * @param aContent         the comment's text as it stood when reported
+     * @param theSignedInFlag  whether the reporter was signed in
+     */
+    public void sendCommentReport(final String aModerationEmail, final String aLink, final String aReason,
+                                  final String aDetail, final String aContent, final boolean theSignedInFlag) {
+        deliver(aModerationEmail, "Comment reported (" + aReason + ") — Common Root?", "COMMENT REPORT",
+            aLink + " reason=" + aReason, """
+            <p>A reader reported a comment as <strong>%s</strong>%s.</p>
+            <p><a href="%s">%s</a></p>
+            %s
+            <blockquote>%s</blockquote>
+            """.formatted(escape(aReason), theSignedInFlag ? " (signed in)" : " (signed out)",
+                aLink, aLink,
+                aDetail == null ? "" : "<p>Their words: " + escape(aDetail) + "</p>",
+                escape(aContent)));
+    }
+
+    /** Escapes text for the HTML body of a mail. */
+    private static String escape(final String aText) {
+        return aText == null ? "" : aText.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
     /** Send one HTML mail, or log {@code aLogDetail} when no SMTP is configured. */
     private void deliver(final String aTo, final String aSubject, final String aLabel,
                          final String aLogDetail, final String aBody) {

@@ -172,11 +172,12 @@ public final class TopicCatalog {
      * The categories a religion's page shows after all its others, in this order: those
      * whose topics are all borrowed from another tradition and would otherwise crowd the
      * top of its page (the twelve tribes on Christianity's, the writers of the Hebrew
-     * Bible on every page but Judaism's).
+     * Bible on every page but Judaism's, the New Testament writers and the disciples on
+     * Islam's).
      */
     private static final Map<String, List<String>> SHOWN_LAST = Map.of(
         "christianity", List.of("tribes", "hebrew-writers"),
-        "islam", List.of("hebrew-writers"),
+        "islam", List.of("hebrew-writers", "writers", "disciples"),
         "lds", List.of("hebrew-writers"));
 
     /**

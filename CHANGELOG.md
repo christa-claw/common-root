@@ -85,6 +85,40 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.3] — 2026-12-16
+
+### Added
+- **A public privacy page, `/privacy`.** It says what an account holds and
+  where, the anonymous screen-view counts, dictation on the phone, how to
+  download everything, and how to delete an account (`/privacy#delete`), in all
+  14 languages. The app page links to it, and its own privacy paragraph no
+  longer says the app needs no account. Google Play needs both links.
+- **Report a comment.** Every published comment by someone else has a Report
+  button, on the website and in the phone app (offensive, spam or other, with an
+  optional note). Reports are kept in a new `comment_reports` table and mailed
+  to moderation; signed-out readers can report too. The API gains
+  `POST /api/v1/comments/{id}/report`, open to guest keys.
+- **Sign in, create account and sign out in the header of every page,** and
+  both signing in and creating an account return the reader to the passage or
+  topic they were on.
+- **Topics:** the readings of the Quran (qiraat), taqiyya, loving and hating
+  for Allah's sake, captive women whose husbands were alive (Islam); the
+  apostle (the Twelve and the other "sent ones"). The New Testament writers are
+  listed on the Islam page too.
+- **Every topic page links the other topics it names,** and each Old Testament
+  passage in "Through the Bible" lists where the New Testament takes it up.
+
+### Changed
+- **The phone app's Settings say "Manage or delete your account"** instead of
+  "Manage account".
+- **`build_apk_local.sh --bundle`** builds the Play Store app bundle (`.aab`)
+  from a new `playstore` EAS profile.
+
+### Fixed
+- **Search no longer shows a comment once it has been deleted or made
+  private.** Comment hits are checked against the database before they are
+  shown, so the search index can lag without leaking.
+
 ## [1.3.2] — 2026-12-14
 
 ### Added

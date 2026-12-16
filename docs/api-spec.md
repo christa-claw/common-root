@@ -208,6 +208,7 @@ Everything lives under `/api/v1`. ⚖ Versioned from the first public call.
 | `GET /api/v1/strongs/{id}/occurrences` | key | requests | Where an edition uses a number (§0) |
 | `POST /api/v1/comments`, `PUT`/`DELETE /api/v1/comments/{id}` | key | requests | Write, change, delete one's own comment (§0) |
 | `PUT`/`DELETE /api/v1/notes/{ref}` | key | requests | Write or remove one's private note on a verse (§0) |
+| `POST /api/v1/comments/{id}/report` | key (a guest key too) | requests | Report a public comment to the moderators: `{"reason": "offensive"\|"spam"\|"other", "detail"?}`; 202, 400 for another reason, 404 when no public comment has that id |
 | `POST /api/v1/dictation/tidy` | key | requests + daily dictation cap | Clean up a transcript the device made (§0) |
 | `POST /api/v1/dictation/transcribe` | key | requests + daily dictation cap | Transcribe (and tidy) an uploaded recording — the fallback (§0) |
 | `POST /api/v1/verify` | open? (§10) | per-IP | Check content claimed to be from here (§3.7) |

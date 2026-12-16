@@ -136,7 +136,8 @@ public class ApiAuthFilter extends OncePerRequestFilter {
      * What a guest key may do: read. Writes have no account to write as, and two
      * reads are kept back as well — dictation, which costs per minute, and whole-text
      * downloads, which a new guest key per download would let anyone take without limit.
-     * Checking an attestation is a POST but only reads, so it is allowed.
+     * Checking an attestation is a POST but only reads, so it is allowed; so is reporting
+     * a comment, which a reader without an account must be able to do too.
      *
      * @param aRequest the request
      * @return {@code true} if a guest key may make it
@@ -145,7 +146,7 @@ public class ApiAuthFilter extends OncePerRequestFilter {
         final String path = aRequest.getRequestURI();
         return switch (aRequest.getMethod()) {
             case "GET", "HEAD" -> !path.endsWith("/download") && !path.startsWith("/api/v1/dictation");
-            case "POST"        -> path.equals("/api/v1/verify");
+            case "POST"        -> path.equals("/api/v1/verify") || ApiReportController.isReportPath(path);
             default            -> false;
         };
     }

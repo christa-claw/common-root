@@ -7,6 +7,7 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import org.religioustext.app.i18n.LocaleUtil;
+import org.religioustext.app.ui.components.AccountLinks;
 import org.religioustext.app.ui.components.LanguageSelect;
 import org.religioustext.app.ui.components.ThemeToggle;
 
@@ -16,7 +17,9 @@ import java.util.function.Function;
 /**
  * The site header every content page carries: wordmark, version pill and
  * environment chip, language selector, the link to the Android app
- * ({@link AppDownloadView}), the day/night switch for a signed-in reader, and whatever trailing links the page wants.
+ * ({@link AppDownloadView}), the day/night switch for a signed-in reader, whatever trailing links the page
+ * wants, and last the account controls ({@link AccountLinks}): sign in and create an account, or the
+ * reader's name and sign out.
  *
  * <p><b>Why this exists.</b> Four views had grown their own nav bar —
  * {@link ReaderView}, {@link AboutView}, {@link LandingPageView} and
@@ -98,5 +101,8 @@ public class SiteHeader extends Div {
         for (final Component c : theTrailing) {
             if (c != null) add(c);
         }
+        final Locale locale = LocaleUtil.currentLocale();
+        add(new AccountLinks(getTranslation("action.signIn", locale),
+            getTranslation("action.createAccount", locale), getTranslation("action.signOut", locale)));
     }
 }

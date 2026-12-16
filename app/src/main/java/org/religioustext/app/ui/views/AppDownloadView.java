@@ -432,7 +432,9 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
             s.add(heading(t("app.verify.title")), prose(t("app.verify.body")), sum);
         }
 
-        s.add(heading(t("app.privacy.title")), prose(t("app.privacy.body")));
+        final Anchor privacy = new Anchor("/privacy", t("privacy.link"));
+        privacy.getStyle().set("color", "var(--cr-ink-navy, #1a3a5c)").set("font-weight", "600");
+        s.add(heading(t("app.privacy.title")), prose(t("app.privacy.body")), new Paragraph(privacy));
         s.add(heading(t("app.iphone.title")), prose(t("app.iphone.body")));
         return s;
     }

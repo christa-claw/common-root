@@ -78,6 +78,19 @@ CHANNEL_TRADITION = {
     "Maybe God Podcast":          "Christian",
     "The Crucible":               "Christian",
     "Jay Dyer":                   "Christian",
+    # Added 2026-12-15. These four were invisible to the 2026-11-30 sweep, which
+    # compared the map against channels that HAVE ledger entries rather than
+    # against the transcript folders — so a fetched-but-unextracted channel
+    # could not show up as missing. Check folders, not the ledger.
+    # Chemist arguing origin-of-life and design; 357 entries already extracted,
+    # all of them on the old path and all stored "Unknown".
+    "Dr. James Tour":             "Christian",
+    # Jay Smith's channels, both Christian apologetics to Islam at Speakers'
+    # Corner. Two folders, ONE person — do not mail them separately.
+    "PfanderFilms":               "Christian",
+    "The Jay Smith Show":         "Christian",
+    # Paul Washer's Reformed missions society.
+    "HeartCry Missionary Society": "Christian",
 
     # Messianic Jewish. One new value as of 2026-11-30, and the stored tradition
     # reaches MySQL through DataSeeder, so revert these to "Christian" if the

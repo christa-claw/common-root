@@ -6,8 +6,8 @@ _研读塑造我们世界的文本。_
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.2 |
-| Generated | 2026-12-14 |
+| Version | 1.3.3 |
+| Generated | 2026-12-16 |
 <!-- /AUTOGEN:meta -->
 
 ## 这是什么

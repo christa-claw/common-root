@@ -116,7 +116,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
     // from the reader. Written here at Sign-In click time (the live view serialized by
     // buildCurrentLinkPath); consumed by AboutView — the post-login landing — which forwards
     // to it. Session attributes survive login (session-fixation protection changes only the id).
-    static final String POST_LOGIN_REDIRECT_ATTR = "cr.postLoginRedirect";
+    static final String POST_LOGIN_REDIRECT_ATTR = org.religioustext.app.ui.components.AccountLinks.POST_LOGIN_REDIRECT_ATTR;
 
     // Flag emoji per language code (matches LanguageSelect), prefixed to each
     // source in the picker so the reader can scan the list by language at a glance.
@@ -768,6 +768,11 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
                 .set("font-weight", "400")
                 .set("color", "var(--lumo-secondary-text-color)");
             final Anchor createAccount = new Anchor("/register", t("action.createAccount"));
+            createAccount.getElement().addEventListener("click", e -> {   // return here after the new account signs in
+                final String here = buildCurrentLinkPath();
+                com.vaadin.flow.server.VaadinSession.getCurrent().getSession()
+                    .setAttribute(POST_LOGIN_REDIRECT_ATTR, here != null ? here : "/reader");
+            });
             createAccount.getStyle()
                 .set("font-size", "14px")
                 .set("background", "#c9a84c")
@@ -3644,6 +3649,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             edit.setTooltipText(t("reader.comments.edit"));
             links.add(edit);
         }
+        org.religioustext.app.ui.components.ReportCommentButton.addTo(links, aComment, this::t, authContext);
         card.add(links);
         return card;
     }

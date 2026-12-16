@@ -172,7 +172,7 @@ def gen_translations():
         from requests.auth import HTTPBasicAuth
         r = requests.post(f"{BASEX_URL}/rest/{BASEX_DB}", data=body.encode("utf-8"),
                           headers={"Content-Type": "application/xml"},
-                          auth=HTTPBasicAuth(BASEX_USER, BASEX_PASS), timeout=10)
+                          auth=HTTPBasicAuth(BASEX_USER, BASEX_PASS), timeout=60)
         r.raise_for_status()
         lines = [l for l in r.text.strip().splitlines() if l.strip()]
     except Exception as e:

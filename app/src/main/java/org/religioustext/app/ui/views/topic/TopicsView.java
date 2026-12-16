@@ -17,11 +17,13 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.WildcardParameter;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import org.religioustext.app.i18n.LocaleUtil;
+import org.religioustext.app.service.CrossRefQueryService;
 import org.religioustext.app.ui.Analytics;
 import org.religioustext.app.ui.views.BuildInfo;
 import org.religioustext.app.ui.views.SiteHeader;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything under {@code /topics}: the index, one tile per religion; a religion's
@@ -47,12 +49,16 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
 
     private final TopicCatalog catalog = TopicCatalog.shared();
     private final Div page = new Div();
+    private final CrossRefQueryService crossRefs;
     private String title = "";
 
     /**
      * @param aBuildInfo the injected build identity, for the shared header
+     * @param aCrossRefs the cross-references, for the New Testament passages shown under
+     *                   a topic's Old Testament ones ({@link TopicNewTestament})
      */
-    public TopicsView(final BuildInfo aBuildInfo) {
+    public TopicsView(final BuildInfo aBuildInfo, final CrossRefQueryService aCrossRefs) {
+        this.crossRefs = aCrossRefs;
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -109,11 +115,27 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         final Paragraph draft = new Paragraph(t("topics.draft"));
         draft.addClassName("topic-draft");
         page.add(TopicBreadcrumb.forTopic(this::t, aTopic), kind, new H1(aTopic.title()), draft,
-            new Html(TopicMarkdown.toHtml(aTopic.body(), 1)));
+            new Html(TopicMarkdown.toHtml(linked(aTopic), 1)));
         // one event per topic read, broken down by topic in Umami; sent once the tracker has loaded,
         // since a topic is often the first page of a visit. A topic with no category leaves it out
         Analytics.trackWhenReady(this, "topic-view", "topic", aTopic.title(), "religion", aTopic.religion(),
             "category", aTopic.category().isEmpty() ? null : aTopic.category());
+    }
+
+    /**
+     * @param aTopic a topic
+     * @return its body with the New Testament passages under its Old Testament ones, and
+     *         its mentions of other topics and its related topics linked
+     */
+    private String linked(final TopicCatalog.Topic aTopic) {
+        final String body = TopicNewTestament.add(aTopic.body(), (book, chapter) -> {
+            try {
+                return crossRefs.forChapter(book, chapter);
+            } catch (final RuntimeException e) {
+                return Map.of();   // without the database the page still shows, without them
+            }
+        });
+        return TopicRelated.link(TopicMentions.link(body, aTopic, catalog.all()), aTopic.religion(), catalog.all());
     }
 
     private void showNotFound() {

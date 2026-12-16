@@ -45,6 +45,9 @@ PERMANENT_REASONS = (
     "video is no longer available",
     "video is unavailable",
     "account associated with this video has been terminated",
+    "confirm your age",      # age-gated: needs a signed-in cookie we deliberately don't pass
+                             # (77 such ids were retried every night until 2026-12-15).
+                             # Retry with --retry-unavailable if cookies are ever added.
 )
 
 DEFAULT_TYPES = ["videos", "streams"]

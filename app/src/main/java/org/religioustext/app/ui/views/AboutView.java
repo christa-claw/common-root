@@ -23,6 +23,7 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import org.religioustext.app.i18n.LocaleUtil;
+import org.religioustext.app.ui.components.AccountLinks;
 import org.religioustext.app.i18n.Numerals;
 import org.religioustext.app.service.AboutAudioIndexService;
 import org.religioustext.app.service.TextQueryService;
@@ -78,12 +79,11 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
     }
 
     /**
-     * Post-login return-to-reader: the reader stashes its live link under
-     * {@link ReaderView#POST_LOGIN_REDIRECT_ATTR} when Sign In is clicked, and Spring Security
-     * lands here ({@code /}) after the form login. If the stash is present it is CONSUMED
+     * Post-login return: the reader and every shared-header page ({@link AccountLinks}) stash where the
+     * visitor was under {@link ReaderView#POST_LOGIN_REDIRECT_ATTR}, and Spring Security lands here ({@code /}) after the form login. If the stash is present it is CONSUMED
      * (one-shot — visiting this page anonymous also clears it, so an abandoned sign-in doesn't
      * bounce a later one) and, when the visitor is now authenticated, the navigation is
-     * forwarded to the stashed reader view — columns, refs, panel, and all.
+     * forwarded to the stashed page — for the reader, columns, refs, panel, and all.
      */
     @Override
     public void beforeEnter(final BeforeEnterEvent anEvent) {
@@ -97,7 +97,7 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
         // the login redirect chain, so the real post-login visit found nothing and stayed here.
         if (!authContext.isAuthenticated()) return;
         final String path = stashed.toString();
-        if (!path.startsWith("/reader")) return;   // only ever forward into the reader
+        if (!AccountLinks.isSafeReturnPath(path)) return;   // only ever a page on this site
         session.removeAttribute(ReaderView.POST_LOGIN_REDIRECT_ATTR);   // one-shot, now that we'll use it
         final Location target = new Location(path.substring(1));   // strip leading '/'
         anEvent.forwardTo(target.getPath(), target.getQueryParameters());
