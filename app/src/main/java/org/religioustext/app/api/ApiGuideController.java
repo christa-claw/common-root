@@ -117,7 +117,7 @@ public class ApiGuideController {
             quran("translations", "p1", "p2")), List.of(), null),
         new Section("account", "account.more.title", List.of("account.more.intro"), List.of(), List.of(
             "account.perk.notes", "account.perk.highlights", "account.perk.resume",
-            "account.perk.look", "account.perk.comments", "account.perk.app"), null),
+            "account.perk.topics", "account.perk.look", "account.perk.comments", "account.perk.app"), null),
         new Section("about", "about.about.title",
             List.of("about.about.p1", "about.about.p2", "about.about.p3"), List.of(), List.of(), null),
         new Section("support", "about.support.title", List.of("about.support.body"), List.of(), List.of(),

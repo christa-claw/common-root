@@ -16,9 +16,11 @@ import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.WildcardParameter;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.vaadin.flow.spring.security.AuthenticationContext;
 import org.religioustext.app.i18n.LocaleUtil;
 import org.religioustext.app.service.CrossRefQueryService;
 import org.religioustext.app.ui.Analytics;
+import org.religioustext.app.ui.components.AccountLinks;
 import org.religioustext.app.ui.views.BuildInfo;
 import org.religioustext.app.ui.views.SiteHeader;
 
@@ -32,6 +34,10 @@ import java.util.Map;
  * ({@code /topics/islam/tawhid}),
  * as {@link TopicPaths#resolve} decides. A topic page is rendered from its draft by
  * {@link TopicMarkdown}.
+ *
+ * <p>The index and the religions' pages are open to everyone; a topic itself needs an
+ * account. A reader who is not signed in gets its title and a way to sign in or create
+ * an account, which brings them back to the topic ({@link AccountLinks}).
  *
  * <p>Opening a topic page sends the Umami event {@code topic-view} ({@link Analytics}),
  * with the topic's title, home religion and category.
@@ -50,15 +56,19 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
     private final TopicCatalog catalog = TopicCatalog.shared();
     private final Div page = new Div();
     private final CrossRefQueryService crossRefs;
+    private final AuthenticationContext auth;
     private String title = "";
 
     /**
      * @param aBuildInfo the injected build identity, for the shared header
      * @param aCrossRefs the cross-references, for the New Testament passages shown under
      *                   a topic's Old Testament ones ({@link TopicNewTestament})
+     * @param anAuth     who is reading: a topic's text is for signed-in readers
      */
-    public TopicsView(final BuildInfo aBuildInfo, final CrossRefQueryService aCrossRefs) {
+    public TopicsView(final BuildInfo aBuildInfo, final CrossRefQueryService aCrossRefs,
+                      final AuthenticationContext anAuth) {
         this.crossRefs = aCrossRefs;
+        this.auth = anAuth;
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -88,8 +98,18 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
 
     private void showIndex() {
         title = t("topics.title");
-        page.add(new H1(title), new Paragraph(t("topics.indexLead")),
-            TopicLinks.religions(catalog, this::t, n -> getTranslation("topics.count", LocaleUtil.currentLocale(), n)));
+        page.add(new H1(title), new Paragraph(t("topics.indexLead")));
+        addAccountNote();
+        page.add(TopicLinks.religions(catalog, this::t,
+            n -> getTranslation("topics.count", LocaleUtil.currentLocale(), n)));
+    }
+
+    /** Tells a reader who is not signed in, above a list of topics, that reading one needs an account. */
+    private void addAccountNote() {
+        if (auth.isAuthenticated()) return;
+        final Paragraph note = new Paragraph(t("topics.account.note"));
+        note.addClassName("topic-account-note");
+        page.add(note);
     }
 
     private void showGroup(final String aReligion) {
@@ -100,6 +120,7 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
             line.addClassName("topic-lineage");
             page.add(line, new H2(t("topics.title")));
         });
+        addAccountNote();
         page.add(TopicLinks.group(aReligion, catalog.byReligion().getOrDefault(aReligion, List.of()), this::t));
         // a breadcrumb's category link ends in #category-…: scroll to it once the page is drawn. The router
         // sets the address after this runs, so look again a moment later as well
@@ -112,6 +133,13 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         title = aTopic.title();
         final Span kind = new Span(t("topics.kind." + aTopic.kind()));
         kind.addClassName("topic-kind");
+        if (!auth.isAuthenticated()) {
+            final Paragraph lead = new Paragraph(t("topics.account.lead"));
+            lead.addClassName("topic-account-lead");
+            page.add(TopicBreadcrumb.forTopic(this::t, aTopic), kind, new H1(aTopic.title()), lead,
+                new AccountLinks(t("action.signIn"), t("action.createAccount"), t("action.signOut")));
+            return;
+        }
         final Paragraph draft = new Paragraph(t("topics.draft"));
         draft.addClassName("topic-draft");
         page.add(TopicBreadcrumb.forTopic(this::t, aTopic), kind, new H1(aTopic.title()), draft,

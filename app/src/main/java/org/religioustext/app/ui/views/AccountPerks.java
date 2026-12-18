@@ -17,6 +17,7 @@ final class AccountPerks {
         "account.perk.notes",
         "account.perk.highlights",
         "account.perk.resume",
+        "account.perk.topics",
         "account.perk.look",
         "account.perk.comments",
         "account.perk.app",

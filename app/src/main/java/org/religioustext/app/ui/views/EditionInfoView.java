@@ -104,7 +104,12 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
             "/edition/" + page.abbr + "?lang=en");
         add(buildNavBar());
         if (mtNotice != null) add(mtNotice);
-        add(buildHero(), buildFacts(), buildBody(), buildFooter());
+        org.religioustext.app.ui.views.reader.CanonChips.loadStyles();
+        // Below the edition's own prose: a reader who met the chips in the
+        // reader comes here for what they mean, but the edition is still the
+        // page's subject and the legend must not outrank it.
+        add(buildHero(), buildFacts(), buildBody(),
+            CanonLegend.of(this::t), buildFooter());
     }
 
     private static String firstOf(final java.util.Map<String, java.util.List<String>> aQuery, final String aKey) {

@@ -123,8 +123,8 @@ public class ApiAuthFilter extends OncePerRequestFilter {
 
         if (resolved.isGuest() && !guestMay(aRequest)) {
             refuse(aResponse, 403, "sign_in_required",
-                "A guest key reads only. Sign in and use your own key to write notes and "
-                + "comments, dictate, or download whole texts.", "auth");
+                "A guest key reads only, and not everything. Sign in and use your own key to read "
+                + "a topic, write notes and comments, dictate, or download whole texts.", "auth");
             return;
         }
 
@@ -133,9 +133,11 @@ public class ApiAuthFilter extends OncePerRequestFilter {
     }
 
     /**
-     * What a guest key may do: read. Writes have no account to write as, and two
-     * reads are kept back as well — dictation, which costs per minute, and whole-text
-     * downloads, which a new guest key per download would let anyone take without limit.
+     * What a guest key may do: read. Writes have no account to write as, and three
+     * reads are kept back as well — dictation, which costs per minute; whole-text
+     * downloads, which a new guest key per download would let anyone take without limit;
+     * and a topic's page, which needs an account as on the website (the list of topics
+     * stays open, {@link #isTopicPage}).
      * Checking an attestation is a POST but only reads, so it is allowed; so is reporting
      * a comment, which a reader without an account must be able to do too.
      *
@@ -145,10 +147,22 @@ public class ApiAuthFilter extends OncePerRequestFilter {
     static boolean guestMay(final HttpServletRequest aRequest) {
         final String path = aRequest.getRequestURI();
         return switch (aRequest.getMethod()) {
-            case "GET", "HEAD" -> !path.endsWith("/download") && !path.startsWith("/api/v1/dictation");
+            case "GET", "HEAD" -> !path.endsWith("/download") && !path.startsWith("/api/v1/dictation")
+                && !isTopicPage(path);
             case "POST"        -> path.equals("/api/v1/verify") || ApiReportController.isReportPath(path);
             default            -> false;
         };
+    }
+
+    /**
+     * Whether a path is one topic's page, {@code /api/v1/topics/{slug}}, rather than
+     * the list of them.
+     *
+     * @param aPath the request's path
+     * @return {@code true} for a single topic
+     */
+    static boolean isTopicPage(final String aPath) {
+        return aPath.startsWith("/api/v1/topics/") && aPath.length() > "/api/v1/topics/".length();
     }
 
     /**

@@ -190,7 +190,8 @@ class ApiAuthFilterTest {
     // G5 — a guest key reads
     @Test
     void guestKeyMayRead() throws Exception {
-        for (final String path : new String[] {"/api/v1/texts", "/api/v1/texts/kjv/JHN.3.16", "/api/v1/comments"}) {
+        for (final String path : new String[] {"/api/v1/texts", "/api/v1/texts/kjv/JHN.3.16", "/api/v1/comments",
+            "/api/v1/topics", "/api/v1/topics/"}) {
             final FilterChain chain = mock(FilterChain.class);
             asGuest("GET", path, chain);
             verify(chain).doFilter(any(), any());
@@ -200,13 +201,13 @@ class ApiAuthFilterTest {
         verify(chain).doFilter(any(), any());
     }
 
-    // G6 — a guest key never writes, dictates or downloads a whole text
+    // G6 — a guest key never writes, dictates, downloads a whole text or reads a topic's page
     @Test
     void guestKeyIsRefusedEverythingElse() throws Exception {
         final String[][] refused = {
             {"POST", "/api/v1/comments"}, {"PUT", "/api/v1/notes/JHN.3.16"},
             {"DELETE", "/api/v1/comments/cmt_1"}, {"POST", "/api/v1/dictation"},
-            {"GET", "/api/v1/texts/kjv/download"},
+            {"GET", "/api/v1/texts/kjv/download"}, {"GET", "/api/v1/topics/tawhid"},
         };
         for (final String[] call : refused) {
             final FilterChain chain = mock(FilterChain.class);

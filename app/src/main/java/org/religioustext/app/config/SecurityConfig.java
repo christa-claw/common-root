@@ -50,6 +50,9 @@ public class SecurityConfig extends VaadinWebSecurity {
                 // print designer page, which is public, as well as the reader.
                 new AntPathRequestMatcher("/book-look.css"),
                 new AntPathRequestMatcher("/riwayat-fonts.css"),
+                // The canon chips' palette: the reader and every public edition
+                // info page load it, so it must answer before the router does.
+                new AntPathRequestMatcher("/canon.css"),
                 // The print designer is a static page linked from public edition
                 // pages; without this it falls through to Vaadin's router, which
                 // answers "Could not navigate to 'edition-designer.html'". The

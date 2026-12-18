@@ -1,0 +1,115 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+   Copyright (C) 2026 Christa Claw
+
+   Canon chips: which traditions hold the open book as scripture.
+
+   Colour carries the status, and so does BORDER STYLE -- never colour alone,
+   so the row still reads in monochrome print and for a colour-blind reader.
+   The five hues are the site's own accents (book-look.css), lifted for night
+   by the same amounts, so the chips look native rather than bolted on.
+
+   Nothing here editorialises. "Outside the canon" is slate grey, not red: a
+   tradition placing a book outside its canon has taken a considered position,
+   not committed an error, and the palette should not imply otherwise. */
+
+/* The container. The row states ONE thing -- where this book stands -- so it
+   is drawn as one object rather than a scatter of pills, which also keeps it
+   from competing with the book picker and the four controls beside it. */
+.canon-row{ display:inline-flex; flex-wrap:nowrap; gap:5px; align-items:center;
+  margin-top:3px; max-width:100%; padding:2px 7px 2px 6px; border-radius:9px;
+  border:1px solid var(--lumo-contrast-10pct,#d8d2c6);
+  background:var(--lumo-contrast-5pct,rgba(0,0,0,.02));
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+
+.canon-cap{ font-size:.58rem; font-weight:600; letter-spacing:.07em;
+  text-transform:uppercase; opacity:.45; padding-right:5px;
+  border-right:1px solid currentColor; }
+
+/* Inside the container the marks need no borders of their own. */
+.canon-chip{ display:inline-flex; align-items:center; gap:1px; flex:none;
+  font-size:.7rem; font-weight:600; line-height:1.5; white-space:nowrap;
+  cursor:help; }
+
+.canon-glyph{ font-size:.62rem; opacity:.9; }
+
+/* ── light ─────────────────────────────────────────────────────────────── */
+.canon-canonical        { color:#1f5136; }   /* forest */
+.canon-deuterocanonical { color:#23366b; }   /* indigo */
+.canon-disputed         { color:#8a5f16; }   /* ochre, clear of the app accent */
+/* Status no longer needs a border trick to stay legible without colour: each
+   mark carries its own glyph (CanonStatus.glyph) -- a scale from filled to
+   absent -- so the non-colour channel is in the text itself. */
+.canon-confirmed        { color:#5b3a7a; }
+.canon-excluded         { color:#6b6762; opacity:.55; }
+
+/* ── night ─────────────────────────────────────────────────────────────── */
+html[theme~="dark"] .canon-canonical        { color:#8ccca5; }
+html[theme~="dark"] .canon-deuterocanonical { color:#a9b8f0; }
+html[theme~="dark"] .canon-disputed         { color:#d6ae84; }
+html[theme~="dark"] .canon-confirmed        { color:#c3a6e0; }
+html[theme~="dark"] .canon-excluded         { color:#9a948c; }
+
+/* A mark, not a name: fixed minimum width so a column of J / BI / EO lines up,
+   and a touch larger than a word would be, because one letter has to carry it. */
+.canon-mark{ letter-spacing:.02em; }
+
+/* A family mark stands for several traditions at once. Marked only faintly --
+   by letter-spacing, not by weight or a box -- because it is the ordinary
+   case, and the interesting rows are the ones where it is ABSENT. */
+.canon-family{ letter-spacing:.05em; }
+
+/* The legend's letter column says WHICH tradition, never what standing it
+   gives the book -- that is the colour list below it. So these are neutral. */
+.canon-neutral{ color:var(--lumo-secondary-text-color,#6b6762); }
+/* In the legend the marks DO get a border, since there is no container there. */
+.canon-legend .canon-chip{ border:1px solid currentColor; border-radius:7px;
+  padding:0 6px; }
+
+.canon-legend .canon-subhead{ margin:16px 0 8px; font-size:.72rem;
+  letter-spacing:.06em; text-transform:uppercase; font-weight:600;
+  font-family:system-ui,sans-serif; color:var(--lumo-secondary-text-color); }
+.canon-legend .canon-subhead:first-of-type{ margin-top:4px; }
+
+/* On a narrow screen the row scrolls sideways on one line rather than wrapping
+   to three and pushing the text down the page. The phone app's own chip rows
+   (kit.tsx) already behave this way, so the two readers agree. */
+/* The container is the way in to the legend, so it has to look touchable
+   without shouting. A hairline that firms up, nothing more. */
+.canon-tappable{ cursor:pointer; transition:border-color .12s; }
+.canon-tappable:hover{ border-color:var(--lumo-contrast-30pct,#b3aa99); }
+/* The caption is the real control: focusable, and underlined on hover so it
+   reads as the way in rather than as a label. */
+.canon-openable{ cursor:pointer; text-decoration-line:underline;
+  text-decoration-style:dotted; text-underline-offset:2px; opacity:.6; }
+.canon-openable:hover{ opacity:.9; }
+.canon-openable:focus-visible{ outline:2px solid var(--lumo-primary-color,#23366b);
+  outline-offset:2px; border-radius:3px; }
+.canon-dialog .canon-legend{ border:0; background:transparent; padding:0; }
+.canon-legend-more{ display:inline-block; margin-top:14px; font-size:.84rem; }
+
+/* Nine marks still fit a 360px phone; a longer axis would scroll inside the
+   container rather than wrap and push the text down the page. */
+.canon-row{ overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.canon-row::-webkit-scrollbar{ display:none; }
+
+/* ── the legend on an edition info page ────────────────────────────────── */
+.canon-legend{ margin:0; padding:14px 16px; border-radius:8px;
+  border:1px solid var(--lumo-contrast-10pct);
+  background:var(--lumo-contrast-5pct); }
+.canon-legend h2{ margin:0 0 4px; font-size:.78rem; letter-spacing:.07em;
+  text-transform:uppercase; color:var(--lumo-secondary-text-color);
+  font-family:system-ui,sans-serif; font-weight:600; }
+.canon-legend .canon-legend-lead{ margin:0 0 12px;
+  font-size:.86rem; color:var(--lumo-secondary-text-color); }
+.canon-legend dl{ margin:0; display:grid; gap:7px 12px;
+  grid-template-columns:auto 1fr; align-items:baseline; }
+.canon-legend dt{ margin:0; }
+.canon-legend dd{ margin:0; font-size:.84rem; line-height:1.5; }
+.canon-legend .canon-caveat{ margin:12px 0 0; padding-top:10px;
+  border-top:1px solid var(--lumo-contrast-10pct);
+  font-size:.8rem; line-height:1.55; color:var(--lumo-secondary-text-color); }
+
+@media (max-width:520px){
+  .canon-legend dl{ grid-template-columns:1fr; gap:2px 0; }
+  .canon-legend dd{ margin:0 0 8px; }
+}

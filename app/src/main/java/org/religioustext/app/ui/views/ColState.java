@@ -165,6 +165,7 @@ final class ColState {
     Select<String>     langCombo;
     ComboBox<String[]> sourceCombo;
     Span            attribution;            // source/translation + licence line under the nav
+    Span            canonChips;             // which traditions hold the OPEN BOOK as scripture
     String          srcTranslation, srcLicense, srcSource;  // primary-source attribution parts
     String          srcLang;                // the edition's language ("en", "he", ...); "" when unknown
     /** Render this column's chapter/verse numbers in srcLang's own numeral

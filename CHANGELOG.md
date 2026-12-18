@@ -85,6 +85,73 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.5] — 2026-12-18
+
+### Added
+- **Canon marks in the reader: which traditions hold the open book as
+  scripture, and on whose authority.** A small bounded row under the
+  navigation carries one mark per tradition — `Jud● Chr● Isl≈` on Genesis
+  — with the standing shown by colour *and* by a glyph (`●` canonical,
+  `◉` second tier, `○` disputed, `≈` confirmed as prior revelation,
+  `·` outside the canon), so the row reads in monochrome and for a
+  colour-blind reader. Tapping it opens the legend without leaving the text.
+  - **A group gets one mark only when every tradition in it is recorded and
+    all of them agree.** So the row is *longest* on exactly the books the
+    traditions argue about: Genesis takes three marks, Tobit five, Revelation
+    five. Where the table is silent about a tradition, no group speaks for it.
+  - **Every cell cites its authority** — Trent session 4, Article VI, Bava
+    Batra 14b, the Peshitta, the Ethiopian broader canon — and a group's mark
+    keeps each member's own citation, because agreeing on a conclusion is not
+    agreeing on a reason.
+  - **Islam is recorded as Sunni, Shia and Ibāḍī** even though all three
+    receive the same Qur'an and therefore always collapse to one mark today.
+    They are stored apart because the hadīth canons genuinely differ, and that
+    day should not need a schema change.
+  - **Where the Qur'an names a prior book** — the Tawrāt, the Zabūr, the
+    Injīl — the mark says *confirmed as prior revelation*, not canonical and
+    not rejected. No claim is made about books it does not name.
+  - Status vocabulary, the tradition axis and the table are in a new
+    `org.religioustext.app.canon` package, keyed by book code rather than
+    stamped onto every edition's documents.
+- **Send feedback in the phone app's Settings.** It opens the phone's mail
+  app with a message to info@common-root.org, its subject naming the app's
+  version and its body ending in the app version, Android version, app
+  language and screen size, so a tester's report can be acted on. Nothing
+  about the account is added. Where no mail app opens, it shows the address.
+  In all 14 languages; first in app 1.3.1.
+- **The phone app 1.3.1 on `/app`:** About & help, Send feedback, topics
+  for signed-in readers, and no statistics switch. The same build's bundle
+  (versionCode 17) is the one for Google Play.
+- **1,467 new arguments from the YouTube channels,** from two nights of
+  extraction, and 619 earlier PfanderFilms arguments anchored to their
+  passages.
+- **More Strong's lexicon glosses,** Hebrew and Greek, in the 13 languages
+  besides English.
+
+### Changed
+- **Reading a topic needs a free account; the list of topics stays open.**
+  Anyone can browse `/topics` and each religion's page, with its line from
+  Abraham and its list of topics. Opening a topic without signing in shows its
+  title and a way to sign in or create an account, which brings the reader
+  back to it. The API answers `403 sign_in_required` to a guest key for
+  `/api/v1/topics/{slug}` (the index stays open), and the phone app shows a
+  guest the topic's title and a "Connect my account" card. "Every topic in
+  full" joins the list of what an account adds, on the site, in the app's
+  About & help and in the Play listing, in all 14 languages.
+- **Usage statistics no longer have an off switch.** The phone app's
+  "Usage statistics" card is gone from Settings, and the privacy page no
+  longer says the app's counting can be turned off, in all 14 languages. The
+  counts stay what they were: screen, language and screen size to our own
+  Umami, with no cookies, IP address, device ID or account. The Play
+  listing texts and the Data safety draft now say the same.
+- **The /app page's privacy paragraph** no longer says the counting can be
+  turned off, in all 14 languages.
+- **The Play listing's account paragraph matches what the app does,** in all
+  14 languages: it now names the printed-book look, day or night colours and
+  muting commenters, and no longer promises highlights or commenting, which
+  are on the website only. "Day and night modes" is no longer listed as a
+  feature for everyone, since only a signed-in reader gets them.
+
 ## [1.3.4] — 2026-12-16
 
 ### Added

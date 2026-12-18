@@ -6,8 +6,8 @@ _ادرس النصوص التي تشكّل عالمنا._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.4 |
-| Generated | 2026-12-16 |
+| Version | 1.3.5 |
+| Generated | 2026-12-18 |
 <!-- /AUTOGEN:meta -->
 
 ## ما هو
@@ -290,18 +290,28 @@ Standard Version، وهذه مراجعةٌ لترجمة Revised Version، وهذ
 | `hadith-bukhari-en` | en | 98 | 7589 |
 | `hadith-dehlawi-ar` | ar | 1 | 40 |
 | `hadith-dehlawi-en` | en | 1 | 40 |
+| `hadith-faqih-ar` | ar | 10 | 6382 |
+| `hadith-faqih-en` | en | 10 | 6309 |
 | `hadith-ibnmajah-ar` | ar | 38 | 4343 |
 | `hadith-ibnmajah-en` | en | 38 | 4343 |
+| `hadith-istibsar-ar` | ar | 4 | 4220 |
+| `hadith-istibsar-en` | en | 4 | 3930 |
+| `hadith-kafi-ar` | ar | 36 | 15363 |
+| `hadith-kafi-en` | en | 36 | 14250 |
 | `hadith-malik-ar` | ar | 62 | 1858 |
 | `hadith-malik-en` | en | 62 | 1858 |
 | `hadith-muslim-ar` | ar | 57 | 7563 |
 | `hadith-muslim-en` | en | 57 | 7563 |
+| `hadith-nahj-ar` | ar | 3 | 2260 |
+| `hadith-nahj-en` | en | 3 | 1881 |
 | `hadith-nasai-ar` | ar | 52 | 5765 |
 | `hadith-nasai-en` | en | 52 | 5765 |
 | `hadith-nawawi-ar` | ar | 1 | 42 |
 | `hadith-nawawi-en` | en | 1 | 42 |
 | `hadith-qudsi-ar` | ar | 1 | 40 |
 | `hadith-qudsi-en` | en | 1 | 40 |
+| `hadith-tahdhib-ar` | ar | 10 | 13201 |
+| `hadith-tahdhib-en` | en | 10 | 12496 |
 | `hadith-tirmidhi-ar` | ar | 49 | 3998 |
 | `hadith-tirmidhi-en` | en | 49 | 3998 |
 | `lds-book-of-mormon` | en | 15 | 6604 |
@@ -320,7 +330,7 @@ Standard Version، وهذه مراجعةٌ لترجمة Revised Version، وهذ
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_173 translations, 2,248,971 verses total._
+_183 translations, 2,329,263 verses total._
 <!-- /AUTOGEN:translations -->
 
 يجري باستمرار إضافة المزيد من الترجمات والتقاليد — بما في ذلك القرآن ومجموعات
@@ -401,9 +411,9 @@ _14850 chapters across 13 editions, 877 h 28 min of audio. Manifest generated 20
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 21 |
+| Not yet classified | 22 |
 
-_35 channels configured._
+_36 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## ماذا يضيف الحساب المجاني

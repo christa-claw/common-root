@@ -464,6 +464,19 @@ public final class EditionInfo {
      * @param aLang  the language of the page being rendered
      * @return an info-page path, or a reader deep link
      */
+    /**
+     * {@link #hrefFor} for callers outside this class: the canon legend's
+     * dialog offers a way through to the edition's own page, and needs the
+     * same fallback behaviour rather than a second, subtly different rule.
+     *
+     * @param anAbbr the edition abbreviation
+     * @param aLang  the language of the page being rendered
+     * @return an info-page path, or a reader deep link
+     */
+    public static String infoHref(final String anAbbr, final String aLang) {
+        return hrefFor(anAbbr, aLang);
+    }
+
     private static String hrefFor(final String anAbbr, final String aLang) {
         final String slug = slugFor(anAbbr, aLang);
         if (PAGES.containsKey(slug)) return PREFIX + slug;

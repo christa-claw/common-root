@@ -919,7 +919,13 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             .set("border-top", "1px solid var(--lumo-contrast-5pct)")
             .set("line-height", "1.3")
             .set("white-space", "normal");
-        stickyBar.add(header, nav, attribution);
+        // Canon chips: a fact about the open BOOK, so it sits with the nav that
+        // changes the book rather than with the edition attribution below it.
+        org.religioustext.app.ui.views.reader.CanonChips.loadStyles();
+        final Span canonChips = new Span();
+        state.canonChips = canonChips;
+        canonChips.setVisible(false);
+        stickyBar.add(header, nav, attribution, canonChips);
 
         final Div content = new Div();
         content.getStyle()
@@ -1723,10 +1729,50 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
                 tip.append(rn).append(": ").append(rung[5]);
             }
         }
+        updateCanonChips(aState);
         aState.attribution.setText(label.toString());
         aState.attribution.setVisible(label.length() > 0);
         if (tip.length() > 0) aState.attribution.getElement().setAttribute("title", tip.toString());
         else                  aState.attribution.getElement().removeAttribute("title");
+    }
+
+    private static final org.slf4j.Logger canonLog =
+        org.slf4j.LoggerFactory.getLogger(ReaderView.class);
+
+    /** This UI's language tag, or English when there is no UI (tests). */
+    private static String uiLanguage() {
+        final com.vaadin.flow.component.UI ui = com.vaadin.flow.component.UI.getCurrent();
+        return ui == null || ui.getLocale() == null ? "en" : ui.getLocale().getLanguage();
+    }
+
+    /** Refresh the canon chips for whichever book is open in this column. The
+     *  row hides itself when no canon in the table records the book, so an
+     *  unmapped text (a commentary, a riwaya) shows nothing rather than an
+     *  empty caption. */
+    private void updateCanonChips(final ColState aState) {
+        if (aState.canonChips == null) return;
+        final String bookName = aState.bookSelect == null ? null : aState.bookSelect.getValue();
+        final String[] src = aState.col == null ? null : sourceById(aState.col.getSourceId());
+        if (bookName == null || src == null) {
+            // Not a fault: this runs before the book picker has a value on the
+            // first pass. It logs because a row that never appears looks
+            // identical to a row that has nothing to say, and the two want
+            // different fixes.
+            canonLog.debug("canon chips: no book yet (book={}, src={})", bookName, src != null);
+            aState.canonChips.setVisible(false);
+            return;
+        }
+        final SourceRow sr = SourceRow.of(src);
+        final Span row = org.religioustext.app.ui.views.reader.CanonChips.of(
+            sr.type(), aState.bookCode(bookName), this::t,
+            () -> CanonLegend.dialog(this::t, sr.abbreviation(), uiLanguage()).open(),
+            t("canon.legend.open"));
+        if (!row.isVisible())
+            canonLog.debug("canon chips: nothing for type={} code={} ({})",
+                           sr.type(), aState.bookCode(bookName), bookName);
+        aState.canonChips.removeAll();
+        aState.canonChips.add(row);
+        aState.canonChips.setVisible(row.isVisible());
     }
 
     private static int parseIntOr(final String aString, final int aFallback) {
@@ -2506,6 +2552,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             scrollController.scrollToSeqAnchor(aState, book, aChapter, true);
             aState.setVisible(aChapter, book);
             updateNavAudio(aState);
+            updateCanonChips(aState);
         } else {
             openAtSeq(aState, seq);
         }
@@ -2540,6 +2587,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             scrollController.scrollToSeqAnchor(aState, targetBook, targetChap, true);
             aState.setVisible(targetChap, targetBook);
             updateNavAudio(aState);
+            updateCanonChips(aState);
         } else {
             openAtSeq(aState, seq);
         }
@@ -4367,6 +4415,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             scrollController.scrollToSeqAnchor(aState, currentBook, currentChapter, false);
             aState.setVisible(currentChapter, currentBook);
             updateNavAudio(aState);
+            updateCanonChips(aState);
             aState.visibleSeq = seq;
         } else {
             openAtSeq(aState, seq);
