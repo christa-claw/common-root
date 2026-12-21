@@ -6,8 +6,8 @@ _Étudiez les textes qui façonnent notre monde._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.5 |
-| Generated | 2026-12-18 |
+| Version | 1.3.6 |
+| Generated | 2026-12-21 |
 <!-- /AUTOGEN:meta -->
 
 ## Ce que c'est
@@ -457,9 +457,9 @@ Les sources sont organisées par chaîne et par perspective :
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 22 |
+| Not yet classified | 21 |
 
-_36 channels configured._
+_35 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## Ce qu'apporte un compte gratuit

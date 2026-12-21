@@ -8,6 +8,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.Autocomplete;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -77,7 +78,7 @@ class AccountSection extends VerticalLayout {
             + "wrote \u2014 public ones too. It cannot be undone.");
         final Paragraph keepCopy = new Paragraph("Want a copy first? Download it here \u2014 it is optional:");
         keepCopy.getStyle().set("margin-bottom", "0");
-        final PasswordField password = field("Your password");
+        final PasswordField password = field("Your password", Autocomplete.CURRENT_PASSWORD);
         password.setWidthFull();
         final Button cancel = new Button("Cancel", e -> dialog.close());
         final Button confirm = new Button("Delete forever (comments, notes, keys)", e -> {
@@ -101,10 +102,10 @@ class AccountSection extends VerticalLayout {
     }
 
     private VerticalLayout passwordForm() {
-        final PasswordField current = field("Current password");
-        final PasswordField next    = field("New password");
+        final PasswordField current = field("Current password", Autocomplete.CURRENT_PASSWORD);
+        final PasswordField next    = field("New password", Autocomplete.NEW_PASSWORD);
         next.setHelperText("At least 8 characters.");
-        final PasswordField confirm = field("Confirm new password");
+        final PasswordField confirm = field("Confirm new password", Autocomplete.NEW_PASSWORD);
 
         final Button save = new Button("Change password", e -> {
             current.setInvalid(false); next.setInvalid(false); confirm.setInvalid(false);
@@ -132,7 +133,8 @@ class AccountSection extends VerticalLayout {
     private VerticalLayout emailForm() {
         final EmailField newEmail = new EmailField("New email address");
         newEmail.setWidth("320px");
-        final PasswordField current = field("Current password");
+        newEmail.setAutocomplete(Autocomplete.EMAIL);
+        final PasswordField current = field("Current password", Autocomplete.CURRENT_PASSWORD);
 
         final Button save = new Button("Send confirmation link", e -> {
             newEmail.setInvalid(false); current.setInvalid(false);
@@ -158,9 +160,18 @@ class AccountSection extends VerticalLayout {
         return section("Change email address", newEmail, current, note, save);
     }
 
-    private static PasswordField field(final String aLabel) {
+    /**
+     * A password field of the account page's width.
+     *
+     * @param aLabel the field's label
+     * @param aHint  what the field is to a browser: the current password, which it may fill
+     *               in, or a new one, for which it offers to make one up
+     * @return the field
+     */
+    private static PasswordField field(final String aLabel, final Autocomplete aHint) {
         final PasswordField f = new PasswordField(aLabel);
         f.setWidth("320px");
+        f.setAutocomplete(aHint);
         return f;
     }
 

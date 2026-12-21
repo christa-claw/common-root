@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Christa Claw
 package org.religioustext.app.ui.views;
 
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
@@ -62,6 +63,9 @@ public class PrivacyView extends VerticalLayout implements HasDynamicTitle {
                 .set("margin", "28px 0 8px 0");
             page.add(h, paragraph(t("privacy." + s + ".p")));
         }
+        final Paragraph terms = paragraph("");
+        terms.add(new Anchor("/terms", t("terms.link")));
+        page.add(terms);
     }
 
     /** {@inheritDoc} */

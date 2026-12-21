@@ -85,6 +85,33 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.6] — 2026-12-21
+
+### Added
+- **Mutʿah (fixed-term marriage),** a new Islam topic under practice: the Qurʾān
+  verse it rests on, the Sunni and Shia hadith on its permission and
+  prohibition, and each side's reading attributed to those who hold it. Like
+  every topic, reading it needs an account.
+- **Info pages for the Shia collections** that went live in 1.3.5 (al-Kāfī, Man
+  lā yaḥḍuruhu al-faqīh, Tahdhīb al-aḥkām, al-Istibṣār, Nahj al-balāgha), in all
+  14 languages, each saying its English is a machine translation.
+- **The Atonement in Arabic, Hebrew, Hindi, Japanese, Russian, Turkish and
+  Chinese, and the Shema in Finnish,** as machine-translation drafts.
+- **Terms of use at `/terms`,** public and in all 14 languages: reading, the
+  texts' own licences, AI-generated audio and machine translations, accounts
+  (16 and over), what a published comment may not contain, that what you write
+  stays yours, and how reports and moderation work. The sign-up form links to
+  it ("Creating an account means you accept the terms of use"), the privacy
+  page and the terms link to each other, and it is in the sitemap. Google Play
+  asks for its address.
+
+### Fixed
+- **Browsers no longer fill a saved login into the sign-up form.** With no hints
+  to go by, a browser put a saved e-mail address into Display name and a saved
+  password into Password. The sign-up, password reset and account forms now say
+  what each field is (username, nickname, new or current password), so the
+  browser offers a fresh password for a new account instead.
+
 ## [1.3.5] — 2026-12-18
 
 ### Added

@@ -12,6 +12,7 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.Autocomplete;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -75,19 +76,25 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
         email.setWidthFull();
         email.setRequired(true);
         email.setPlaceholder(t("register.email.placeholder"));
+        // the hints tell a browser what each field is, so it neither fills a saved address into
+        // the display name nor a saved password into a new account; it offers a new one instead
+        email.setAutocomplete(Autocomplete.USERNAME);
 
         final TextField displayName = new TextField(t("register.displayName"));
         displayName.setWidthFull();
         displayName.setPlaceholder(t("register.displayName.placeholder"));
+        displayName.setAutocomplete(Autocomplete.NICKNAME);
 
         final PasswordField password = new PasswordField(t("register.password"));
         password.setWidthFull();
         password.setRequired(true);
         password.setHelperText(t("register.password.helper"));
+        password.setAutocomplete(Autocomplete.NEW_PASSWORD);
 
         final PasswordField confirm = new PasswordField(t("register.confirm"));
         confirm.setWidthFull();
         confirm.setRequired(true);
+        confirm.setAutocomplete(Autocomplete.NEW_PASSWORD);
 
         final FormLayout form = new FormLayout(email, displayName, password, confirm);
         form.setWidthFull();
@@ -109,6 +116,13 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
         confirm.addKeyPressListener(com.vaadin.flow.component.Key.ENTER,
             e -> handleSubmit(email, displayName, password, confirm, errorMsg));
 
+        // the rules a published comment keeps, readable before the account exists
+        final Paragraph terms = new Paragraph();
+        terms.add(t("register.terms") + " ");
+        terms.add(new Anchor("/terms", t("terms.link")));
+        terms.getStyle().set("font-size", "13px").set("margin", "4px 0 0 0")
+            .set("color", "var(--lumo-secondary-text-color)");
+
         final Paragraph signIn = new Paragraph();
         signIn.add(t("register.haveAccount") + " ");
         signIn.add(new Anchor("login", t("register.signIn")));
@@ -119,7 +133,7 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
         back.getStyle().set("font-size", "13px")
             .set("color", "var(--lumo-secondary-text-color)");
 
-        card.add(title, note, perks, form, errorMsg, submit, signIn, back);
+        card.add(title, note, perks, form, errorMsg, terms, submit, signIn, back);
         add(card, aBuildInfo.pinned());
     }
 

@@ -4,8 +4,8 @@
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.5 |
-| Generated | 2026-12-18 |
+| Version | 1.3.6 |
+| Generated | 2026-12-21 |
 <!-- /AUTOGEN:meta -->
 
 > **Naming note.** The user-facing application is **Common Root?**. Internal
@@ -624,9 +624,9 @@ or format:
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 22 |
+| Not yet classified | 21 |
 
-_36 channels configured._
+_35 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## Chapter audio

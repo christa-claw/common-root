@@ -11,6 +11,7 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.Autocomplete;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -46,6 +47,9 @@ public class ResetPasswordView extends VerticalLayout implements BeforeEnterObse
         setSizeFull();
         setAlignItems(Alignment.CENTER);
         setJustifyContentMode(JustifyContentMode.CENTER);
+        // a browser offers a new password here rather than filling in the saved old one
+        password.setAutocomplete(Autocomplete.NEW_PASSWORD);
+        confirm.setAutocomplete(Autocomplete.NEW_PASSWORD);
 
         card.getStyle()
             .set("width", "100%")

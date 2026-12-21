@@ -68,12 +68,17 @@ class SitemapControllerTest {
     }
 
     @Test
+    void listsTheTermsPage() {
+        assertThat(XML).contains("<loc>https://common-root.org/terms</loc>");
+    }
+
+    @Test
     void listsNothingElse() {
         final Matcher m = Pattern.compile("<loc>([^<]+)</loc>").matcher(XML);
         int count = 0;
         while (m.find()) count++;
-        // / and /reader, plus a language variant of each per non-English locale, /texts and /privacy.
-        final int fixed = 2 * LocaleUtil.LOCALES.size() + 2;
+        // / and /reader, plus a language variant of each per non-English locale, /texts, /privacy and /terms.
+        final int fixed = 2 * LocaleUtil.LOCALES.size() + 3;
         assertThat(count)
             .isEqualTo(fixed + LandingPage.PAGES.size() + EditionInfo.PAGES.size());
     }

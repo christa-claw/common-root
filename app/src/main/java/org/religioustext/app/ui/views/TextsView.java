@@ -50,7 +50,7 @@ public class TextsView extends VerticalLayout implements HasDynamicTitle {
     private static final Map<String, String> LICENCE_KEYS = Map.of(
         "pd", "about.license.publicDomain", "licensed", "about.license.licensed",
         "pdRegional", "about.license.publicDomainRegional", "hadith", "about.license.hadith",
-        "notice", "texts.license.notice");
+        "hadithMachine", "about.license.hadithMachine", "notice", "texts.license.notice");
 
     /** Section → its heading key, and the note under it when there is one. */
     private static final Map<Section, String[]> HEADINGS = Map.ofEntries(
