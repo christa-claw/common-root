@@ -4,11 +4,17 @@ package org.religioustext.app.ui.views.topic;
 
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.html.UnorderedList;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 
@@ -111,7 +117,8 @@ public final class TopicLinks {
             none.addClassName("topic-none");
             group.add(none);
         } else if (theTopics.stream().allMatch(t -> t.category().isEmpty())) {
-            group.add(cards(aReligion, theTopics, theT));
+            group.add(cards(aReligion, theTopics.stream().filter(t -> !TopicCatalog.nestedIn(t, theTopics)).toList(),
+                theTopics, theT));
         } else {
             for (final String category : TopicCatalog.categoriesFor(aReligion)) {
                 section(group, aReligion, category, theTopics, theT);
@@ -132,42 +139,103 @@ public final class TopicLinks {
      */
     private static void section(final Div aGroup, final String aReligion, final String aCategory,
                                 final List<TopicCatalog.Topic> theTopics, final Function<String, String> theT) {
-        final List<TopicCatalog.Topic> in = theTopics.stream().filter(t -> t.shownUnder(aCategory)).toList();
+        // a topic whose parent is on this page is shown under that parent, not on its own
+        final List<TopicCatalog.Topic> in = theTopics.stream()
+            .filter(t -> t.shownUnder(aCategory) && !TopicCatalog.nestedIn(t, theTopics)).toList();
         if (in.isEmpty()) return;
         final Div section = new Div();
         section.addClassName("topic-category");
         if (!aCategory.isEmpty()) section.setId(TopicBreadcrumb.anchor(aCategory));
         final H3 heading = new H3(theT.apply("topics.category." + (aCategory.isEmpty() ? "other" : aCategory)));
         heading.addClassName("topic-category-title");
-        section.add(heading, cards(aReligion, in, theT));
+        section.add(heading, cards(aReligion, in, theTopics, theT));
         aGroup.add(section);
+    }
+
+    /**
+     * A topic page's subtopics: the topics that name it as a parent, each as a card with
+     * its own subtopics beneath it.
+     *
+     * @param aTopic    the topic the page shows
+     * @param theTopics every topic
+     * @param theT      the page's translator
+     * @return the subtopics under a heading, or empty when it has none
+     */
+    static Optional<Div> subtopics(final TopicCatalog.Topic aTopic, final List<TopicCatalog.Topic> theTopics,
+                                   final Function<String, String> theT) {
+        final List<TopicCatalog.Topic> children = TopicCatalog.children(aTopic, theTopics);
+        if (children.isEmpty()) return Optional.empty();
+        final Div section = new Div();
+        section.addClassName("topic-subtopics");
+        final H2 heading = new H2(theT.apply("topics.subtopics"));
+        section.add(heading, cards(aTopic.religion(), children, theTopics, theT));
+        return Optional.of(section);
     }
 
     /**
      * @param aReligion the group the cards are shown under
      * @param theTopics the topics to show
+     * @param thePool   the topics their subtopics are found among: the group's, or every topic
      * @param theT      the page's translator
-     * @return a grid with one card per topic; a topic whose home is another religion
-     *         names that religion beside its kind
+     * @return a grid with one card per topic, each with the tree of its subtopics beneath it;
+     *         a topic whose home is another religion names that religion beside its kind
      */
     private static Div cards(final String aReligion, final List<TopicCatalog.Topic> theTopics,
-                             final Function<String, String> theT) {
+                             final List<TopicCatalog.Topic> thePool, final Function<String, String> theT) {
         final Div grid = new Div();
         grid.addClassName("topic-cards");
         for (final TopicCatalog.Topic t : theTopics) {
-            final Anchor card = new Anchor(TopicPaths.href(t));
-            card.addClassName("topic-card");
-            final String home = t.religion().equals(aReligion) ? ""
-                : " · " + theT.apply("topics.religion." + t.religion());
-            final Span kind = new Span(theT.apply("topics.kind." + t.kind()) + home);
-            kind.addClassName("topic-kind");
-            final Span title = new Span(t.title());
-            title.addClassName("topic-card-title");
-            final Span summary = new Span(t.summary());
-            summary.addClassName("topic-card-summary");
-            card.add(kind, title, summary);
-            grid.add(card);
+            final Anchor card = card(aReligion, t, theT);
+            final Optional<UnorderedList> tree = tree(t, thePool, new HashSet<>(Set.of(t.slug())));
+            if (tree.isEmpty()) { grid.add(card); continue; }
+            final Div node = new Div(card, tree.get());
+            node.addClassName("topic-node");
+            grid.add(node);
         }
         return grid;
+    }
+
+    /**
+     * @param aTopic  a topic
+     * @param thePool the topics to look for its subtopics among
+     * @param theSeen the topics already in the tree above, so a loop stops
+     * @return its subtopics as a nested list of links, or empty when it has none
+     */
+    private static Optional<UnorderedList> tree(final TopicCatalog.Topic aTopic, final List<TopicCatalog.Topic> thePool,
+                                                final Set<String> theSeen) {
+        final List<TopicCatalog.Topic> children = TopicCatalog.children(aTopic, thePool).stream()
+            .filter(c -> !theSeen.contains(c.slug())).toList();
+        if (children.isEmpty()) return Optional.empty();
+        final UnorderedList list = new UnorderedList();
+        list.addClassName("topic-children");
+        for (final TopicCatalog.Topic c : children) {
+            final ListItem item = new ListItem(new Anchor(TopicPaths.href(c), c.title()));
+            final Set<String> seen = new HashSet<>(theSeen);
+            seen.add(c.slug());
+            tree(c, thePool, seen).ifPresent(item::add);
+            list.add(item);
+        }
+        return Optional.of(list);
+    }
+
+    /**
+     * @param aReligion the group the card is shown under
+     * @param t         the topic
+     * @param theT      the page's translator
+     * @return its card: kind (and home religion, when another), title and summary
+     */
+    private static Anchor card(final String aReligion, final TopicCatalog.Topic t, final Function<String, String> theT) {
+        final Anchor card = new Anchor(TopicPaths.href(t));
+        card.addClassName("topic-card");
+        final String home = t.religion().equals(aReligion) ? ""
+            : " · " + theT.apply("topics.religion." + t.religion());
+        final Span kind = new Span(theT.apply("topics.kind." + t.kind()) + home);
+        kind.addClassName("topic-kind");
+        final Span title = new Span(t.title());
+        title.addClassName("topic-card-title");
+        final Span summary = new Span(t.summary());
+        summary.addClassName("topic-card-summary");
+        card.add(kind, title, summary);
+        return card;
     }
 }

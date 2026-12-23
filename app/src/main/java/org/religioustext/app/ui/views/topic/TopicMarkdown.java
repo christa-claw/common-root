@@ -20,6 +20,12 @@ import java.util.regex.Pattern;
  * comes only from the site's own {@code /images/} folder ({@link #IMAGE_SRC}); any other
  * source leaves the line as text.
  *
+ * <p>A run of lines that start with {@code |}, whose second line is a separator
+ * ({@code |---|---|}), is a table. The website draws it as a {@code <table>}; the topics
+ * API, for the phone app's narrow screen, gives each row as a paragraph: the first cell
+ * in bold, then one line per other column, {@code Column: value}. A run of {@code |}
+ * lines without a separator stays text.
+ *
  * <p>Inside a paragraph, a line that opens on an italic label ending in a colon
  * ({@code *Held by:*}, {@code *Sources:*}, {@code *Claim:*}) or on bold (a
  * {@code **Shia:**} line, a glossary term) begins a new line
@@ -49,6 +55,7 @@ public final class TopicMarkdown {
     private static final Pattern IMAGE_LINE = Pattern.compile("^!\\[([^\\]]+)]\\(([^)\\s]+)\\)$");
     /** The only image sources a draft may use: a file in the site's {@code /images/} folder. */
     static final Pattern IMAGE_SRC = Pattern.compile("^/images/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.(svg|png|jpg|webp)$");
+    private static final Pattern TABLE_RULE = Pattern.compile("^\\|?\\s*:?-{3,}:?\\s*(\\|\\s*:?-{3,}:?\\s*)*\\|?$");
     private static final Pattern TAG = Pattern.compile("<(/?)(strong|em|code|a|br)(?: href=\"([^\"]*)\")?>");
 
     private TopicMarkdown() { }
@@ -132,15 +139,24 @@ public final class TopicMarkdown {
         void openItem(String anInlineHtml);
         void extendItem(String anInlineHtml);
         void closeItem();
+        void table(List<String> theHeaderHtml, List<List<String>> theRowsHtml);
     }
 
     /** The one reading of a draft's lines, shared by {@link #toHtml} and {@link #toBlocks}. */
     private static void walk(final String aMarkdown, final int aHeadingShift, final Out anOut) {
         final List<String> para = new ArrayList<>();
+        final List<String> table = new ArrayList<>();
         final List<Integer> openLists = new ArrayList<>();   // indent of each open list
         boolean itemOpen = false;
         for (final String raw : aMarkdown.split("\r?\n", -1)) {
             final String line = raw.stripTrailing();
+            if (line.startsWith("|")) {
+                flushPara(anOut, para);
+                itemOpen = closeLists(anOut, openLists, -1, itemOpen);
+                table.add(line);
+                continue;
+            }
+            flushTable(anOut, table, para);
             final Matcher li = LIST_ITEM.matcher(line);
             if (line.isBlank()) {
                 flushPara(anOut, para);
@@ -189,8 +205,42 @@ public final class TopicMarkdown {
             itemOpen = closeLists(anOut, openLists, -1, itemOpen);
             para.add(line.strip());
         }
+        flushTable(anOut, table, para);
         flushPara(anOut, para);
         closeLists(anOut, openLists, -1, itemOpen);
+    }
+
+    /**
+     * Writes the collected {@code |} lines as a table, or, without a separator line
+     * under the first, back into the paragraph as plain lines.
+     */
+    private static void flushTable(final Out anOut, final List<String> theLines, final List<String> thePara) {
+        if (theLines.isEmpty()) return;
+        if (theLines.size() < 2 || !TABLE_RULE.matcher(theLines.get(1).strip()).matches()) {
+            for (final String l : theLines) thePara.add(l.strip());
+            flushPara(anOut, thePara);
+            theLines.clear();
+            return;
+        }
+        final List<String> header = cells(theLines.get(0));
+        final List<List<String>> rows = new ArrayList<>();
+        for (final String l : theLines.subList(2, theLines.size())) {
+            final List<String> row = new ArrayList<>(cells(l));
+            while (row.size() < header.size()) row.add("");
+            rows.add(row.subList(0, header.size()));
+        }
+        anOut.table(header, rows);
+        theLines.clear();
+    }
+
+    /** @return the inline HTML of each cell of one {@code |} line */
+    private static List<String> cells(final String aLine) {
+        String s = aLine.strip();
+        if (s.startsWith("|")) s = s.substring(1);
+        if (s.endsWith("|")) s = s.substring(0, s.length() - 1);
+        final List<String> out = new ArrayList<>();
+        for (final String c : s.split("\\|", -1)) out.add(inline(c.strip()));
+        return out;
     }
 
     /** Closes lists deeper than {@code anIndent} ({@code -1} closes all); returns whether an item is still open. */
@@ -237,6 +287,17 @@ public final class TopicMarkdown {
         @Override public void openItem(final String anInlineHtml) { html.append("<li>").append(anInlineHtml); }
         @Override public void extendItem(final String anInlineHtml) { html.append(' ').append(anInlineHtml); }
         @Override public void closeItem() { html.append("</li>"); }
+        @Override public void table(final List<String> theHeaderHtml, final List<List<String>> theRowsHtml) {
+            html.append("<div class=\"topic-table\"><table><thead><tr>");
+            for (final String h : theHeaderHtml) html.append("<th>").append(h).append("</th>");
+            html.append("</tr></thead><tbody>");
+            for (final List<String> row : theRowsHtml) {
+                html.append("<tr>");
+                for (final String c : row) html.append("<td>").append(c).append("</td>");
+                html.append("</tr>");
+            }
+            html.append("</tbody></table></div>");
+        }
     }
 
     /** Collects the walk as blocks; an item's text is kept open until the walk ends, for continuation lines. */
@@ -259,6 +320,20 @@ public final class TopicMarkdown {
             if (item != null) item.append(' ').append(anInlineHtml);
         }
         @Override public void closeItem() { /* an item's end is the next block's start */ }
+        /** A row per paragraph: the first cell in bold, then {@code Column: value} lines. */
+        @Override public void table(final List<String> theHeaderHtml, final List<List<String>> theRowsHtml) {
+            for (final List<String> row : theRowsHtml) {
+                final StringBuilder p = new StringBuilder();
+                final String first = row.get(0);
+                p.append(first.startsWith("<strong>") ? first : "<strong>" + first + "</strong>");
+                for (int i = 1; i < row.size(); i++) {
+                    if (row.get(i).isEmpty()) continue;
+                    p.append("<br><em>").append(TAG.matcher(theHeaderHtml.get(i)).replaceAll(""))
+                        .append(":</em> ").append(row.get(i));
+                }
+                add(PARAGRAPH, 0, p.toString());
+            }
+        }
 
         private StringBuilder add(final String aType, final int aLevel, final String anInlineHtml) {
             final StringBuilder sb = new StringBuilder(anInlineHtml);

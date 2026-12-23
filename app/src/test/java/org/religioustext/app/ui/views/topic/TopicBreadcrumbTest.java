@@ -55,6 +55,23 @@ class TopicBreadcrumbTest {
     }
 
     @Test
+    void aSubtopicShowsItsAncestorsUnderTheTopCategory() {
+        final TopicCatalog.Topic spirit = new TopicCatalog.Topic("holy-spirit", "Holy Spirit", "person",
+            "christianity", List.of(), "", "", "god");
+        final TopicCatalog.Topic gifts = new TopicCatalog.Topic("gifts-of-the-spirit", "Gifts of the Spirit",
+            "doctrine", "christianity", List.of(), "", "", "", 0, List.of(), List.of("holy-spirit"));
+        final TopicCatalog.Topic tongues = new TopicCatalog.Topic("speaking-in-tongues", "Speaking in tongues",
+            "doctrine", "christianity", List.of(), "", "", "practice", 0, List.of(), List.of("gifts-of-the-spirit"));
+        assertThat(steps(TopicBreadcrumb.forTopic(T, tongues, List.of(spirit, gifts)))).containsExactly(
+            "Topics → /topics",
+            "Christianity → /topics/christianity",
+            "God → /topics/christianity#category-god",
+            "Holy Spirit → /topics/christianity/holy-spirit",
+            "Gifts of the Spirit → /topics/christianity/gifts-of-the-spirit",
+            "Speaking in tongues (current)");
+    }
+
+    @Test
     void aReligionsPageEndsWithTheReligion() {
         assertThat(steps(TopicBreadcrumb.forGroup(T, "christianity")))
             .containsExactly("Topics → /topics", "Christianity (current)");

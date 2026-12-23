@@ -217,13 +217,23 @@ public class LandingSeoListener implements VaadinServiceInitListener {
         final Element ns = aDoc.body().appendElement("noscript");
         ns.appendElement("h1").text(aPage.heroHeading);
         for (final String para : aPage.heroBody.split("\n\n")) {
-            if (!para.isBlank()) ns.appendElement("p").text(para.trim());
+            if (!para.isBlank()) appendLinkedText(ns.appendElement("p"), para.trim(), aPage.lang);
         }
         final Element facts = ns.appendElement("dl");
         for (final var entry : aPage.facts.entrySet()) {
             facts.appendElement("dt").text(entry.getKey());
-            facts.appendElement("dd").text(entry.getValue());
+            appendLinkedText(facts.appendElement("dd"), entry.getValue(), aPage.lang);
         }
         ns.appendElement("a").attr("href", aPage.readerHref).text(aPage.heroHeading);
+    }
+
+    /** Edition prose as a crawler should see it: the {@code [[ABBR|text]]}
+     *  markup becomes real links to the other editions' pages, the way
+     *  {@code EditionInfoView} renders it for a reader, never the raw brackets. */
+    private static void appendLinkedText(final Element aTarget, final String aText, final String aLang) {
+        for (final EditionInfo.FactPart part : EditionInfo.parseFact(aText, aLang)) {
+            if (part.href() == null) aTarget.appendText(part.text());
+            else aTarget.appendElement("a").attr("href", part.href()).text(part.text());
+        }
     }
 }

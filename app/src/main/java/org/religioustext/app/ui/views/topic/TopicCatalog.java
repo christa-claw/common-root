@@ -10,10 +10,12 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -43,6 +45,17 @@ import java.util.regex.Pattern;
  * {@code Order: **last**} puts a topic after the rest instead, by title among those that
  * share it (Judas Iscariot, then Matthias, chosen in his place).
  *
+ * <p>A topic may sit under another topic, its parent, named by slug:
+ * {@code Parent: **holy-spirit**} puts Gifts of the Spirit under Holy Spirit, and
+ * {@code Parent: **gifts-of-the-spirit**} puts Speaking in tongues under that, so the
+ * topics form a tree of any depth. Any topic may be a parent, whatever its religion or
+ * category. As with religions and categories, the first parent named is its home, where
+ * its breadcrumb runs ({@link #trail}); any further parents list it under them too. A topic
+ * whose own category is not that of its home parent's tree keeps its own place, card and
+ * breadcrumb in its category, and is only listed under its parents: the Apostle stays among
+ * the disciples and is listed under the five ministries too. Its address stays {@code /topics/<group>/<slug>}: the tree arranges the pages, it does not
+ * move them. A parent that names no topic, or that would make a loop, is passed over.
+ *
  * <p>Pattern: Singleton (lazy holder) — the topics are fixed for the life of the jar.
  *
  * @author Christa Claw
@@ -71,15 +84,44 @@ public final class TopicCatalog {
      *                 {@code 0} when it has none, {@value #LAST} to come after them
      *                 ({@link #LISTED})
      * @param alsoIn   the other categories it is listed under, beside its own
+     * @param parents  the slugs of the topics it sits under, its home parent first;
+     *                 empty for a topic at the top of the tree
      */
     public record Topic(String slug, String title, String kind, String religion, List<String> also,
-                        String summary, String body, String category, int order, List<String> alsoIn) {
+                        String summary, String body, String category, int order, List<String> alsoIn,
+                        List<String> parents) {
 
-        /** Copies {@code also} and {@code alsoIn}; a missing category is empty. */
+        /** Copies {@code also}, {@code alsoIn} and {@code parents}; a missing category is empty. */
         public Topic {
             also = List.copyOf(also);
             category = category == null ? "" : category;
             alsoIn = alsoIn == null ? List.of() : List.copyOf(alsoIn);
+            parents = parents == null ? List.of() : List.copyOf(parents);
+        }
+
+        /**
+         * A topic at the top of the tree.
+         *
+         * @param slug     the URL segment
+         * @param title    the page heading
+         * @param kind     one of {@link #KINDS}
+         * @param religion its home religion
+         * @param also     the other religions it is listed under
+         * @param summary  the opening paragraph
+         * @param body     the page's Markdown
+         * @param category its category, or empty
+         * @param order    its place, as for the canonical constructor
+         * @param alsoIn   the other categories it is listed under
+         */
+        public Topic(final String slug, final String title, final String kind, final String religion,
+                     final List<String> also, final String summary, final String body, final String category,
+                     final int order, final List<String> alsoIn) {
+            this(slug, title, kind, religion, also, summary, body, category, order, alsoIn, List.of());
+        }
+
+        /** @return the slug of its home parent, or empty when it sits at the top */
+        public String parent() {
+            return parents.isEmpty() ? "" : parents.get(0);
         }
 
         /**
@@ -196,6 +238,8 @@ public final class TopicCatalog {
     private static final Pattern CATEGORY = Pattern.compile("Category:((?:[\\s,]*\\*\\*[\\w-]+\\*\\*)+)");
     private static final Pattern CATEGORY_NAME = Pattern.compile("\\*\\*([\\w-]+)\\*\\*");
 
+    private static final Pattern PARENT = Pattern.compile("Parent:((?:[\\s,]*\\*\\*[\\w-]+\\*\\*)+)");
+
     private static final Pattern ORDER = Pattern.compile("Order: \\*\\*(\\d{1,4}|last)\\*\\*");
 
     /** {@link Topic#order()} of a topic listed after those listed by title ({@code Order: **last**}). */
@@ -307,6 +351,85 @@ public final class TopicCatalog {
     }
 
     /**
+     * @param aTopic a topic
+     * @return the topics above it, from the top of the tree down to its home parent;
+     *         empty for a topic at the top. The walk stops at a parent that names no
+     *         topic, or one already passed, so a loop cannot run forever
+     */
+    public List<Topic> ancestors(final Topic aTopic) {
+        return ancestors(aTopic, topics);
+    }
+
+    /**
+     * @param aTopic    a topic
+     * @param theTopics the topics its parents are looked up in
+     * @return as {@link #ancestors(Topic)}, looking up only in {@code theTopics}
+     */
+    static List<Topic> ancestors(final Topic aTopic, final List<Topic> theTopics) {
+        final List<Topic> up = new ArrayList<>();
+        final Set<String> seen = new HashSet<>(List.of(aTopic.slug()));
+        Topic at = aTopic;
+        while (!at.parent().isEmpty() && seen.add(at.parent())) {
+            final String parent = at.parent();
+            final Optional<Topic> next = theTopics.stream().filter(t -> t.slug().equals(parent)).findFirst();
+            if (next.isEmpty()) break;
+            at = next.get();
+            up.add(0, at);
+        }
+        return up;
+    }
+
+    /**
+     * @param aTopic a topic
+     * @return the ancestors its breadcrumb runs through: as {@link #ancestors(Topic)}, or none
+     *         if it keeps its own place in another category
+     */
+    public List<Topic> trail(final Topic aTopic) {
+        return home(aTopic, topics);
+    }
+
+    /**
+     * @param aTopic    a topic
+     * @param theTopics the topics its parents are looked up in
+     * @return its ancestors if it lives in its home parent's tree, that is, it has no category
+     *         of its own or is shown under the category of the tree's top topic; else none
+     */
+    static List<Topic> home(final Topic aTopic, final List<Topic> theTopics) {
+        final List<Topic> up = ancestors(aTopic, theTopics);
+        if (up.isEmpty() || aTopic.category().isEmpty() || aTopic.shownUnder(up.get(0).category())) return up;
+        return List.of();
+    }
+
+    /**
+     * @param aTopic a topic
+     * @return the topics that name it as a parent, home or not, in the {@link #LISTED} order
+     */
+    public List<Topic> childrenOf(final Topic aTopic) {
+        return children(aTopic, topics);
+    }
+
+    /**
+     * @param aTopic    a topic
+     * @param theTopics the topics to look among
+     * @return those of {@code theTopics} that name it as a parent, in their order; never itself
+     */
+    static List<Topic> children(final Topic aTopic, final List<Topic> theTopics) {
+        return theTopics.stream()
+            .filter(t -> !t.slug().equals(aTopic.slug()) && t.parents().contains(aTopic.slug())).toList();
+    }
+
+    /**
+     * @param aTopic    a topic
+     * @param theTopics the topics a page lists
+     * @return whether it lives in its home parent's tree there ({@link #home}), so the page
+     *         shows it under that parent instead of on its own; a topic that keeps its own
+     *         place in another category is listed under its parents and has its own card too
+     */
+    static boolean nestedIn(final Topic aTopic, final List<Topic> theTopics) {
+        return !home(aTopic, theTopics).isEmpty();
+    }
+
+    /**
      * @param aSlug the slug to give it
      * @param aText the draft's whole text
      * @return the topic the draft describes
@@ -319,6 +442,7 @@ public final class TopicCatalog {
         final List<String> alsoIn = new ArrayList<>();
         int order = 0;
         final List<String> also = new ArrayList<>();
+        final List<String> parents = new ArrayList<>();
         int start = 0;
         for (int i = 0; i < lines.length; i++) {
             final Matcher k = KIND.matcher(lines[i]);
@@ -331,6 +455,13 @@ public final class TopicCatalog {
                     if (!CATEGORIES.contains(name)) continue;
                     if (category.isEmpty()) category = name;
                     else if (!name.equals(category) && !alsoIn.contains(name)) alsoIn.add(name);
+                }
+            }
+            final Matcher up = PARENT.matcher(lines[i]);
+            if (up.find()) {
+                final Matcher each = CATEGORY_NAME.matcher(up.group(1));
+                while (each.find()) {
+                    if (!each.group(1).equals(aSlug) && !parents.contains(each.group(1))) parents.add(each.group(1));
                 }
             }
             final Matcher o = ORDER.matcher(lines[i]);
@@ -359,7 +490,7 @@ public final class TopicCatalog {
         }
         also.remove(religion);
         return new Topic(aSlug, title, kind, religion, also, summary(body.toString()), body.toString().strip(),
-            category, order, alsoIn);
+            category, order, alsoIn, parents);
     }
 
     /** @return the first paragraph as plain text, without a leading "Summary." */

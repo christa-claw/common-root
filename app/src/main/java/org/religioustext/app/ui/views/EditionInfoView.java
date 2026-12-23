@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Christa Claw
 package org.religioustext.app.ui.views;
 
+import com.vaadin.flow.component.HasComponents;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -267,17 +268,7 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
             value.getStyle()
                 .set("display", "block").set("font-size", "14px")
                 .set("color", "var(--cr-ink-navy, #1a3a5c)").set("line-height", "1.5");
-            for (final EditionInfo.FactPart part : EditionInfo.parseFact(entry.getValue(), page.lang)) {
-                if (part.href() == null) {
-                    value.add(new Span(part.text()));
-                } else {
-                    final Anchor link = new Anchor(part.href(), part.text());
-                    link.getStyle()
-                        .set("color", "var(--cr-link, #2c5f8d)").set("text-decoration", "underline")
-                        .set("text-underline-offset", "2px");
-                    value.add(link);
-                }
-            }
+            addLinkedText(value, entry.getValue());
             cell.add(label, value);
             grid.add(cell);
         }
@@ -306,12 +297,36 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
         s.getStyle().set("padding", "32px 10% 48px").set("box-sizing", "border-box");
 
         for (final String para : page.heroBody.split("\n\n")) {
-            final Paragraph p = new Paragraph(para.trim());
+            // Paragraphs carry the same [[ABBR|text]] markup as the facts strip.
+            final Paragraph p = new Paragraph();
+            addLinkedText(p, para.trim());
             p.getStyle().set("color", "var(--cr-ink, #444)").set("line-height", "1.8")
              .set("font-size", "16px").set("margin", "0 0 18px 0").set("max-width", "700px");
             s.add(p);
         }
         return s;
+    }
+
+    /**
+     * Add prose to a container, one {@code Span} per literal run and one
+     * {@code Anchor} per {@code [[ABBR|text]]} edition name, so neither the
+     * facts strip nor the narrative ever shows the markup itself.
+     *
+     * @param aTarget the element the runs go into
+     * @param aText   the prose, possibly containing {@code [[…|…]]}
+     */
+    private void addLinkedText(final HasComponents aTarget, final String aText) {
+        for (final EditionInfo.FactPart part : EditionInfo.parseFact(aText, page.lang)) {
+            if (part.href() == null) {
+                aTarget.add(new Span(part.text()));
+            } else {
+                final Anchor link = new Anchor(part.href(), part.text());
+                link.getStyle()
+                    .set("color", "var(--cr-link, #2c5f8d)").set("text-decoration", "underline")
+                    .set("text-underline-offset", "2px");
+                aTarget.add(link);
+            }
+        }
     }
 
     // ── Footer ────────────────────────────────────────────────────────

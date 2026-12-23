@@ -4,8 +4,8 @@
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.6 |
-| Generated | 2026-12-21 |
+| Version | 1.3.7 |
+| Generated | 2026-12-23 |
 <!-- /AUTOGEN:meta -->
 
 > **Naming note.** The user-facing application is **Common Root?**. Internal

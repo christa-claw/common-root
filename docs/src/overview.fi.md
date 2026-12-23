@@ -6,8 +6,8 @@ _Tutki tekstejä, jotka muovaavat maailmaamme._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.6 |
-| Generated | 2026-12-21 |
+| Version | 1.3.7 |
+| Generated | 2026-12-23 |
 <!-- /AUTOGEN:meta -->
 
 ## Mikä se on

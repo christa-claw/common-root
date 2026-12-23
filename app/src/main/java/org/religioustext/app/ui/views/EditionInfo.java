@@ -414,7 +414,8 @@ public final class EditionInfo {
      *  another edition. {@code href} is null on a literal run. */
     public record FactPart(String text, String href) { }
 
-    /** {@code [[ABBR|display text]]} inside a facts-strip value. The display
+    /** {@code [[ABBR|display text]]} inside a facts-strip value or a narrative
+     *  paragraph (both are rendered through {@link #parseFact}). The display
      *  text is the entry's own prose, so it stays in the page's language and
      *  keeps whatever case ending that language puts on it. */
     private static final Pattern FACT_LINK =

@@ -13,6 +13,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.HasUrlParameter;
+import com.vaadin.flow.router.NavigationTrigger;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.WildcardParameter;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
@@ -34,6 +35,9 @@ import java.util.Map;
  * ({@code /topics/islam/tawhid}),
  * as {@link TopicPaths#resolve} decides. A topic page is rendered from its draft by
  * {@link TopicMarkdown}.
+ *
+ * <p>A topic that sits under another ({@link TopicCatalog}, {@code Parent:}) has its
+ * parents in its breadcrumb, and a topic with subtopics lists them after its text.
  *
  * <p>The index and the religions' pages are open to everyone; a topic itself needs an
  * account. A reader who is not signed in gets its title and a way to sign in or create
@@ -94,6 +98,19 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
             case TopicPaths.Redirect r -> anEvent.forwardTo(r.path().substring(1));
             case TopicPaths.NotFound n -> showNotFound();
         }
+        scrollToTopUnlessHistory(anEvent.getTrigger());
+    }
+
+    /**
+     * Moving from one topic to another keeps this same view, so the page would stay
+     * scrolled where the last topic was left. A newly opened topic starts at the top;
+     * back, forward and a reload are left to the browser. A group page's
+     * {@code #category-…} link still scrolls to its category afterwards.
+     */
+    private void scrollToTopUnlessHistory(final NavigationTrigger aTrigger) {
+        if (aTrigger == NavigationTrigger.HISTORY || aTrigger == NavigationTrigger.REFRESH) return;
+        page.getElement().executeJs("window.scrollTo(0, 0);"
+            + " for (let e = this; e; e = e.parentElement) if (e.scrollTop) e.scrollTop = 0;");
     }
 
     private void showIndex() {
@@ -136,14 +153,17 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         if (!auth.isAuthenticated()) {
             final Paragraph lead = new Paragraph(t("topics.account.lead"));
             lead.addClassName("topic-account-lead");
-            page.add(TopicBreadcrumb.forTopic(this::t, aTopic), kind, new H1(aTopic.title()), lead,
+            page.add(TopicBreadcrumb.forTopic(this::t, aTopic, catalog.trail(aTopic)), kind,
+                new H1(aTopic.title()), lead,
                 new AccountLinks(t("action.signIn"), t("action.createAccount"), t("action.signOut")));
+            TopicLinks.subtopics(aTopic, catalog.all(), this::t).ifPresent(page::add);
             return;
         }
         final Paragraph draft = new Paragraph(t("topics.draft"));
         draft.addClassName("topic-draft");
-        page.add(TopicBreadcrumb.forTopic(this::t, aTopic), kind, new H1(aTopic.title()), draft,
-            new Html(TopicMarkdown.toHtml(linked(aTopic), 1)));
+        page.add(TopicBreadcrumb.forTopic(this::t, aTopic, catalog.trail(aTopic)), kind,
+            new H1(aTopic.title()), draft, new Html(TopicMarkdown.toHtml(linked(aTopic), 1)));
+        TopicLinks.subtopics(aTopic, catalog.all(), this::t).ifPresent(page::add);
         // one event per topic read, broken down by topic in Umami; sent once the tracker has loaded,
         // since a topic is often the first page of a visit. A topic with no category leaves it out
         Analytics.trackWhenReady(this, "topic-view", "topic", aTopic.title(), "religion", aTopic.religion(),

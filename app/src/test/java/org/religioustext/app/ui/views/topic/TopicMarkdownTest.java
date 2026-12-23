@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Christa Claw
 package org.religioustext.app.ui.views.topic;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,6 +30,33 @@ class TopicMarkdownTest {
     void italicAndCode() {
         assertThat(TopicMarkdown.inline("*Held by:* the `KJV`"))
             .isEqualTo("<em>Held by:</em> the <code>KJV</code>");
+    }
+
+    @Test
+    void aPipeTableBecomesATableOnTheWebsite() {
+        assertThat(TopicMarkdown.toHtml("Intro\n| Text | **Written** |\n|---|---|\n| Caesar | 50 BCE |\n| Tacitus | |\nAfter", 1))
+            .isEqualTo("<div class=\"topic-body\"><p>Intro</p><div class=\"topic-table\"><table><thead><tr>"
+                + "<th>Text</th><th><strong>Written</strong></th></tr></thead><tbody>"
+                + "<tr><td>Caesar</td><td>50 BCE</td></tr><tr><td>Tacitus</td><td></td></tr>"
+                + "</tbody></table></div><p>After</p></div>");
+    }
+
+    @Test
+    void aPipeTableBecomesOneParagraphPerRowForThePhone() {
+        final List<TopicMarkdown.Block> blocks =
+            TopicMarkdown.toBlocks("| Text | Written | Copies |\n|---|:---:|---|\n| Caesar | 50 BCE | 250 |\n| **Tacitus** | | 2 |", 1);
+        assertThat(blocks).hasSize(2);
+        assertThat(blocks.get(0).type()).isEqualTo(TopicMarkdown.PARAGRAPH);
+        assertThat(blocks.get(0).runs()).extracting(TopicMarkdown.Run::text)
+            .containsExactly("Caesar", "\n", "Written:", " 50 BCE", "\n", "Copies:", " 250");
+        assertThat(blocks.get(1).runs()).extracting(TopicMarkdown.Run::text)
+            .containsExactly("Tacitus", "\n", "Copies:", " 2");
+    }
+
+    @Test
+    void pipeLinesWithoutASeparatorStayText() {
+        assertThat(TopicMarkdown.toHtml("| a | b |\n| c | d |", 1))
+            .isEqualTo("<div class=\"topic-body\"><p>| a | b | | c | d |</p></div>");
     }
 
     @Test

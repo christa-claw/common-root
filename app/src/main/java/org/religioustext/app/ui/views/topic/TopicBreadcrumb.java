@@ -8,11 +8,14 @@ import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.OrderedList;
 import com.vaadin.flow.component.html.Span;
 
+import java.util.List;
 import java.util.function.Function;
 
 /**
  * The trail at the top of a topics page: {@code Topics › Christianity › God › God the Father}.
- * Every step but the last is a link; the category links to its heading on the religion's
+ * A topic that sits under others has them in its trail, from the top of the tree down:
+ * {@code Topics › Christianity › God › Holy Spirit › Gifts of the Spirit › Speaking in tongues},
+ * the category being that of the topic at the top. Every step but the last is a link; the category links to its heading on the religion's
  * page ({@link #categoryHref}). The last step is the page itself, marked
  * {@code aria-current="page"}.
  *
@@ -41,12 +44,26 @@ final class TopicBreadcrumb {
      * @return {@code Topics › Religion › Category › Title}, without the category when it has none
      */
     static Nav forTopic(final Function<String, String> theT, final TopicCatalog.Topic aTopic) {
+        return forTopic(theT, aTopic, List.of());
+    }
+
+    /**
+     * @param theT        the page's translator
+     * @param aTopic      the topic the page shows
+     * @param theAncestors the topics above it, from the top of the tree down
+     *                    ({@link TopicCatalog#ancestors})
+     * @return {@code Topics › Religion › Category › Ancestors… › Title}, the category being the
+     *         top topic's, and left out when it has none
+     */
+    static Nav forTopic(final Function<String, String> theT, final TopicCatalog.Topic aTopic,
+                        final List<TopicCatalog.Topic> theAncestors) {
         final OrderedList trail = trail(theT);
         trail.add(link(TopicPaths.groupHref(aTopic.religion()), theT.apply("topics.religion." + aTopic.religion())));
-        if (!aTopic.category().isEmpty()) {
-            trail.add(link(categoryHref(aTopic.religion(), aTopic.category()),
-                theT.apply("topics.category." + aTopic.category())));
+        final String category = theAncestors.isEmpty() ? aTopic.category() : theAncestors.get(0).category();
+        if (!category.isEmpty()) {
+            trail.add(link(categoryHref(aTopic.religion(), category), theT.apply("topics.category." + category)));
         }
+        for (final TopicCatalog.Topic above : theAncestors) trail.add(link(TopicPaths.href(above), above.title()));
         trail.add(current(aTopic.title()));
         return nav(theT, trail);
     }

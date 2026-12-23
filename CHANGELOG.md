@@ -85,6 +85,63 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.7] — 2026-12-23
+
+### Added
+- **Subtopics.** A topic can now sit under another topic, any topic in any
+  religion, with a `Parent: **slug**` line, to any depth: Speaking in tongues
+  under Gifts of the Spirit under Holy Spirit. On a religion's page a
+  subtopic shows as a tree of links beneath its parent's card instead of as
+  a card of its own; a topic page lists its subtopics after its text, under
+  "Subtopics" (in all 14 languages); the breadcrumb runs through the parents.
+  The address of a page does not change. The topic API gives each topic its
+  `parents`. A test pins that every parent named exists and that the tree
+  has no loops.
+- **Tables in topics.** A topic draft can now use a Markdown pipe table. The
+  website draws it as a table that scrolls sideways on a narrow screen; the
+  topic API gives each row as a paragraph (first cell in bold, then one
+  `Column: value` line per column), so the phone app shows it without an
+  update. The tables on Gifts of the Spirit, the five ministries, Fasting,
+  Prayer and the manuscripts page showed as raw `|` text before.
+- **Topics:** ʿĪsā (Jesus in Islam); Fasting, Prayer and Ruach ha-kodesh
+  across the traditions; Gifts of the Spirit and Speaking in tongues, the
+  first subtopics. Beneath Gifts of the Spirit, a page for each gift in
+  Paul's lists (wisdom, knowledge, faith, miracles, prophecy, discerning of
+  spirits, interpretation of tongues, helps, administration, serving,
+  teaching, exhortation, giving, leadership, mercy), each saying which
+  traditions hold that it ceased; Healing moves under it too.
+  The five ministries of Ephesians 4:11 under The Church, with new pages for
+  the prophet, the evangelist and the pastor; Teaching is listed there too.
+  A subtopic from another category keeps its own place as well: the Apostle
+  stays among the disciples and Healing under Sin and salvation, while both
+  are listed under their parents.
+  Latter-day Saint topics: the Restoration, the Book of Mormon, the
+  priesthood, temples and eternal marriage, baptism for the dead, and sacred
+  garments, each with the other traditions' readings beside it.
+  The manuscripts of the scriptures: how early the surviving copies of the
+  Hebrew Bible, the New Testament, the Quran, the hadith and the Book of
+  Mormon are, how many survive, and how they compare with ancient historians.
+  It sets out, attributed, Jay Smith's case that the Quran was still being
+  shaped after Uthman, as a dated timeline beside the traditional account,
+  with the answers of Muslim scholars and historians.
+  The Shema in Arabic, Hebrew, German, Spanish, French, Swedish, Italian,
+  Russian, Turkish and Hindi.
+- **About:** the King Fahd Complex is credited in the list of sources.
+
+### Fixed
+- Topic citations of Sahih Muslim now give the familiar (Abd al-Baqi) number
+  with the book and hadith, "Muslim 1406 (book 16, hadith 32)", in place of
+  the site copy's running number ("our copy 3429"). All 38 were checked
+  against sunnah.com; three had given the running number as the familiar
+  one (165, 3608, 6633 → 43, 1456, 2605).
+- Topic tables are drawn wider than the text column, up to 1280px.
+- `[[ABBR|text]]` cross-links in an edition page's paragraphs render as
+  links instead of raw brackets, and the Shia Four Books and Nahj
+  al-Balagha pages link to each other again.
+- A topic opened from another topic, or from a topics list, now starts at the
+  top of the page; it used to open at the previous page's scroll position.
+  Back, forward and reload still leave the position to the browser.
+
 ## [1.3.6] — 2026-12-21
 
 ### Added

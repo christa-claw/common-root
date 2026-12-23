@@ -104,6 +104,15 @@ vaadin-dialog-overlay.instant-close::part(backdrop) {
 .topic-body a { color: var(--lumo-primary-text-color); }
 .topic-body code { font-size: .9em; background: var(--lumo-contrast-5pct); padding: 1px 4px; border-radius: 4px; }
 .topic-figure { margin: 20px 0 24px; }
+.topic-table { overflow-x: auto; margin: 16px 0 24px; -webkit-overflow-scrolling: touch;
+  /* wider than the 860px text column, centred on it, up to the window's width */
+  width: min(1280px, calc(100vw - 48px)); position: relative; left: 50%; transform: translateX(-50%); }
+.topic-table td { min-width: 8em; }
+.topic-table table { border-collapse: collapse; font-size: 15px; line-height: 1.5; min-width: 100%; }
+.topic-table th, .topic-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--lumo-contrast-10pct); }
+.topic-table th { font-weight: 600; border-bottom: 2px solid var(--lumo-contrast-20pct); background: var(--lumo-contrast-5pct); }
+.topic-table td:first-child { font-weight: 600; min-width: 9em; }
+.topic-table tbody tr:nth-child(even) td { background: var(--lumo-contrast-5pct); }
 .topic-figure img { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 8px; border: 1px solid var(--lumo-contrast-10pct); }
 .topic-figure figcaption { font-size: 14px; line-height: 1.5; color: var(--lumo-secondary-text-color); margin-top: 8px; max-width: 420px; }
 .topic-lineage { margin-bottom: 8px; }
@@ -126,6 +135,16 @@ vaadin-dialog-overlay.instant-close::part(backdrop) {
 .topic-card .topic-kind { margin: 0; }
 .topic-card-title { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; font-weight: 600; }
 .topic-card-summary { font-size: 14px; line-height: 1.55; color: var(--lumo-secondary-text-color); }
+/* a topic with subtopics: its card, then the tree of subtopics beneath it */
+.topic-node { display: flex; flex-direction: column; gap: 10px; }
+.topic-node > .topic-card { flex: 1; }
+.topic-children { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--lumo-contrast-10pct); font-size: 14px; line-height: 1.5; }
+.topic-node > .topic-children { margin-left: 20px; }
+.topic-children li { margin: 4px 0; }
+.topic-children .topic-children { margin-top: 4px; }
+.topic-children a { color: var(--cr-brand, var(--lumo-primary-color)); text-decoration: none; }
+.topic-children a:hover { text-decoration: underline; }
+.topic-subtopics { margin-top: 32px; }
 
 /* ── Day / night ─────────────────────────
    ThemeToggle.BOOT_SCRIPT sets theme="dark" on <html> (the device's setting,

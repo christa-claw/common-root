@@ -186,6 +186,7 @@ public class ApiTopicController {
         m.put("also", aTopic.also());
         m.put("category", aTopic.category());
         if (!aTopic.alsoIn().isEmpty()) m.put("alsoIn", aTopic.alsoIn());
+        if (!aTopic.parents().isEmpty()) m.put("parents", aTopic.parents());
         m.put("summary", aTopic.summary());
         m.put("href", TopicPaths.href(aTopic));
         m.put("version", versions.get(aTopic.slug()));
@@ -258,7 +259,8 @@ public class ApiTopicController {
      */
     static String version(final Topic aTopic) {
         return digest(String.join("\u0000", aTopic.slug(), aTopic.title(), aTopic.kind(), aTopic.religion(),
-            String.join(",", aTopic.also()), aTopic.category(), String.join(",", aTopic.alsoIn()), aTopic.summary(),
+            String.join(",", aTopic.also()), aTopic.category(), String.join(",", aTopic.alsoIn()),
+            String.join(",", aTopic.parents()), aTopic.summary(),
             TopicMarkdown.toBlocks(aTopic.body(), 1).toString()));
     }
 

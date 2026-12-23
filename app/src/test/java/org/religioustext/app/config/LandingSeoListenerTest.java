@@ -4,6 +4,7 @@ package org.religioustext.app.config;
 
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;
+import org.religioustext.app.ui.views.EditionInfo;
 import org.religioustext.app.ui.views.LandingPage;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,6 +71,27 @@ class LandingSeoListenerTest {
             assertThat(render(slug).body().select("noscript").text())
                 .describedAs("crawlable body for /read/%s", slug)
                 .isNotBlank();
+        }
+    }
+
+    /** An edition page's crawlable copy carries its cross-links as links, in
+     *  the paragraphs and the facts alike, never as {@code [[ABBR|text]]}. */
+    @Test
+    void editionProseLinksToOtherEditionsInsteadOfShowingTheMarkup() {
+        final Document doc = Document.createShell("");
+        appendCrawlableContent(doc, EditionInfo.PAGES.get("BOM"));
+
+        assertThat(doc.body().select("noscript p a[href=/edition/DC]")).isNotEmpty();
+        assertThat(doc.body().select("noscript dd a[href=/edition/PGP]")).isNotEmpty();
+        assertThat(doc.body().select("noscript").text()).doesNotContain("[[");
+    }
+
+    @Test
+    void noEditionPageInAnyLanguageServesRawMarkup() {
+        for (final var page : EditionInfo.PAGES.values()) {
+            final Document doc = Document.createShell("");
+            appendCrawlableContent(doc, page);
+            assertThat(doc.body().select("noscript").text()).as(page.slug).doesNotContain("[[");
         }
     }
 }
