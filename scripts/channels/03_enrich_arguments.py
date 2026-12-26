@@ -3,7 +3,8 @@
 # Copyright (C) 2026 Christa Claw
 """
 enrich_arguments.py — add video_id / video_url / per-verse-ref timecodes to
-transcripts/arguments.json, in place (with a .bak backup).
+the argument ledger (transcripts/arguments/), in place (with a backup in
+transcripts/arguments.bak/, taken once).
 
 Per entry:
   video_id   <- "[XXXXXXXXXXX]" token in the source_file name, else the sibling
@@ -31,8 +32,11 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledger
+
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "transcripts")
-ARGS_JSON = os.path.join(ROOT, "arguments.json")
+ARGS_JSON = ledger.LEDGER_DIR
 
 
 def _fold(s):
@@ -264,8 +268,7 @@ def _id_from_info(path):
 
 def main():
     dry = "--dry-run" in sys.argv
-    with open(ARGS_JSON, encoding="utf-8") as f:
-        entries = json.load(f)
+    entries = ledger.load(ARGS_JSON)
 
     n_id = n_tc = n_refs = n_novtt = 0
     for e in entries:
@@ -307,12 +310,8 @@ def main():
         return
     bak = ARGS_JSON + ".bak"
     if not os.path.exists(bak):
-        os.replace(ARGS_JSON, bak)
-    else:
-        os.remove(ARGS_JSON)
-    with open(ARGS_JSON, "w", encoding="utf-8") as f:
-        json.dump(entries, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+        ledger.backup(bak, ARGS_JSON)
+    ledger.save(entries, ARGS_JSON)
     print(f"written: {ARGS_JSON}  (backup: {bak})")
 
 

@@ -85,6 +85,31 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.8] — 2026-12-26
+
+### Added
+- **Topics:** The family, across the traditions, with three subtopics: the
+  father, the mother, and sons and daughters. Each sets out the roles the
+  scriptures give, whom each member submits to, and how authority in the
+  home is to be used, with the readings that differ (headship or
+  partnership, the readings of Quran 4:34, discipline, inheritance), each
+  attributed. Sons and daughters opens with Jesus at twelve, "subject unto"
+  Joseph and Mary (Luke 2:42–52).
+- **Topics:** The gospel: what the New Testament calls the good news, Paul's
+  summary in 1 Corinthians 15, and how the churches preach it, from penal
+  substitution (the wrath deserved, borne by Christ) to satisfaction,
+  victory and theosis, with the Latter-day Saint first principles and the
+  Jewish and Islamic readings, each attributed.
+- **Topics:** Repentance across the traditions: *teshuvah*, *metanoia* and
+  *tawba* in the scriptures and in each tradition's practice, with three
+  questions: whether repentance alone is enough, confession to God or to a
+  priest or bishop, and whether any sin is beyond it.
+
+### Changed
+- **Android app page:** /app now sends readers to the app on Google Play,
+  with the APK kept in its own section for phones without Google Play, and
+  a note on moving from the APK to Google Play (14 languages).
+
 ## [1.3.7] — 2026-12-23
 
 ### Added

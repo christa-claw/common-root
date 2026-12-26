@@ -5,7 +5,7 @@
 channel_progress.py — per-channel transcript-extraction progress report.
 
 "When can we notify a channel?" -> when this says DONE for it: every fetched
-transcript (.vtt on disk) has a ledger entry in transcripts/arguments.json.
+transcript (.vtt on disk) has a ledger entry in transcripts/arguments/.
 
   processed  = videos with a ledger entry (the extractor finished them)
   useful     = of those, entries the extractor flagged as carrying an argument
@@ -27,9 +27,12 @@ Usage:  python3 scripts/channels/channel_progress.py
 """
 import json, os, sys, collections, urllib.parse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledger as argledger
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TDIR = os.path.join(ROOT, "transcripts")
-LEDGER = os.path.join(TDIR, "arguments.json")
+LEDGER = argledger.LEDGER_DIR
 SITE = "https://common-root.org"
 
 SKIP_DIRS = {"__pycache__"}
@@ -42,8 +45,7 @@ def outreach_link(channel):
 
 
 def main():
-    with open(LEDGER, encoding="utf-8") as f:
-        ledger = json.load(f)
+    ledger = argledger.load(LEDGER)
 
     processed = collections.Counter()
     useful = collections.Counter()
@@ -59,7 +61,7 @@ def main():
     on_disk = collections.Counter()
     for name in sorted(os.listdir(TDIR)):
         p = os.path.join(TDIR, name)
-        if not os.path.isdir(p) or name in SKIP_DIRS:
+        if not os.path.isdir(p) or name in SKIP_DIRS or not argledger.is_channel_dir(name):
             continue
         n = 0
         for dirpath, _dirs, files in os.walk(p):

@@ -110,7 +110,7 @@ definitions (`docker/`), the API specification and reference documents
 (`docs/`), and the edition information pages (`app/src/main/resources/i18n/editions/`).
 
 **Not included:** the scripture corpus itself, the transcript-derived argument
-ledger (`transcripts/arguments.json`), translator-note ledgers and the channel
+ledger (`transcripts/arguments/`), translator-note ledgers and the channel
 registry (`channels.properties`). The copies of those files in this repository
 are empty placeholders so that the Docker image builds; a build from this tree
 runs with no seeded comments and an empty corpus until you ingest texts of your

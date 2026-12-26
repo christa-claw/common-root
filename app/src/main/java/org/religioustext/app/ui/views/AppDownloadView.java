@@ -22,13 +22,14 @@ import org.religioustext.app.i18n.LocaleUtil;
 import java.util.Optional;
 
 /**
- * {@code /app}: the Common Root? Android app, offered as an APK to install
- * straight from the site, with the steps to do it.
+ * {@code /app}: the Common Root? Android app. The page sends readers to
+ * Google Play ({@value #PLAY_URL}), and also offers the APK to install
+ * straight from the site, for phones without Google Play.
  *
- * <p>The app is not on Google Play yet, so this page is the whole of its
- * distribution: what it is, the download, how to get past Android's
- * "unknown apps" prompt, how updates work (they don't, yet: install the new
- * one over the old), screenshots of the app itself, the checksum, and what the
+ * <p>What it is and the Google Play button head the page; below come the APK
+ * download and how to get past Android's "unknown apps" prompt, screenshots of
+ * the app itself, how updates work (Google Play updates the app itself; an APK
+ * is replaced by installing the new one over it), the checksum, and what the
  * app does and does not collect.
  * The file and its numbers come from {@link AndroidRelease}; without a release
  * the page says the download is being prepared instead of offering a dead link.
@@ -48,6 +49,9 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
     /** The address this page is reached at, as a reader would type it. */
     static final String SHORT_URL = "common-root.org/app";
 
+    /** The app's public page on Google Play. */
+    static final String PLAY_URL = "https://play.google.com/store/apps/details?id=org.commonroot.reader";
+
     private static final String NAVY = "#1a3a5c";
     private static final String GOLD = "#c9a84c";
 
@@ -65,7 +69,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         allTexts.getStyle()
             .set("font-size", "14px").set("color", "var(--lumo-secondary-text-color)")
             .set("text-decoration", "none").set("white-space", "nowrap");
-        add(new SiteHeader(aBuildInfo, allTexts), hero(release), install(), body(release));
+        add(new SiteHeader(aBuildInfo, allTexts), hero(release), install(release), body(release));
     }
 
     /** {@inheritDoc} */
@@ -97,25 +101,34 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
 
         if (!onAndroid()) hero.add(elsewhere());
 
+        final Anchor play = new Anchor(PLAY_URL, "▶ " + t("app.play"));
+        play.setTarget("_blank");
+        play.getElement().setAttribute("rel", "noopener");
+        play.getElement().setAttribute("data-umami-event", "app-play");
+        play.getStyle()
+            .set("display", "inline-block").set("background", GOLD).set("color", NAVY)
+            .set("font-weight", "700").set("font-size", "18px")
+            .set("padding", "14px 34px").set("border-radius", "6px").set("text-decoration", "none");
+        final Paragraph meta = new Paragraph(t("app.play.meta"));
+        meta.getStyle()
+            .set("color", "rgba(255,255,255,0.75)").set("font-size", "13px").set("margin", "12px 0 0 0");
+        hero.add(play, meta);
+
         if (aRelease.isPresent()) {
-            final AndroidRelease r = aRelease.get();
-            final Anchor download = new Anchor(r.href(), "↓ " + t("app.download"));
-            download.getElement().setAttribute("download", r.file());
-            download.getElement().setAttribute("data-umami-event", "app-download");
-            download.getElement().setAttribute("data-umami-event-version", r.version());
-            download.getStyle()
-                .set("display", "inline-block").set("background", GOLD).set("color", NAVY)
-                .set("font-weight", "700").set("font-size", "18px")
-                .set("padding", "14px 34px").set("border-radius", "6px").set("text-decoration", "none");
-            final Paragraph meta = new Paragraph(t("app.download.meta",
-                r.version(), Long.toString(r.megabytes()), r.minAndroid()));
-            meta.getStyle()
-                .set("color", "rgba(255,255,255,0.75)").set("font-size", "13px").set("margin", "12px 0 0 0");
-            hero.add(download, meta);
-        } else {
-            final Paragraph soon = new Paragraph(t("app.unavailable"));
-            soon.getStyle().set("color", "white").set("font-weight", "600").set("margin", "0");
-            hero.add(soon);
+            // The site sets <base href="/">, so a bare "#apk" would lead to the home page:
+            // the link points at this page's section and scrolls the page to it in place,
+            // stopping below the sticky header, whose height grows on a narrow phone screen.
+            final Anchor apk = new Anchor("app#apk", t("app.play.or"));
+            apk.getElement().setAttribute("router-ignore", true);
+            apk.getElement().executeJs("this.addEventListener('click', e => { e.preventDefault();"
+                + " const sec = document.getElementById('apk'), page = sec.parentElement,"
+                + " header = page.firstElementChild;"
+                + " page.scrollTo({top: page.scrollTop + sec.getBoundingClientRect().top"
+                + " - page.getBoundingClientRect().top - header.offsetHeight - 8, behavior: 'smooth'}); })");
+            apk.getStyle()
+                .set("display", "inline-block").set("color", "white").set("font-size", "14px")
+                .set("margin-top", "10px").set("text-decoration", "underline");
+            hero.add(apk);
         }
         return hero;
     }
@@ -166,11 +179,32 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
         return s;
     }
 
-    private Div install() {
+    private Div install(final Optional<AndroidRelease> aRelease) {
         final Div s = column("40px 6% 0");
-        s.add(prose(t("app.notOnPlay")));
+        s.setId("apk");
+        s.add(heading(t("app.install.title")), prose(t("app.apk.intro")));
 
-        s.add(heading(t("app.install.title")));
+        if (aRelease.isPresent()) {
+            final AndroidRelease r = aRelease.get();
+            final Anchor download = new Anchor(r.href(), "↓ " + t("app.download"));
+            download.getElement().setAttribute("download", r.file());
+            download.getElement().setAttribute("data-umami-event", "app-download");
+            download.getElement().setAttribute("data-umami-event-version", r.version());
+            download.getStyle()
+                .set("display", "inline-block").set("background", NAVY).set("color", "white")
+                .set("font-weight", "700").set("font-size", "16px")
+                .set("padding", "11px 26px").set("border-radius", "6px").set("text-decoration", "none");
+            final Paragraph meta = new Paragraph(t("app.download.meta",
+                r.version(), Long.toString(r.megabytes()), r.minAndroid()));
+            meta.getStyle()
+                .set("color", "var(--lumo-secondary-text-color)").set("font-size", "13px").set("margin", "8px 0 16px 0");
+            s.add(download, meta);
+        } else {
+            final Paragraph soon = new Paragraph(t("app.unavailable"));
+            soon.getStyle().set("font-weight", "600");
+            s.add(soon);
+        }
+
         final OrderedList steps = new OrderedList();
         steps.getStyle().set("padding-inline-start", "22px").set("margin", "0 0 8px 0");
         for (int i = 1; i <= 5; i++) {
@@ -421,7 +455,7 @@ public class AppDownloadView extends VerticalLayout implements HasDynamicTitle {
 
     private Div body(final Optional<AndroidRelease> aRelease) {
         final Div s = column("12px 6% 56px");
-        s.add(heading(t("app.update.title")), prose(t("app.update.body")));
+        s.add(heading(t("app.update.title")), prose(t("app.update.body")), prose(t("app.switch")));
 
         if (aRelease.isPresent() && !aRelease.get().sha256().isEmpty()) {
             final Span sum = new Span(aRelease.get().sha256());

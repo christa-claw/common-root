@@ -30,14 +30,17 @@ docker/basex-content/data/
 *.log
 application-local.properties
 
-# Transcripts — raw VTT files not committed, but arguments.json is,
-# and so are the translator-note ledgers (notes-*.json): the app Dockerfile
-# bakes both into the image, so they must be in git to reach prod.
+# Transcripts — raw VTT files not committed, but the argument ledger is
+# (transcripts/arguments/, one JSON file per channel — a single arguments.json
+# until 2026-12-25), and so are the translator-note ledgers (notes-*.json): the
+# app Dockerfile bakes both into the image, so they must be in git to reach prod.
 transcripts/**/*.vtt
 transcripts/**/*.txt
 transcripts/**/*.info.json
 transcripts/downloaded.txt
-!transcripts/arguments.json
+!transcripts/arguments/
+!transcripts/arguments/*.json
+transcripts/arguments/*.tmp
 !transcripts/notes-*.json
 !transcripts/README.md
 
@@ -48,8 +51,10 @@ backups/
 
 # transcript enrichment leftovers
 transcripts/__pycache__/
+transcripts/arguments.json
 transcripts/arguments.json.bak*
 transcripts/arguments.json.pre-*
+transcripts/arguments.bak*/
 
 # Python bytecode
 __pycache__/

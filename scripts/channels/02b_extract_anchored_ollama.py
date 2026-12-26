@@ -58,6 +58,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ea = importlib.import_module("02_extract_arguments")
 oll = importlib.import_module("02_extract_arguments_ollama")
 import verse_scan as vs
+import ledger
 from comment_id import mint_comment_id
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
@@ -259,17 +260,12 @@ def to_entry(window, res, rel, channel, tradition, video_url, index):
 
 
 def load_ledger_from(path):
-    if not os.path.exists(path):
-        return []
-    with open(path) as f:
-        return json.load(f)
+    return ledger.load(path)
 
 
 def save_ledger(results):
-    tmp = OUTPUT_FILE + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(results, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, OUTPUT_FILE)
+    # OUTPUT_FILE is the shard directory, or a single .json file for --output pilots.
+    ledger.save(results, OUTPUT_FILE)
 
 
 def main():
@@ -281,7 +277,7 @@ def main():
                     help="only videos whose existing entry is useful but ref-less")
     ap.add_argument("--dry-run", action="store_true",
                     help="scan and report windows; make no model calls and write nothing")
-    ap.add_argument("--output", help="write to this file instead of arguments.json "
+    ap.add_argument("--output", help="write to this single .json file instead of the ledger "
                                      "(pilot runs, so the live ledger and the "
                                      "nightly job cannot collide)")
     ap.add_argument("--window-chars", type=int, default=1500)
@@ -321,7 +317,7 @@ def main():
 
     for channel in priority_order(os.listdir(TRANSCRIPTS_DIR)):
         cdir = os.path.join(TRANSCRIPTS_DIR, channel)
-        if not os.path.isdir(cdir) or channel.startswith(".") or channel == "__pycache__":
+        if not os.path.isdir(cdir) or not ledger.is_channel_dir(channel):
             continue
         if only and channel not in only:
             continue

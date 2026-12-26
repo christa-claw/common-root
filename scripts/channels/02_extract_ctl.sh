@@ -5,7 +5,7 @@
 # extract_ctl.sh — pause/resume control for the local Ollama comment extractor.
 #
 # The extractor is resumable (it skips any source_file already recorded in
-# arguments.json), so "pause" just stops the process and "start"/"resume" runs
+# the ledger in transcripts/arguments/), so "pause" just stops the process and "start"/"resume" runs
 # it again, picking up where it left off. `stop` sends SIGTERM, which the
 # extractor catches to save the current batch and exit cleanly; if it is mid
 # model-call it is force-killed after a short grace period — safe either way,
@@ -27,14 +27,16 @@ cd "$REPO" || { echo "cannot cd $REPO"; exit 1; }
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; }
 
 progress() {
-  [ -f transcripts/arguments.json ] || return 0
+  [ -d transcripts/arguments ] || return 0
   "$PY" - <<'PY'
-import json
+import sys
+sys.path.insert(0, 'scripts/channels')
+import ledger
 try:
-    d = json.load(open('transcripts/arguments.json'))
-    print(f"  arguments.json: {len(d)} processed, {sum(1 for r in d if r.get('useful'))} useful")
+    d = ledger.load()
+    print(f"  ledger: {len(d)} processed, {sum(1 for r in d if r.get('useful'))} useful")
 except Exception as e:
-    print(f"  (arguments.json not readable this instant: {e})")
+    print(f"  (ledger not readable this instant: {e})")
 PY
 }
 
@@ -87,9 +89,11 @@ case "${1:-status}" in
     RESUMED="$(grep 'Resuming:' "$LOG" 2>/dev/null | tail -1 | sed 's/[^0-9]//g')"
     TOTAL="$(find transcripts -name '*.vtt' | wc -l | tr -d ' ')"
     STARTED="$STARTED" ELAPSED="$ELAPSED" RESUMED="$RESUMED" TOTAL="$TOTAL" "$PY" - <<'PY'
-import json, os
+import json, os, sys
+sys.path.insert(0, 'scripts/channels')
+import ledger
 
-processed = len(json.load(open('transcripts/arguments.json')))
+processed = len(ledger.load())
 total     = int(os.environ['TOTAL'] or 0)
 resumed   = os.environ['RESUMED']
 started   = os.environ['STARTED'].strip()

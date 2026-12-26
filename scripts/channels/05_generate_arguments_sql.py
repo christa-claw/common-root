@@ -216,7 +216,7 @@ def main():
 
     for channel in sorted(os.listdir(TRANSCRIPTS_DIR)):
         channel_dir = os.path.join(TRANSCRIPTS_DIR, channel)
-        if not os.path.isdir(channel_dir) or channel.startswith('.'):
+        if not os.path.isdir(channel_dir) or channel.startswith('.') or channel.startswith('arguments'):   # ledger dir
             continue
 
         tradition = CHANNEL_TRADITION.get(channel, "Unknown")

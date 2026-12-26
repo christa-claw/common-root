@@ -60,6 +60,7 @@ transcripts/README.md
 !RUNGS.md
 !channels.properties
 !transcripts/arguments.json
+!transcripts/arguments/
 !transcripts/arguments.sql
 !transcripts/notes-
 !transcripts/mentioned_sources.md

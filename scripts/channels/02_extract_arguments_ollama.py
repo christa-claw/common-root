@@ -25,7 +25,7 @@ Usage:
   python3 extract_arguments_ollama.py --limit 5                        # smoke test
   OLLAMA_MODEL=llama3.2:latest python3 extract_arguments_ollama.py     # faster, rougher
 
-Output: transcripts/arguments.json (same file/shape as the API extractor).
+Output: transcripts/arguments/ (same ledger/shape as the API extractor; ledger.py).
 """
 import argparse
 import glob
@@ -42,6 +42,7 @@ import urllib.request
 import importlib
 ea = importlib.import_module("02_extract_arguments")
 from comment_id import mint_comment_id
+import ledger
 
 OLLAMA_URL   = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "gemma4:latest")
@@ -202,9 +203,8 @@ def main():
     only = {c.strip() for c in args.channels.split(",")} if args.channels else None
 
     results, existing = [], set()
-    if os.path.exists(OUTPUT_FILE):
-        with open(OUTPUT_FILE) as f:
-            results = json.load(f)
+    if ledger.exists(OUTPUT_FILE):
+        results = ledger.load(OUTPUT_FILE)
         existing = {r["source_file"] for r in results if "source_file" in r}
         print(f"Resuming: {len(existing)} already processed")
 
@@ -213,7 +213,7 @@ def main():
 
     for channel in sorted(os.listdir(TRANSCRIPTS_DIR)):
         cdir = os.path.join(TRANSCRIPTS_DIR, channel)
-        if not os.path.isdir(cdir) or channel.startswith('.') or channel == "__pycache__":
+        if not os.path.isdir(cdir) or not ledger.is_channel_dir(channel):
             continue
         if only and channel not in only:
             continue
@@ -303,12 +303,9 @@ def main():
 
 
 def _save(results):
-    # Atomic write: never leave a half-written arguments.json if paused/killed
-    # mid-save (it's the tracked seed the app image is built from).
-    tmp = OUTPUT_FILE + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(results, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, OUTPUT_FILE)
+    # Atomic per shard (ledger.save): never leaves a half-written file if
+    # paused/killed mid-save (it's the tracked seed the app image is built from).
+    ledger.save(results, OUTPUT_FILE)
 
 
 def _summary(results, skipped, errors):

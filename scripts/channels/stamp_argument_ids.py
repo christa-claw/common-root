@@ -5,7 +5,7 @@
 cmt_ id (see comment_id.py). Idempotent — entries that already carry an `id`
 are left untouched, so re-running is a no-op. Writes a .bak first.
 
-    python3 scripts/channels/stamp_argument_ids.py            # stamp transcripts/arguments.json
+    python3 scripts/channels/stamp_argument_ids.py            # stamp transcripts/arguments/
     python3 scripts/channels/stamp_argument_ids.py --dry-run  # report only, write nothing
 
 Going forward the extractor mints ids at creation; this only fills the ~11.7k
@@ -20,19 +20,18 @@ import sys
 from collections import Counter
 
 from comment_id import mint_comment_id
+import ledger
 
-LEDGER = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                      "transcripts", "arguments.json")
+LEDGER = ledger.LEDGER_DIR
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--file", default=LEDGER, help="ledger path (default: transcripts/arguments.json)")
+    ap.add_argument("--file", default=LEDGER, help="ledger directory, or a single .json file (default: transcripts/arguments/)")
     ap.add_argument("--dry-run", action="store_true", help="report only; do not write")
     args = ap.parse_args()
 
-    with open(args.file, encoding="utf-8") as f:
-        entries = json.load(f)
+    entries = ledger.load(args.file)
 
     stamped = 0
     already = 0
@@ -79,10 +78,8 @@ def main():
         print("nothing to write (all entries already stamped).")
         return 0 if not collisions else 2
 
-    shutil.copy2(args.file, args.file + ".bak")
-    with open(args.file, "w", encoding="utf-8") as f:
-        json.dump(entries, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    ledger.backup(args.file.rstrip("/") + ".bak", args.file)
+    ledger.save(entries, args.file)
     print(f"written: {args.file}  (backup: {args.file}.bak)")
     return 0 if not collisions else 2
 

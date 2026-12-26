@@ -6,8 +6,8 @@ _Studera texterna som formar vår värld._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.7 |
-| Generated | 2026-12-23 |
+| Version | 1.3.8 |
+| Generated | 2026-12-26 |
 <!-- /AUTOGEN:meta -->
 
 ## Vad det är

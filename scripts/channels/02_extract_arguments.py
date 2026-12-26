@@ -10,7 +10,7 @@ Usage:
     export ANTHROPIC_API_KEY=your_key_here
     python3 scripts/channels/02_extract_arguments.py
 
-Output: transcripts/arguments.json
+Output: transcripts/arguments/ (one file per channel, see ledger.py)
 Resumable: already-processed files are skipped on re-run.
 """
 
@@ -18,14 +18,17 @@ import os
 import re
 import json
 import glob
+import sys
 import time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledger
 try:
     import anthropic
 except ImportError:          # only needed for the API path; the ollama
     anthropic = None         # extractor imports this module for its maps/helpers
 
 TRANSCRIPTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "transcripts")
-OUTPUT_FILE     = os.path.join(TRANSCRIPTS_DIR, "arguments.json")
+OUTPUT_FILE     = ledger.LEDGER_DIR   # the ledger (a directory of per-channel shards)
 
 # Map channel folder names to tradition
 # The channel's own perspective, which the extraction prompt states twice: once
@@ -334,9 +337,8 @@ def main():
     existing_files = set()
 
     # Resume from existing output
-    if os.path.exists(OUTPUT_FILE):
-        with open(OUTPUT_FILE) as f:
-            results = json.load(f)
+    if ledger.exists(OUTPUT_FILE):
+        results = ledger.load(OUTPUT_FILE)
         existing_files = {r['source_file'] for r in results}
         print(f"Resuming: {len(existing_files)} already processed")
 
@@ -344,7 +346,7 @@ def main():
 
     for channel in sorted(os.listdir(TRANSCRIPTS_DIR)):
         channel_dir = os.path.join(TRANSCRIPTS_DIR, channel)
-        if not os.path.isdir(channel_dir) or channel.startswith('.'):
+        if not os.path.isdir(channel_dir) or not ledger.is_channel_dir(channel):
             continue
 
         tradition = CHANNEL_TRADITION.get(channel, "Unknown")
@@ -392,13 +394,11 @@ def main():
 
             # Save incrementally every 10 files
             if (processed + skipped + errors) % 10 == 0:
-                with open(OUTPUT_FILE, 'w') as f:
-                    json.dump(results, f, indent=2, ensure_ascii=False)
+                ledger.save(results, OUTPUT_FILE)
 
             time.sleep(0.5)
 
-    with open(OUTPUT_FILE, 'w') as f:
-        json.dump(results, f, indent=2, ensure_ascii=False)
+    ledger.save(results, OUTPUT_FILE)
 
     useful = [r for r in results if r.get('useful')]
     print(f"\nDone. Useful: {len(useful)}, Skipped: {skipped}, Errors: {errors}")

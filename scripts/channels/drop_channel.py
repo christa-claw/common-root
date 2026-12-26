@@ -6,7 +6,7 @@
 Removing a channel touches six places. Two of them will put it back if you
 miss them, which is why this exists rather than a note in a doc:
 
-  1. transcripts/arguments.json   its entries                  (this script)
+  1. transcripts/arguments/      its entries                  (this script)
   2. channels.properties          its fetch block              (this script)
   3. transcripts/<folder>/        its .vtt files               (this script, moved aside)
   4. prod MySQL  comments         deleted by the ORPHAN SWEEP on the next app
@@ -42,8 +42,11 @@ import shutil
 import sys
 from datetime import datetime
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledger as argledger
+
 REPO       = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LEDGER     = os.path.join(REPO, "transcripts", "arguments.json")
+LEDGER     = argledger.LEDGER_DIR
 PROPS      = os.path.join(REPO, "channels.properties")
 TRANSCRIPTS = os.path.join(REPO, "transcripts")
 REMOVED    = os.path.join(TRANSCRIPTS, "_removed")
@@ -151,8 +154,7 @@ def main():
         sys.exit("the extractor is running (PID %d) and would clobber the edit — "
                  "pause it first:\n    scripts/channels/02_extract_ctl.sh stop" % pid)
 
-    with open(LEDGER, encoding="utf-8") as f:
-        ledger = json.load(f)
+    ledger = argledger.load(LEDGER)
     mine = [e for e in ledger if e.get("channel") == ch]
     seedable = [e for e in mine if e.get("id") and e.get("verse_refs")]
     if not mine:
@@ -185,13 +187,10 @@ def main():
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
     backup = LEDGER + ".bak.before-drop-%s-%s" % (ch.replace(" ", "_"), stamp)
-    shutil.copy2(LEDGER, backup)
+    argledger.backup(backup, LEDGER)
 
     kept = [e for e in ledger if e.get("channel") != ch]
-    tmp = LEDGER + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(kept, f, ensure_ascii=False)
-    os.replace(tmp, LEDGER)
+    argledger.save(kept, LEDGER)
     print("ledger  : %d entries removed, %d remain (backup: %s)"
           % (len(mine), len(kept), os.path.basename(backup)))
 

@@ -47,7 +47,9 @@ class AppDownloadStringsTest {
     @Test
     void everyLanguageHasEveryStringOfThePage() throws Exception {
         final Set<String> english = appKeys(bundle(""));
-        assertThat(english).contains("app.title", "app.download", "app.install.5", "app.privacy.body");
+        assertThat(english).contains("app.title", "app.download", "app.install.5", "app.privacy.body",
+            "app.play", "app.play.meta", "app.play.or", "app.apk.intro", "app.switch");
+        assertThat(english).doesNotContain("app.notOnPlay");
         for (final String lang : LANGS) {
             assertThat(appKeys(bundle(lang))).as("app.* keys in %s", lang).isEqualTo(english);
         }
@@ -64,6 +66,12 @@ class AppDownloadStringsTest {
                 .format(new Object[] {AppDownloadView.SHORT_URL});
             assertThat(elsewhere).as(lang).contains(AppDownloadView.SHORT_URL).doesNotContain("''");
         }
+    }
+
+    @Test
+    void thePageLinksToTheAppOnGooglePlay() {
+        assertThat(AppDownloadView.PLAY_URL)
+            .isEqualTo("https://play.google.com/store/apps/details?id=org.commonroot.reader");
     }
 
     @Test

@@ -4,9 +4,9 @@
 """
 build_links.py
 ==============
-Turn the scripture references already extracted into transcripts/arguments.json
+Turn the scripture references already extracted into the ledger (transcripts/arguments/)
 into shareable reader links (the format documented in docs/link-format.md), and
-write them back into arguments.json.
+write them back into the ledger.
 
 This is the Python mirror of the Java ReaderLink codec: a reference dict
   {"type":"bible","code":"JHN","chapter":8,"verse":58}   -> "JHN.8.58"
@@ -20,7 +20,7 @@ default Bible -> kjv (public domain, always available) and Qur'an -> q-en
 
 No API calls — pure transform over the existing JSON. Re-runnable / idempotent.
 
-    python3 scripts/channels/04_build_links.py            # enrich transcripts/arguments.json in place
+    python3 scripts/channels/04_build_links.py            # enrich transcripts/arguments/ in place
     python3 scripts/channels/04_build_links.py --dry-run  # print a sample, write nothing
 """
 
@@ -28,7 +28,10 @@ import json
 import os
 import sys
 
-ARGS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "transcripts", "arguments.json")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledger
+
+ARGS = ledger.LEDGER_DIR
 
 DEFAULT_SRC = {"bible": "kjv", "quran": "q-en"}
 
@@ -89,8 +92,7 @@ def enrich(entries):
 
 def main():
     dry = "--dry-run" in sys.argv
-    with open(ARGS, encoding="utf-8") as f:
-        entries = json.load(f)
+    entries = ledger.load(ARGS)
 
     n_refs, n_links = enrich(entries)
 
@@ -106,10 +108,9 @@ def main():
     print(f"\n{len(entries)} entries, {n_refs} refs, {n_links} links generated.")
 
     if dry:
-        print("(dry run — arguments.json not modified)")
+        print("(dry run — ledger not modified)")
         return
-    with open(ARGS, "w", encoding="utf-8") as f:
-        json.dump(entries, f, ensure_ascii=False, indent=2)
+    ledger.save(entries, ARGS)
     print(f"Wrote {ARGS}")
 
 

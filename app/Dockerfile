@@ -27,12 +27,14 @@ RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
 
 COPY --from=build /build/target/*.jar app.jar
 
-# Seed source for DataSeeder: at startup it reads transcripts/arguments.json
-# relative to the working dir (/app) and rebuilds the system-user comments from
-# it. Baking it in means the comment catalogue travels with the app image and
-# refreshes on every deploy (DataSeeder re-seeds deterministically). Without
-# this the deployed app finds no file and seeds zero comments.
-COPY --chown=appuser:appgroup transcripts/arguments.json /app/transcripts/arguments.json
+# Seed source for DataSeeder: at startup it reads the argument ledger,
+# transcripts/arguments/ (one JSON file per channel; a single arguments.json
+# until 2026-12-25, when it passed GitHub's 100 MB file limit), relative to the
+# working dir (/app) and rebuilds the system-user comments from it. Baking it in
+# means the comment catalogue travels with the app image and refreshes on every
+# deploy (DataSeeder re-seeds deterministically). Without this the deployed app
+# finds no ledger and seeds zero comments.
+COPY --chown=appuser:appgroup transcripts/arguments/ /app/transcripts/arguments/
 
 # Translator-note ledgers: NotesSeeder scans transcripts/notes-*.json at startup
 # (e.g. notes-lut1912.json, the 1912 Lutherbibel's 85 footnotes) and seeds them
@@ -43,7 +45,7 @@ COPY --chown=appuser:appgroup transcripts/notes-*.json /app/transcripts/
 
 # Channel registry: DataSeeder reads channels.properties at startup for each
 # channel's real outreach email (the .email lines) to make its account claimable
-# via password-reset. Same rationale as arguments.json — it travels with the
+# via password-reset. Same rationale as the argument ledger — it travels with the
 # image and refreshes on deploy. Missing => channels fall back to unclaimable
 # placeholders (the seed still runs).
 COPY --chown=appuser:appgroup channels.properties /app/channels.properties

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Christa Claw
 """
 drop_argument.py — surgically remove bad extracted arguments from the ledger
-(transcripts/arguments.json), one entry at a time or by pattern.
+(transcripts/arguments/), one entry at a time or by pattern.
 
 Two removal modes with different meanings:
   requeue    delete the entry entirely -> the extractor RE-PROCESSES that
@@ -40,8 +40,11 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ledger as argledger
+
 REPO    = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LEDGER  = os.path.join(REPO, "transcripts", "arguments.json")
+LEDGER  = argledger.LEDGER_DIR
 PIDFILE = os.path.join(REPO, "transcripts", ".ollama_extract.pid")
 
 
@@ -76,8 +79,7 @@ def main():
         sys.exit(1)
     cmd, pattern = sys.argv[1], sys.argv[2]
 
-    with open(LEDGER) as f:
-        ledger = json.load(f)
+    ledger = argledger.load(LEDGER)
 
     hits = [e for e in ledger if matches(e, pattern)]
     if not hits:
@@ -108,10 +110,7 @@ def main():
         ledger = [({"source_file": e["source_file"], "useful": False, "dropped": True}
                    if id(e) in hit_ids else e) for e in ledger]
 
-    tmp = LEDGER + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(ledger, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, LEDGER)
+    argledger.save(ledger, LEDGER)
     print(f"done — ledger now {len(ledger)} entries "
           f"({'removed' if cmd == 'requeue' else 'tombstoned'} {len(hits)})")
 

@@ -6,8 +6,8 @@ _Studia i testi che plasmano il nostro mondo._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.7 |
-| Generated | 2026-12-23 |
+| Version | 1.3.8 |
+| Generated | 2026-12-26 |
 <!-- /AUTOGEN:meta -->
 
 ## Che cos'è

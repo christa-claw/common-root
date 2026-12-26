@@ -75,7 +75,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 HERE            = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ARGUMENTS_FILE  = os.path.join(HERE, "transcripts", "arguments.json")
+ARGUMENTS_FILE  = os.path.join(HERE, "transcripts", "arguments")   # ledger shards (ledger.py)
 LEDGER_FILE     = os.path.join(HERE, "transcripts", "video_liveness.json")
 
 OEMBED          = "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json"
@@ -130,8 +130,9 @@ def video_id_of(row):
 # ── data ──────────────────────────────────────────────────────────────
 
 def load_arguments():
-    with open(ARGUMENTS_FILE, encoding="utf-8") as f:
-        return json.load(f)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ledger
+    return ledger.load(ARGUMENTS_FILE)
 
 
 def visible_rows(rows):
@@ -330,7 +331,7 @@ def report(rows, all_rows, ledger, gone_ids):
     no_vid = sum(1 for r in rows if not video_id_of(r))
     useful_no_refs = sum(1 for r in all_rows if r.get("useful") and not r.get("verse_refs"))
     print("\n── coverage ──")
-    print(f"  rows in arguments.json        : {len(all_rows)}")
+    print(f"  rows in the argument ledger   : {len(all_rows)}")
     print(f"  visible (useful + verse_refs) : {len(rows)}")
     print(f"  NOT CHECKED — no recoverable id: {no_vid}  (no video_id, video_url or [id] in the filename)")
     print(f"  NOT CHECKED — useful, no refs : {useful_no_refs}  (never reach a page)")

@@ -2,7 +2,6 @@
 // Copyright (C) 2026 Christa Claw
 package org.religioustext.app.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.religioustext.app.model.user.Comment;
 import org.religioustext.app.model.user.CommentReference;
@@ -25,9 +24,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Seeds pre-populated arguments from transcripts/arguments.json into the database.
+ * Seeds pre-populated arguments from the argument ledger (transcripts/arguments/,
+ * one file per channel — see {@link ArgumentLedger}) into the database.
  * Runs at startup and RE-SEEDS deterministically: all system-user comments are
- * replaced from the file, so enrichment passes over arguments.json (video links,
+ * replaced from the ledger, so enrichment passes over it (video links,
  * timecodes, corrections) land in the DB on the next start. Safe because system
  * comments are never user-edited and nothing references their ids. If the file
  * is missing or unparseable, the existing rows are left untouched.
@@ -81,19 +81,20 @@ public class DataSeeder {
     @Order(100)   // before DevTestDataSeeder (@Order 200), which claims a channel this creates
     @Transactional
     public void seed() {
-        final File jsonFile = locateArgumentsJson();
-        if (jsonFile == null) {
-            log.warn("No arguments.json under '{}' (tried from the working directory and its"
-                + " parent; cwd={}). Keeping existing seed.",
+        final ArgumentLedger ledger = ArgumentLedger.locate(transcriptsDir);
+        if (ledger == null) {
+            log.warn("No argument ledger (arguments/ or arguments.json) under '{}' (tried from"
+                + " the working directory and its parent; cwd={}). Keeping existing seed.",
                 transcriptsDir, new File(".").getAbsolutePath());
             return;
         }
-        log.info("Seeding arguments from {}", jsonFile.getAbsolutePath());
+        log.info("Seeding arguments from {}", ledger.location().getAbsolutePath());
 
         try {
             final ObjectMapper mapper = new ObjectMapper();
-            final List<Map<String, Object>> entries = mapper.readValue(
-                jsonFile, new TypeReference<>() {});
+            // All shards or nothing: read() throws on any bad shard, and the catch
+            // below then keeps the existing seed instead of orphan-sweeping it.
+            final List<Map<String, Object>> entries = ledger.read(mapper);
 
             // MERGE, don't replace (V14 — "channel corrections survive restarts"): load the
             // existing seed keyed by stable public_id. Rows a human edited are PRESERVED
@@ -476,20 +477,6 @@ public class DataSeeder {
         if (direct.exists()) return direct;
         final File parent = new File("..", "channels.properties");
         return parent.exists() ? parent : null;
-    }
-
-    /** Resolve arguments.json under the configured transcripts dir. A relative
-     *  dir is tried from the working directory AND from its parent — mvn
-     *  spring-boot:run uses the app module as the working directory while the
-     *  transcripts live at the repo root, one level up. */
-    private File locateArgumentsJson() {
-        final File direct = new File(transcriptsDir, "arguments.json");
-        if (direct.exists()) return direct;
-        if (!new File(transcriptsDir).isAbsolute()) {
-            final File fromParent = new File(".." + File.separator + transcriptsDir, "arguments.json");
-            if (fromParent.exists()) return fromParent;
-        }
-        return null;
     }
 
     private int toInt(final Object aValue) {
