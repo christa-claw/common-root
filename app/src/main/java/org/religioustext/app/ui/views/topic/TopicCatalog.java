@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -55,6 +56,13 @@ import java.util.regex.Pattern;
  * breadcrumb in its category, and is only listed under its parents: the Apostle stays among
  * the disciples and is listed under the five ministries too. Its address stays {@code /topics/<group>/<slug>}: the tree arranges the pages, it does not
  * move them. A parent that names no topic, or that would make a loop, is passed over.
+ *
+ * <p>A topic may have translations, {@code docs/topics/i18n/<slug>_<lang>.md} (packed as
+ * {@code classpath:topics/i18n/}), each a whole draft in the same format. A translation
+ * gives the page's title, summary and body in that language; everything else (kind,
+ * religion, category, parents, order) is the English draft's. {@link #all(String)} is the
+ * catalog as a reader of a language sees it: every topic, translated where a translation
+ * exists, English where none does.
  *
  * <p>Pattern: Singleton (lazy holder) — the topics are fixed for the life of the jar.
  *
@@ -263,6 +271,13 @@ public final class TopicCatalog {
     private static final Pattern MARKED = Pattern.compile("\\*\\*(\\w+)\\*\\*");
 
     private final List<Topic> topics;
+    /** Language, then slug: the translated topics. */
+    private final Map<String, Map<String, Topic>> translations;
+    /** Language: {@link #all(String)}, made once per language. */
+    private final Map<String, List<Topic>> byLanguage;
+
+    /** A translation's file name: {@code <slug>_<lang>.md}. */
+    private static final Pattern TRANSLATION = Pattern.compile("^([a-z0-9-]+)_([a-z]{2,3})\\.md$");
 
     /** @return the catalog, loaded on first use */
     public static TopicCatalog shared() {
@@ -275,6 +290,81 @@ public final class TopicCatalog {
         drafts().values().forEach(found::addAll);
         found.sort(LISTED);
         this.topics = List.copyOf(found);
+        this.translations = translate(this.topics, translationDrafts());
+        final Map<String, List<Topic>> langs = new LinkedHashMap<>();
+        translations.forEach((lang, bySlug) -> langs.put(lang,
+            topics.stream().map(t -> bySlug.getOrDefault(t.slug(), t)).toList()));
+        this.byLanguage = Collections.unmodifiableMap(langs);
+    }
+
+    /**
+     * @return each translation's file name and text, {@code classpath:topics/i18n/<slug>_<lang>.md}
+     * @throws UncheckedIOException if one cannot be read
+     */
+    static Map<String, String> translationDrafts() {
+        final Map<String, String> found = new LinkedHashMap<>();
+        try {
+            for (final Resource r : new PathMatchingResourcePatternResolver()
+                    .getResources("classpath*:topics/i18n/*_*.md")) {
+                if (r.getFilename() == null) continue;
+                found.put(r.getFilename(), new String(r.getInputStream().readAllBytes(), StandardCharsets.UTF_8));
+            }
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return found;
+    }
+
+    /**
+     * @param theTopics the English topics
+     * @param theDrafts translation drafts by file name, {@code <slug>_<lang>.md}
+     * @return language, then slug: each translated topic, the English topic with the
+     *         translation's title, summary and body. A file whose slug names no topic, or
+     *         whose name does not match, is passed over
+     */
+    static Map<String, Map<String, Topic>> translate(final List<Topic> theTopics, final Map<String, String> theDrafts) {
+        final Map<String, Map<String, Topic>> out = new LinkedHashMap<>();
+        theDrafts.forEach((name, text) -> {
+            final Matcher m = TRANSLATION.matcher(name);
+            if (!m.matches()) return;
+            final String slug = m.group(1);
+            final String lang = m.group(2);
+            theTopics.stream().filter(t -> t.slug().equals(slug)).findFirst().ifPresent(en -> {
+                final Topic tr = parse(slug, text);
+                out.computeIfAbsent(lang, l -> new LinkedHashMap<>()).put(slug, new Topic(en.slug(), tr.title(),
+                    en.kind(), en.religion(), en.also(), tr.summary(), tr.body(), en.category(), en.order(),
+                    en.alsoIn(), en.parents()));
+            });
+        });
+        return out;
+    }
+
+    /**
+     * @param aLang a language code, {@code fi}; English or unknown gives the English topics
+     * @return every topic as a reader of that language sees it: translated where a
+     *         translation exists, else English; in the {@link #LISTED} order of the English
+     */
+    public List<Topic> all(final String aLang) {
+        return aLang == null ? topics : byLanguage.getOrDefault(aLang, topics);
+    }
+
+    /**
+     * @param aTopic a topic
+     * @param aLang  a language code
+     * @return the topic in that language if it has a translation, else as it is
+     */
+    public Topic in(final Topic aTopic, final String aLang) {
+        if (aLang == null) return aTopic;
+        return translations.getOrDefault(aLang, Map.of()).getOrDefault(aTopic.slug(), aTopic);
+    }
+
+    /**
+     * @param aSlug a topic's slug
+     * @param aLang a language code
+     * @return whether the topic has a translation in that language
+     */
+    public boolean translated(final String aSlug, final String aLang) {
+        return aLang != null && translations.getOrDefault(aLang, Map.of()).containsKey(aSlug);
     }
 
     /**
@@ -499,8 +589,11 @@ public final class TopicCatalog {
             if (p.isBlank() || p.startsWith("#")) continue;
             final String plain = p.replace('\n', ' ')
                 .replaceAll("\\[([^\\]]+)]\\([^)]+\\)", "$1")
-                .replace("**Summary.**", "").replace("*", "").replace("`", "").strip();
-            return plain.length() > 240 ? plain.substring(0, plain.lastIndexOf(' ', 237)) + "…" : plain;
+                .replaceFirst("^\\*\\*[^*]{1,40}?[.:：。।]\\*\\*\\s*", "")   // its label: **Summary.**, **Tiivistelmä.**
+                .replace("*", "").replace("`", "").strip();
+            if (plain.length() <= 240) return plain;
+            final int space = plain.lastIndexOf(' ', 237);   // Chinese and Japanese have none: cut where it falls
+            return plain.substring(0, space > 120 ? space : 237) + "…";
         }
         return "";
     }

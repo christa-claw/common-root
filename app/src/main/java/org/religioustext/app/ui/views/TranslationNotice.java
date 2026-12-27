@@ -32,7 +32,7 @@ import com.vaadin.flow.component.html.Span;
  * self-undermining. The English sentence is always shown beneath, so the claim
  * is legible even if its translation is not.
  */
-final class TranslationNotice {
+public final class TranslationNotice {
 
     /** Where corrections go. Public repo, so anyone reading this can act on it. */
     private static final String CORRECTIONS_HREF =
@@ -40,7 +40,7 @@ final class TranslationNotice {
 
     /** Minimal view of {@code Component.getTranslation(String, Locale)}. */
     @FunctionalInterface
-    interface Translator {
+    public interface Translator {
         String get(String aKey, Locale aLocale);
     }
 
@@ -53,7 +53,7 @@ final class TranslationNotice {
      * @param anEnglishHref where the English original lives; may be null, in
      *                      which case no "read the original" link is offered
      */
-    static Component forLocale(final Locale aLocale, final Translator aT,
+    public static Component forLocale(final Locale aLocale, final Translator aT,
                                final String anEnglishHref) {
         if (aLocale == null || "en".equals(aLocale.getLanguage())) return null;
         if ("reviewed".equals(aT.get("i18n.status", aLocale))) return null;

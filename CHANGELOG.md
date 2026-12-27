@@ -85,6 +85,21 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.9] — 2026-12-27
+
+### Added
+- **Translated topics.** The site and the phone app now show a topic in the reader's language
+  where it has a translation (Trinity, Atonement and the Shema, in 13 languages), with a note
+  that it was machine-translated and not yet checked by a native speaker, and a link to the
+  English. Every other topic stays in English. The notice itself is now translated into all
+  14 languages, on topic, About and edition pages alike.
+- **Subtopics in the phone app.** A religion's screen lists each topic's subtopics beneath it,
+  a step in, as the website does (Gifts of the Spirit under Holy Spirit, the father, mother
+  and children under the family).
+- **Share in the phone app.** The verse and topic screens have a Share button that opens the
+  phone's own share sheet (text messages, WhatsApp, email, Copy…) with the verse's words or the
+  topic's title and its link on common-root.org, so it works for anyone, with the app or without.
+
 ## [1.3.8] — 2026-12-26
 
 ### Added

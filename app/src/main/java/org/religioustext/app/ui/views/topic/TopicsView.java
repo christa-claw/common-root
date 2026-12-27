@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Christa Claw
 package org.religioustext.app.ui.views.topic;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
@@ -24,7 +25,9 @@ import org.religioustext.app.ui.Analytics;
 import org.religioustext.app.ui.components.AccountLinks;
 import org.religioustext.app.ui.views.BuildInfo;
 import org.religioustext.app.ui.views.SiteHeader;
+import org.religioustext.app.ui.views.TranslationNotice;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -117,7 +120,7 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         title = t("topics.title");
         page.add(new H1(title), new Paragraph(t("topics.indexLead")));
         addAccountNote();
-        page.add(TopicLinks.religions(catalog, this::t,
+        page.add(TopicLinks.religions(catalog.all(lang()), this::t,
             n -> getTranslation("topics.count", LocaleUtil.currentLocale(), n)));
     }
 
@@ -138,7 +141,8 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
             page.add(line, new H2(t("topics.title")));
         });
         addAccountNote();
-        page.add(TopicLinks.group(aReligion, catalog.byReligion().getOrDefault(aReligion, List.of()), this::t));
+        page.add(TopicLinks.group(aReligion,
+            TopicCatalog.byReligion(catalog.all(lang())).getOrDefault(aReligion, List.of()), this::t));
         // a breadcrumb's category link ends in #category-…: scroll to it once the page is drawn. The router
         // sets the address after this runs, so look again a moment later as well
         page.getElement().executeJs("const go = () => { const e = location.hash"
@@ -146,36 +150,48 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
             + " go(); setTimeout(go, 60); setTimeout(go, 300);");
     }
 
-    private void showTopic(final TopicCatalog.Topic aTopic) {
+    private void showTopic(final TopicCatalog.Topic anEnglish) {
+        // the page in the reader's language where it has a translation; its tree and links too
+        final String lang = lang();
+        final TopicCatalog.Topic aTopic = catalog.in(anEnglish, lang);
+        final List<TopicCatalog.Topic> all = catalog.all(lang);
+        final List<TopicCatalog.Topic> trail = catalog.trail(anEnglish).stream().map(t -> catalog.in(t, lang)).toList();
         title = aTopic.title();
         final Span kind = new Span(t("topics.kind." + aTopic.kind()));
         kind.addClassName("topic-kind");
         if (!auth.isAuthenticated()) {
             final Paragraph lead = new Paragraph(t("topics.account.lead"));
             lead.addClassName("topic-account-lead");
-            page.add(TopicBreadcrumb.forTopic(this::t, aTopic, catalog.trail(aTopic)), kind,
+            page.add(TopicBreadcrumb.forTopic(this::t, aTopic, trail), kind,
                 new H1(aTopic.title()), lead,
                 new AccountLinks(t("action.signIn"), t("action.createAccount"), t("action.signOut")));
-            TopicLinks.subtopics(aTopic, catalog.all(), this::t).ifPresent(page::add);
+            TopicLinks.subtopics(aTopic, all, this::t).ifPresent(page::add);
             return;
         }
         final Paragraph draft = new Paragraph(t("topics.draft"));
         draft.addClassName("topic-draft");
-        page.add(TopicBreadcrumb.forTopic(this::t, aTopic, catalog.trail(aTopic)), kind,
-            new H1(aTopic.title()), draft, new Html(TopicMarkdown.toHtml(linked(aTopic), 1)));
-        TopicLinks.subtopics(aTopic, catalog.all(), this::t).ifPresent(page::add);
+        page.add(TopicBreadcrumb.forTopic(this::t, aTopic, trail), kind, new H1(aTopic.title()));
+        // a translated page says it has not been checked by a native speaker, and links the English
+        if (catalog.translated(aTopic.slug(), lang)) {
+            final Component notice = TranslationNotice.forLocale(LocaleUtil.currentLocale(), this::getTranslation,
+                TopicPaths.href(aTopic) + "?lang=en");
+            if (notice != null) page.add(notice);
+        }
+        page.add(draft, new Html(TopicMarkdown.toHtml(linked(aTopic, all), 1)));
+        TopicLinks.subtopics(aTopic, all, this::t).ifPresent(page::add);
         // one event per topic read, broken down by topic in Umami; sent once the tracker has loaded,
         // since a topic is often the first page of a visit. A topic with no category leaves it out
-        Analytics.trackWhenReady(this, "topic-view", "topic", aTopic.title(), "religion", aTopic.religion(),
+        Analytics.trackWhenReady(this, "topic-view", "topic", anEnglish.title(), "religion", aTopic.religion(),
             "category", aTopic.category().isEmpty() ? null : aTopic.category());
     }
 
     /**
-     * @param aTopic a topic
+     * @param aTopic    a topic, in the reader's language
+     * @param theTopics every topic, in the reader's language
      * @return its body with the New Testament passages under its Old Testament ones, and
      *         its mentions of other topics and its related topics linked
      */
-    private String linked(final TopicCatalog.Topic aTopic) {
+    private String linked(final TopicCatalog.Topic aTopic, final List<TopicCatalog.Topic> theTopics) {
         final String body = TopicNewTestament.add(aTopic.body(), (book, chapter) -> {
             try {
                 return crossRefs.forChapter(book, chapter);
@@ -183,7 +199,11 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
                 return Map.of();   // without the database the page still shows, without them
             }
         });
-        return TopicRelated.link(TopicMentions.link(body, aTopic, catalog.all()), aTopic.religion(), catalog.all());
+        // a translated page's related names are in its language, and some name topics not yet
+        // translated by their English title: look them up in both
+        final List<TopicCatalog.Topic> names = new ArrayList<>(theTopics);
+        names.addAll(catalog.all());
+        return TopicRelated.link(TopicMentions.link(body, aTopic, theTopics), aTopic.religion(), names);
     }
 
     private void showNotFound() {
@@ -201,6 +221,11 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
     @Override
     public String getPageTitle() {
         return title + " · Common Root?";
+    }
+
+    /** @return the reader's language code, as the topics are looked up in */
+    private static String lang() {
+        return LocaleUtil.currentLocale().getLanguage();
     }
 
     private String t(final String aKey) {

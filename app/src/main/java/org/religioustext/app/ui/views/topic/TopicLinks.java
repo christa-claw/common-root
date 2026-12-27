@@ -79,11 +79,11 @@ public final class TopicLinks {
      * @return a grid with one tile per religion: its topic count, its name, and the
      *         first few of its topics' titles
      */
-    static Div religions(final TopicCatalog aCatalog, final Function<String, String> theT,
+    static Div religions(final List<TopicCatalog.Topic> theTopics, final Function<String, String> theT,
                          final IntFunction<String> theCount) {
         final Div grid = new Div();
         grid.addClassName("topic-cards");
-        aCatalog.byReligion().forEach((religion, topics) -> {
+        TopicCatalog.byReligion(theTopics).forEach((religion, topics) -> {
             final Anchor tile = new Anchor(TopicPaths.groupHref(religion));
             tile.addClassName("topic-card");
             final Span count = new Span(theCount.apply(topics.size()));

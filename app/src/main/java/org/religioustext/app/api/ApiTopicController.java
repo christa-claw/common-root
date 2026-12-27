@@ -33,6 +33,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -53,8 +54,10 @@ import java.util.function.Function;
  * a matching {@code If-None-Match} is a 304.
  *
  * <p>{@code lang} translates the names of the groups and kinds
- * ({@code topics.religion.*}, {@code topics.kind.*}); the pages themselves are in
- * English for now, which {@code language} says.
+ * ({@code topics.religion.*}, {@code topics.kind.*}), and gives a topic's title, summary
+ * and page in that language where it has a translation ({@link TopicCatalog#all(String)}),
+ * else in English. Each topic's {@code language} says which: {@code en}, or the language
+ * of its translation, which has not been checked by a native speaker.
  *
  * @author Christa Claw
  * @version 1.2.0-SNAPSHOT
@@ -73,13 +76,19 @@ public class ApiTopicController {
     private final List<Topic> topics;
     private final Function<String, Optional<String>> lineage;
     private final Map<String, String> versions = new LinkedHashMap<>();
+    /** The topics as a reader of a language sees them, translated where they can be. */
+    private final Function<String, List<Topic>> inLanguage;
+    /** The English topics by slug: a topic not among them is a translation. */
+    private final Map<String, Topic> english = new LinkedHashMap<>();
+    /** Each translation's version, {@code <lang>/<slug>}, made on first use. */
+    private final Map<String, String> translatedVersions = new ConcurrentHashMap<>();
 
     /**
      * @param aTranslations the site's translations, for group and kind names
      */
     @Autowired
     public ApiTopicController(final I18NProvider aTranslations) {
-        this(aTranslations, TopicCatalog.shared().all(), TopicLineage.shared()::of);
+        this(aTranslations, TopicCatalog.shared().all(), TopicLineage.shared()::of, TopicCatalog.shared()::all);
     }
 
     /**
@@ -89,10 +98,47 @@ public class ApiTopicController {
      */
     ApiTopicController(final I18NProvider aTranslations, final List<Topic> theTopics,
                        final Function<String, Optional<String>> aLineage) {
+        this(aTranslations, theTopics, aLineage, lang -> theTopics);
+    }
+
+    /**
+     * @param aTranslations the translations
+     * @param theTopics     the topics to serve, in the catalog's listed order
+     * @param aLineage      a religion's line from Abraham, as Markdown, if it has one
+     * @param anInLanguage  the topics as a reader of a language sees them, in the same order
+     */
+    ApiTopicController(final I18NProvider aTranslations, final List<Topic> theTopics,
+                       final Function<String, Optional<String>> aLineage,
+                       final Function<String, List<Topic>> anInLanguage) {
         this.translations = aTranslations;
         this.topics = List.copyOf(theTopics);
         this.lineage = aLineage;
-        for (final Topic t : this.topics) versions.put(t.slug(), version(t));
+        this.inLanguage = anInLanguage;
+        for (final Topic t : this.topics) {
+            versions.put(t.slug(), version(t));
+            english.put(t.slug(), t);
+        }
+    }
+
+    /** @return the topics in a language, translated where they can be */
+    private List<Topic> in(final Locale aLocale) {
+        return inLanguage.apply(aLocale.getLanguage());
+    }
+
+    /** @return whether a topic, as served, is a translation rather than the English */
+    private boolean translated(final Topic aTopic) {
+        return english.get(aTopic.slug()) != aTopic;
+    }
+
+    /** @return the language a topic is served in: {@code en}, or its translation's */
+    private String languageOf(final Topic aTopic, final Locale aLocale) {
+        return translated(aTopic) ? aLocale.getLanguage() : CONTENT_LANGUAGE;
+    }
+
+    /** @return the version of a topic as served: the English one's, or its translation's */
+    private String versionOf(final Topic aTopic, final Locale aLocale) {
+        if (!translated(aTopic)) return versions.get(aTopic.slug());
+        return translatedVersions.computeIfAbsent(aLocale.getLanguage() + "/" + aTopic.slug(), k -> version(aTopic));
     }
 
     /**
@@ -109,12 +155,13 @@ public class ApiTopicController {
         final Locale locale = locale(aLang);
         final List<Map<String, Object>> list = new ArrayList<>();
         final StringBuilder all = new StringBuilder(locale.getLanguage());
-        for (final Topic t : topics) {
-            list.add(summary(t));
-            all.append('|').append(versions.get(t.slug()));
+        final List<Topic> shown = in(locale);
+        for (final Topic t : shown) {
+            list.add(summary(t, locale));
+            all.append('|').append(versionOf(t, locale));
         }
         final List<Map<String, Object>> groups = new ArrayList<>();
-        TopicCatalog.byReligion(topics).forEach((religion, held) -> {
+        TopicCatalog.byReligion(shown).forEach((religion, held) -> {
             final Map<String, Object> g = new LinkedHashMap<>();
             g.put("religion", religion);
             g.put("name", t(locale, "topics.religion." + religion));
@@ -159,25 +206,28 @@ public class ApiTopicController {
                                         @RequestParam(value = "lang", required = false) final String aLang,
                                         @RequestHeader(value = "If-None-Match", required = false)
                                         final String anIfNoneMatch) {
-        final Optional<Topic> found = topics.stream().filter(t -> t.slug().equals(aSlug)).findFirst();
+        final Optional<Topic> found = in(locale(aLang)).stream().filter(t -> t.slug().equals(aSlug)).findFirst();
         if (found.isEmpty()) {
             return ResponseEntity.status(404).contentType(MediaType.APPLICATION_JSON)
                 .body(ApiError.of(404, "unknown_topic", "No topic '" + aSlug + "'. See /api/v1/topics.", "topics"));
         }
         final Topic topic = found.get();
         final Locale locale = locale(aLang);
-        final Map<String, Object> body = summary(topic);
+        final Map<String, Object> body = summary(topic, locale);
         body.put("kindName", t(locale, "topics.kind." + topic.kind()));
         body.put("religionName", t(locale, "topics.religion." + topic.religion()));
         body.put("lang", locale.getLanguage());
-        body.put("language", CONTENT_LANGUAGE);
         body.put("blocks", TopicMarkdown.toBlocks(topic.body(), 1).stream().map(ApiTopicController::block).toList());
         // the version is the page's; the names follow lang, so the ETag carries both
-        return ok(versions.get(topic.slug()) + "-" + locale.getLanguage(), anIfNoneMatch, body);
+        return ok(versionOf(topic, locale) + "-" + locale.getLanguage(), anIfNoneMatch, body);
     }
 
-    /** @return a topic's index entry: what a list of topics shows, and its version */
-    private Map<String, Object> summary(final Topic aTopic) {
+    /**
+     * @return a topic's index entry: what a list of topics shows, its version, and the
+     *         language it is served in ({@code language}; {@code translated} when that is a
+     *         translation, not checked by a native speaker)
+     */
+    private Map<String, Object> summary(final Topic aTopic, final Locale aLocale) {
         final Map<String, Object> m = new LinkedHashMap<>();
         m.put("slug", aTopic.slug());
         m.put("title", aTopic.title());
@@ -189,7 +239,9 @@ public class ApiTopicController {
         if (!aTopic.parents().isEmpty()) m.put("parents", aTopic.parents());
         m.put("summary", aTopic.summary());
         m.put("href", TopicPaths.href(aTopic));
-        m.put("version", versions.get(aTopic.slug()));
+        m.put("version", versionOf(aTopic, aLocale));
+        m.put("language", languageOf(aTopic, aLocale));
+        if (translated(aTopic)) m.put("translated", true);
         return m;
     }
 

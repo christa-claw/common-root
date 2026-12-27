@@ -9,7 +9,7 @@
     <parent>
         <groupId>org.religioustext</groupId>
         <artifactId>religious-texts-parent</artifactId>
-        <version>1.3.8</version>
+        <version>1.3.9</version>
     </parent>
 
     <artifactId>app</artifactId>
@@ -143,7 +143,7 @@
                 </includes>
             </resource>
             <!-- Topic pages (/topics/<group>/<slug>), one folder per group as in the URL;
-                 read by TopicCatalog. lineage/ and i18n/ are not pages. -->
+                 read by TopicCatalog, with i18n/'s translations of them. lineage/ is not pages. -->
             <resource>
                 <directory>${project.basedir}/../docs/topics</directory>
                 <targetPath>topics</targetPath>
@@ -154,6 +154,8 @@
                     <include>islam/*.md</include>
                     <include>lds/*.md</include>
                     <include>across/*.md</include>
+                    <!-- translations, <slug>_<lang>.md; the glossaries (glossary-<lang>.md) stay out -->
+                    <include>i18n/*_*.md</include>
                 </includes>
             </resource>
             <!-- Each religion's line from Abraham, atop its group page; read by TopicLineage. -->

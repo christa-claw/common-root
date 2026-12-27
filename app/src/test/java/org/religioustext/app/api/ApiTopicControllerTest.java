@@ -135,4 +135,27 @@ class ApiTopicControllerTest {
             List.of("christianity"), "Hear, O Israel.", SHEMA.body() + " more");
         assertThat(ApiTopicController.version(SHEMA)).hasSize(16).isNotEqualTo(ApiTopicController.version(edited));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aTranslatedTopicIsServedInTheReadersLanguageAndSaysSo() {
+        final Topic shemaFi = new Topic("shema", "Šema", "doctrine", "judaism", List.of("christianity"),
+            "Kuule, Israel.", "**Tiivistelmä.** Kuule.");
+        final ApiTopicController api = new ApiTopicController(new TranslationProvider(), List.of(PILLARS, SHEMA),
+            r -> Optional.empty(), lang -> "fi".equals(lang) ? List.of(PILLARS, shemaFi) : List.of(PILLARS, SHEMA));
+
+        final var fi = (Map<String, Object>) api.index("fi", null).getBody();
+        final var listed = (List<Map<String, Object>>) fi.get("topics");
+        assertThat(listed.get(1)).containsEntry("title", "Šema").containsEntry("language", "fi")
+            .containsEntry("translated", true);
+        assertThat(listed.get(0)).containsEntry("language", "en").doesNotContainKey("translated");
+        final var page = (Map<String, Object>) api.topic("shema", "fi", null).getBody();
+        assertThat(page).containsEntry("title", "Šema").containsEntry("language", "fi");
+
+        final var en = (Map<String, Object>) api.index("en", null).getBody();
+        assertThat(((List<Map<String, Object>>) en.get("topics")).get(1)).containsEntry("title", "The Shema");
+        assertThat(fi.get("version")).isNotEqualTo(en.get("version"));
+        assertThat(listed.get(1).get("version"))
+            .isNotEqualTo(((List<Map<String, Object>>) en.get("topics")).get(1).get("version"));
+    }
 }

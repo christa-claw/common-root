@@ -6,8 +6,8 @@ _ادرس النصوص التي تشكّل عالمنا._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.8 |
-| Generated | 2026-12-26 |
+| Version | 1.3.9 |
+| Generated | 2026-12-27 |
 <!-- /AUTOGEN:meta -->
 
 ## ما هو
