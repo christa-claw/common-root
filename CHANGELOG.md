@@ -85,6 +85,41 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.12] — 2026-12-29
+
+### Fixed
+- **1.3.11 could not start.** V29 declared `topic_acls.acl_id` as `CHAR(40)`.
+  Every id column in this database is `VARCHAR(40)`, because every one is
+  mapped `@Column(length = 40)`, which Hibernate validates as VARCHAR — and
+  `ddl-auto=validate` makes that fatal rather than cosmetic: the
+  SessionFactory fails to build, no EntityManager is created, and the
+  application exits. V29 was written from V11 without noticing that **V12
+  exists for precisely this reason** and had already converted the V11
+  access-control columns, quoting the identical error. **V30** converts the
+  column and the release boots. Prod ran 1.3.11 for about a minute before
+  being rolled back to 1.3.10; the schema change itself applied cleanly and
+  was left in place.
+- **`topic_acls.acl_id` now carries its foreign key.** V29's header claimed it
+  was a soft reference with no FK, "as V11". Wrong on both counts: V11
+  declared `fk_comments_acl` and V12 recreated it, so a comment's `acl_id` is
+  a real FK to `acls(id)`. V30 adds `fk_topic_acls_acl` with `ON DELETE
+  CASCADE` — cascade rather than the comments' `SET NULL` because `acl_id` is
+  `NOT NULL` here, so a topic with no ACL is a topic with no row, which is
+  what inheriting means. Deleting a custom topic ACL in the admin editor now
+  drops the pointer and the topic inherits again; before the constraint it
+  left a row pointing at an ACL that no longer existed.
+
+### Known gaps
+- **Nothing in the test suite boots the Spring context.** There is no
+  `@SpringBootTest` anywhere, so 696 passing tests say nothing about whether
+  the application starts, and a schema-validation failure reaches production
+  unopposed. That is the gap this release was caught by rather than protected
+  from, and it wants a context-load smoke test against a real MySQL before the
+  next migration.
+- The gaps listed under 1.3.11 are unchanged: no topic-context editor, so a
+  single topic cannot yet differ from its group; `orphanedAclNames()` is only
+  logged; `ApiAuthFilter.guestMay` still refuses `/api/v1/topics/{slug}`.
+
 ## [1.3.11] — 2026-12-29
 
 ### Added
