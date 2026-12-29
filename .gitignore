@@ -104,3 +104,13 @@ app/node_modules/
 # Written by the Vaadin production build (a zipped copy of the compiled frontend, ~800 KB).
 # Not tracked: builds work without it, and a committed copy could silently serve a stale frontend.
 app/src/main/bundles/
+
+# Transient files that were blocking a release's clean-tree check (2026-12-29).
+# source tarballs staged to a build container
+_build-src.tgz
+# pilot extractor runs (--output), often 100MB+
+transcripts/_pilot-*.json
+# editor swap files
+*.swp
+# assistant scratch output
+Claude outputs/

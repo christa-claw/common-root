@@ -19,6 +19,8 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.WildcardParameter;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
+import org.religioustext.app.model.user.BasicLevel;
+import org.religioustext.app.service.TopicAccess;
 import org.religioustext.app.i18n.LocaleUtil;
 import org.religioustext.app.service.CrossRefQueryService;
 import org.religioustext.app.ui.Analytics;
@@ -64,6 +66,7 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
     private final Div page = new Div();
     private final CrossRefQueryService crossRefs;
     private final AuthenticationContext auth;
+    private final TopicAccess access;
     private String title = "";
 
     /**
@@ -73,9 +76,10 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
      * @param anAuth     who is reading: a topic's text is for signed-in readers
      */
     public TopicsView(final BuildInfo aBuildInfo, final CrossRefQueryService aCrossRefs,
-                      final AuthenticationContext anAuth) {
+                      final AuthenticationContext anAuth, final TopicAccess anAccess) {
         this.crossRefs = aCrossRefs;
         this.auth = anAuth;
+        this.access = anAccess;
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -119,14 +123,23 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
     private void showIndex() {
         title = t("topics.title");
         page.add(new H1(title), new Paragraph(t("topics.indexLead")));
-        addAccountNote();
-        page.add(TopicLinks.religions(catalog.all(lang()), this::t,
+        final List<TopicCatalog.Topic> listed = catalog.all(lang());
+        addAccountNote(listed);
+        page.add(TopicLinks.religions(listed, this::t,
             n -> getTranslation("topics.count", LocaleUtil.currentLocale(), n)));
     }
 
-    /** Tells a reader who is not signed in, above a list of topics, that reading one needs an account. */
-    private void addAccountNote() {
+    /**
+     * Tells a reader who is not signed in, above a list of topics, that reading one needs an
+     * account - but only while that is still true of something on the page. Once every topic
+     * listed is open to the world the sentence is false, and telling a visitor they need an
+     * account for pages they can already read is worse than saying nothing.
+     *
+     * @param theListed the topics this page lists
+     */
+    private void addAccountNote(final java.util.Collection<TopicCatalog.Topic> theListed) {
         if (auth.isAuthenticated()) return;
+        if (!access.anyClosedToWorld(theListed)) return;
         final Paragraph note = new Paragraph(t("topics.account.note"));
         note.addClassName("topic-account-note");
         page.add(note);
@@ -140,9 +153,10 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
             line.addClassName("topic-lineage");
             page.add(line, new H2(t("topics.title")));
         });
-        addAccountNote();
-        page.add(TopicLinks.group(aReligion,
-            TopicCatalog.byReligion(catalog.all(lang())).getOrDefault(aReligion, List.of()), this::t));
+        final List<TopicCatalog.Topic> listed =
+            TopicCatalog.byReligion(catalog.all(lang())).getOrDefault(aReligion, List.of());
+        addAccountNote(listed);
+        page.add(TopicLinks.group(aReligion, listed, this::t));
         // a breadcrumb's category link ends in #category-…: scroll to it once the page is drawn. The router
         // sets the address after this runs, so look again a moment later as well
         page.getElement().executeJs("const go = () => { const e = location.hash"
@@ -159,11 +173,25 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         title = aTopic.title();
         final Span kind = new Span(t("topics.kind." + aTopic.kind()));
         kind.addClassName("topic-kind");
-        if (!auth.isAuthenticated()) {
+        // How much of this topic the reader may see: the body (read), its metadata and
+        // summary (browse), or neither. Keyed on the ENGLISH topic, so a translation inherits
+        // the access of the page it translates. A topic with no ACL resolves to the rule the
+        // site shipped with - signed in reads, anonymous does not - so nothing changes here
+        // until an ACL exists. See TopicAccess.
+        final BasicLevel level = access.levelFor(anEnglish, auth.isAuthenticated());
+        if (!level.atLeast(BasicLevel.read)) {
             final Paragraph lead = new Paragraph(t("topics.account.lead"));
             lead.addClassName("topic-account-lead");
             page.add(TopicBreadcrumb.forTopic(this::t, aTopic, trail), kind,
-                new H1(aTopic.title()), lead,
+                new H1(aTopic.title()));
+            // browse: the opening paragraph, which the open topic index already serves, so
+            // showing it here publishes nothing that was not public already.
+            if (level.atLeast(BasicLevel.browse) && !aTopic.summary().isBlank()) {
+                final Paragraph summary = new Paragraph(aTopic.summary());
+                summary.addClassName("topic-summary");
+                page.add(summary);
+            }
+            page.add(lead,
                 new AccountLinks(t("action.signIn"), t("action.createAccount"), t("action.signOut")));
             TopicLinks.subtopics(aTopic, all, this::t).ifPresent(page::add);
             return;

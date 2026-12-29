@@ -85,6 +85,50 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.10] — 2026-12-29
+
+### Added
+- **Per-topic and per-group access control.** A topic's readability is now an
+  ACL rather than a boolean: `topic:<slug>` overrides `topics:<religion>`, and a
+  topic with neither resolves to the rule the site shipped with, so nothing
+  changes until an ACL is created. `BasicLevel.browse` does what it has always
+  meant — the breadcrumb, kind, title, summary and subtopic links, but not the
+  body — and `read` adds the body. Access is keyed on the English topic, so a
+  translation inherits the access of the page it translates. The index and group
+  pages stop telling a visitor that reading needs an account once every topic
+  they list is open to the world. The ACLs are named rather than custom, so they
+  show up in the admin ACL editor and need no new screen.
+  The API is deliberately stricter for now: `ApiAuthFilter.guestMay` still
+  refuses `/api/v1/topics/{slug}` outright, so the phone app asks for an account
+  where the website may not. Fail-closed, and a follow-up.
+- **Copy-on-write ACLs for objects addressed by name.** `forkAclByName` clones
+  whatever an object inherits into an ACL of its own (the object-context edit of
+  access-control §4a), `removeAclByName` puts it back to inheriting, and
+  `listByNamePrefix` lists a convention-named family. `createNamedAcl` now takes
+  an explicit machine key. Unlike a comment's fork these are not marked custom,
+  so they appear in the admin ACL editor: `custom` hides per-object ACLs because
+  there may be millions of comment ones, where a topic's is one of a couple of
+  hundred and has to be editable somewhere. On topics: `ensureOwnAcl`,
+  `resetToInherited`, `hasOwnAcl`.
+- **`TopicAccess.orphanedAclNames()`** — topic ACLs whose topic is gone. A
+  comment's fork is keyed to an immutable id; a topic's is keyed to its slug,
+  which is a filename, so renaming a draft silently drops its ACL and the topic
+  falls back to its group. Where the ACL was restricting the page, falling back
+  opens it. Nothing calls this yet; it wants wiring into a startup check before
+  topic-level restriction is relied on.
+- **Topic: concealing the faith under threat** (Judaism, comparison, also
+  Christianity and Islam). Permitted concealment under persecution across the
+  three traditions: Matthew 10:16 and the flight from city to city, the Hebrew
+  midwives and Rahab, Peter at Antioch, the three Jewish exceptions, the Qur'anic
+  dispensation, and Spain between 1492 and 1609, where the conversos, the Oran
+  fatwa and Calvin's Nicodemites answered one pressure three ways.
+
+### Changed
+- **The taqiyya page carries Matthew 10:16 and 10:23.** It already set out the
+  Christian material — the midwives, Rahab, Peter's denial, Augustine — but not
+  the verse Christians cite for prudence in hostile settings, which sits in the
+  same discourse as the denial warning it did quote. Those who allow concealment
+  and those who forbid it both read Matthew 10, and the page now says so.
 ## [1.3.9] — 2026-12-27
 
 ### Added

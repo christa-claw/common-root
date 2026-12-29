@@ -179,8 +179,24 @@ public class AclService {
      *  org via {@link #attachToGroup}) to give it effect. */
     @Transactional
     public Acl createNamedAcl(final String aLabel, final String anOwnerAccessorId) {
+        return createNamedAcl(aLabel, anOwnerAccessorId, null);
+    }
+
+    /**
+     * MODE 1 with a chosen machine key — for ACLs addressed by a convention rather than by a
+     * generated id, such as a topic's {@code topic:<slug>} or a group's
+     * {@code topics:<religion>} ({@link org.religioustext.app.service.TopicAccess}). Callers
+     * that do not care pass {@code null} and get the generated {@code named:<uuid>}.
+     *
+     * @param aLabel             the human-readable label
+     * @param anOwnerAccessorId  the owner, or null
+     * @param aName              the machine key, or null for a generated one
+     * @return the new ACL
+     */
+    @Transactional
+    public Acl createNamedAcl(final String aLabel, final String anOwnerAccessorId, final String aName) {
         final Acl acl = new Acl();
-        acl.setName("named:" + UUID.randomUUID());
+        acl.setName(aName != null && !aName.isBlank() ? aName : "named:" + UUID.randomUUID());
         acl.setLabel(aLabel == null || aLabel.isBlank() ? "New ACL" : aLabel.trim());
         acl.setCustom(false);
         acl.setSystem(false);
@@ -248,6 +264,65 @@ public class AclService {
         final Acl custom = cloneAcl(source, "comment:" + aComment.getId());
         aComment.setAclId(custom.getId());                    // managed entity → flushes
         return custom;
+    }
+
+    /**
+     * Fork an ACL under a chosen name, copying the entries of the one it inherits from — the
+     * object-context edit of docs/access-control.md §4a, for objects addressed by a name
+     * convention rather than by an {@code aclId} column. Idempotent: an existing ACL of that
+     * name is returned untouched, so "edit this object's access" can call it every time.
+     *
+     * <p>Unlike {@link #ensureCustomCommentAcl}, the fork is NOT marked custom. {@code custom}
+     * hides a per-object ACL from the admin list because there may be millions of them; a
+     * topic's is one of a couple of hundred, is worth seeing at a glance, and has to be
+     * editable somewhere. The copy-on-write behaviour is the same either way — the flag
+     * decides listing, not semantics.
+     *
+     * @param aName        the machine key for the fork, e.g. {@code topic:qiraat}
+     * @param aSourceName  the ACL to copy from, e.g. {@code topics:islam}; a missing or null
+     *                     source falls through to the system default
+     * @param aLabel       the label the fork carries in the admin list
+     * @return the fork, created or found
+     */
+    @Transactional
+    public Acl forkAclByName(final String aName, final String aSourceName, final String aLabel) {
+        final Acl existing = findByName(aName);
+        if (existing != null) return existing;
+        final Acl source = aSourceName != null ? findByName(aSourceName) : null;
+        final Acl fork = cloneAcl(source != null ? source : findSystemDefault(), aName);
+        fork.setCustom(false);     // see the note above: listable, and still a per-object fork
+        fork.setLabel(aLabel);
+        return fork;
+    }
+
+    /**
+     * Drop a forked ACL, so its object goes back to inheriting — the reset-to-inherited of
+     * §4a. A system ACL is never removed, so a mistyped name cannot delete the system default.
+     *
+     * @param aName the fork's machine key
+     * @return {@code true} if an ACL was removed
+     */
+    @Transactional
+    public boolean removeAclByName(final String aName) {
+        final Acl acl = findByName(aName);
+        if (acl == null || acl.isSystem()) return false;
+        em.remove(acl);
+        return true;
+    }
+
+    /**
+     * Every ACL whose machine key starts with a prefix, listed whether custom or not — so a
+     * convention-named family ({@code topic:}, {@code topics:}) can be shown and audited.
+     *
+     * @param aPrefix the machine-key prefix
+     * @return the ACLs, by name
+     */
+    @Transactional(readOnly = true)
+    public List<Acl> listByNamePrefix(final String aPrefix) {
+        return em.createQuery(
+                "SELECT a FROM Acl a WHERE a.name LIKE :p ORDER BY a.name", Acl.class)
+            .setParameter("p", aPrefix + "%")
+            .getResultList();
     }
 
     /** Deep-copy an ACL's entries into a new NON-system CUSTOM (instance) ACL — no label,
