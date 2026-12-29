@@ -85,6 +85,65 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.11] — 2026-12-29
+
+### Added
+- **Topics take part in the one access-control mechanism.** 1.3.10 gave topics
+  their own resolution by naming convention; this replaces it. A topic now
+  points at an ACL the way a comment does, so both edit modes of
+  access-control §4a work on it: edit in the topic's context and it is
+  repointed at a copy-on-write custom ACL, leaving everything else that
+  inherited the same ACL untouched; edit a shared ACL directly and every topic
+  still inheriting it moves. The pointer needs somewhere to live — a comment
+  carries `acl_id` on its own row, a topic is Markdown on the classpath with no
+  row at all — so **V29** adds `topic_acls(slug, acl_id)` and nothing else.
+  That side table is the whole concession: above it the model is unchanged,
+  same `Acl`, same `Ace`, same `cloneAcl`, same resolution call.
+- **Inheritance runs up the topic tree.** A topic's own ACL, else the nearest
+  ancestor topic's by `TopicCatalog.trail`, else its group's
+  `topics:<religion>`, else the system default. Speaking in tongues follows
+  Gifts of the Spirit follows Holy Spirit, which is what a reader would expect
+  and what 1.3.10's religion-only inheritance could not express.
+- **The four group ACLs are provisioned at boot** and appear in the admin ACL
+  editor, which is what 1.3.10 promised and did not deliver: nothing created
+  them, so that screen listed only the system default.
+- **PfanderFilms** (Jay Smith) in the channel map, with both of his addresses.
+
+### Changed
+- **Group ACLs are provisioned OPEN, at `world read`.** Deliberate, and more
+  permissive than the site has ever been — a topic body has always needed an
+  account. It puts the mechanism into service with every topic link working for
+  a reader without one; `world` then drops to `browse` per group in the admin
+  editor, leaving titles and summaries public and the bodies behind an account.
+  Only a group's first boot writes its grants, so a restart never re-opens a
+  group that has been lowered. Anything crawled while a group is open stays
+  crawled.
+- **`forkAclByName` is gone, replaced by `AclService.cloneAsCustom`.** 1.3.10
+  shipped forks marked `custom = false` so they would show in the admin editor.
+  That was a second mechanism beside the one comments use, which is exactly
+  what this subsystem is supposed not to have. Per-object ACLs are custom again
+  and hidden from that list, as a comment's are; what belongs in the list is
+  the shared group ACL, and now is.
+- **The provisioner creates no per-topic ACLs.** An earlier cut created one for
+  every topic at boot. That would have retired the shared ACL on day one —
+  every topic pointing at a private copy means editing `topics:islam` moves
+  nothing.
+- Build tarballs, pilot extractor output and editor swap files are ignored, so
+  a stray `_build-src.tgz` can no longer fail the publish script's clean-tree
+  check mid-release.
+
+### Known gaps
+- **No topic-context editor yet.** `ensureCustomAcl` is reachable from the
+  service and from nothing else, so a single topic cannot yet be given access
+  that differs from its group. Group-level control through the admin ACL editor
+  is the whole of the UI for now.
+- `orphanedAclNames()` is logged at boot but still has no other wiring. A
+  topic's pointer is keyed on its slug, which is a filename; renaming a draft
+  orphans it and the topic silently falls back to inheriting.
+- `ApiAuthFilter.guestMay` still refuses `/api/v1/topics/{slug}` outright, so
+  the phone app asks for an account where the website now does not. Unchanged
+  from 1.3.10, and still a follow-up.
+
 ## [1.3.10] — 2026-12-29
 
 ### Added

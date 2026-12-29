@@ -267,32 +267,18 @@ public class AclService {
     }
 
     /**
-     * Fork an ACL under a chosen name, copying the entries of the one it inherits from — the
-     * object-context edit of docs/access-control.md §4a, for objects addressed by a name
-     * convention rather than by an {@code aclId} column. Idempotent: an existing ACL of that
-     * name is returned untouched, so "edit this object's access" can call it every time.
+     * Copy an ACL's entries into a new CUSTOM (instance) ACL under a chosen machine key — the
+     * public face of {@link #cloneAcl}, for objects whose pointer does not live on a column this
+     * class knows about. {@link #ensureCustomCommentAcl} is the comment's use of the same move;
+     * {@link org.religioustext.app.service.TopicAccess#ensureCustomAcl} is the topic's.
      *
-     * <p>Unlike {@link #ensureCustomCommentAcl}, the fork is NOT marked custom. {@code custom}
-     * hides a per-object ACL from the admin list because there may be millions of them; a
-     * topic's is one of a couple of hundred, is worth seeing at a glance, and has to be
-     * editable somewhere. The copy-on-write behaviour is the same either way — the flag
-     * decides listing, not semantics.
-     *
-     * @param aName        the machine key for the fork, e.g. {@code topic:qiraat}
-     * @param aSourceName  the ACL to copy from, e.g. {@code topics:islam}; a missing or null
-     *                     source falls through to the system default
-     * @param aLabel       the label the fork carries in the admin list
-     * @return the fork, created or found
+     * @param aSource the ACL being inherited, or null to start from the system default
+     * @param aName   the machine key for the copy, e.g. {@code topic:qiraat}
+     * @return the new custom ACL
      */
     @Transactional
-    public Acl forkAclByName(final String aName, final String aSourceName, final String aLabel) {
-        final Acl existing = findByName(aName);
-        if (existing != null) return existing;
-        final Acl source = aSourceName != null ? findByName(aSourceName) : null;
-        final Acl fork = cloneAcl(source != null ? source : findSystemDefault(), aName);
-        fork.setCustom(false);     // see the note above: listable, and still a per-object fork
-        fork.setLabel(aLabel);
-        return fork;
+    public Acl cloneAsCustom(final Acl aSource, final String aName) {
+        return cloneAcl(aSource != null ? aSource : findSystemDefault(), aName);
     }
 
     /**
@@ -305,8 +291,24 @@ public class AclService {
     @Transactional
     public boolean removeAclByName(final String aName) {
         final Acl acl = findByName(aName);
-        if (acl == null || acl.isSystem()) return false;
-        em.remove(acl);
+        return acl != null && removeAcl(acl);
+    }
+
+    /**
+     * Drop an ACL by id, so whatever pointed at it inherits again.
+     *
+     * @param anId the ACL's id
+     * @return {@code true} if one was removed
+     */
+    @Transactional
+    public boolean removeAclById(final String anId) {
+        return removeAcl(findById(anId));
+    }
+
+    /** A system ACL is never removed, so a mistyped name cannot delete the system default. */
+    private boolean removeAcl(final Acl anAcl) {
+        if (anAcl == null || anAcl.isSystem()) return false;
+        em.remove(anAcl);
         return true;
     }
 

@@ -6,7 +6,7 @@ _Изучайте тексты, которые формируют наш мир.
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.10 |
+| Version | 1.3.11 |
 | Generated | 2026-12-29 |
 <!-- /AUTOGEN:meta -->
 
