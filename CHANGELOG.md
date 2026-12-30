@@ -85,7 +85,33 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.14] — 2026-12-30
+
+### Added
+- **Corpus:** the Torah Temimah on the Torah (Barukh HaLevi Epstein, Vilna 1904),
+  Hebrew, Public Domain: 2,754 comments on all five books, as `TORAHTEMIMAH-TOR-HE`.
+  Promoted from staging into `religioustext` (184 texts). The fragmentary English
+  community translation stays out.
+- **Claiming a channel** (`/claim`, linked from the profile page). A person with their own
+  account proves they speak for a channel, by a confirmation link sent to the channel's
+  outreach address (confirmed with a button, so mail scanners can't confirm it) or by a
+  one-time code put in the channel's YouTube description. Proven claims wait on a new admin
+  page, `/admin/claims`, with their evidence; approving creates the channel's member group
+  and access list with the claimant as owner, and the owner then adds their team. Channels
+  still get a group and list only when a claim is approved. New table `channel_claims` (V34).
+
+### Changed
+- **Password reset no longer works for a channel's account.** It used to be the way to
+  claim a channel, with no review and one shared login; claims now go through `/claim`.
+- **Public mirror leak sweep:** no longer refuses "Christa" attributions. Christa
+  Claw is the project's public pseudonym, already the author of record on every file.
+
 ## [1.3.13] — 2026-12-30
+
+*Corrected after release:* an earlier version of this entry listed the Torah
+Temimah on the Torah (Vilna 1904) under Added. The nightly fetch only entered it
+in the commentary catalogue; it is not in the corpus yet, and the corpus is
+unchanged at 183 texts.
 
 ### Added
 - **Editing a topic's access from the topic itself.** An admin sees an
@@ -101,7 +127,6 @@ in the reader toolbar and About-page nav.
   nothing called them.
 - **Topics translated:** the Messiah in Swedish, German, Spanish, French,
   Italian, Russian, Arabic and Hebrew.
-- **Corpus:** Torah Temimah on the Torah (Vilna 1904), from the nightly fetch.
 
 ### Changed
 - **`/admin/acls` says what each ACL governs.** The topic group ACLs showed as

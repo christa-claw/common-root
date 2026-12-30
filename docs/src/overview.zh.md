@@ -6,7 +6,7 @@ _研读塑造我们世界的文本。_
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.13 |
+| Version | 1.3.14 |
 | Generated | 2026-12-30 |
 <!-- /AUTOGEN:meta -->
 
@@ -259,6 +259,7 @@ Version，后者修订自 Revised Version，再往上是英王钦定本（KJV）
 | `commentary-shadal-tor-en` | en | 5 | 54 |
 | `commentary-shadal-tor-he` | he | 5 | 1916 |
 | `commentary-tdavid-en` | en | 1 | 150 |
+| `commentary-torahtemimah-torah-he` | he | 5 | 187 |
 | `commentary-tsk-en` | en | 66 | 31087 |
 | `commentary-turhaarokh-tor-he` | he | 5 | 2114 |
 | `commentary-wesley-en` | en | 64 | 16926 |
@@ -310,7 +311,7 @@ Version，后者修订自 Revised Version，再往上是英王钦定本（KJV）
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_183 translations, 2,329,263 verses total._
+_184 translations, 2,329,450 verses total._
 <!-- /AUTOGEN:translations -->
 
 更多译本与传统——包括《古兰经》、各圣训集，以及多种语言的更多圣经版本——正在持续添加。

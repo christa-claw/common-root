@@ -6,7 +6,7 @@ _Studieren Sie die Texte, die unsere Welt prägen._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.13 |
+| Version | 1.3.14 |
 | Generated | 2026-12-30 |
 <!-- /AUTOGEN:meta -->
 
@@ -307,6 +307,7 @@ in einer Übersetzung erstellter Link in einer anderen korrekt öffnet.
 | `commentary-shadal-tor-en` | en | 5 | 54 |
 | `commentary-shadal-tor-he` | he | 5 | 1916 |
 | `commentary-tdavid-en` | en | 1 | 150 |
+| `commentary-torahtemimah-torah-he` | he | 5 | 187 |
 | `commentary-tsk-en` | en | 66 | 31087 |
 | `commentary-turhaarokh-tor-he` | he | 5 | 2114 |
 | `commentary-wesley-en` | en | 64 | 16926 |
@@ -358,7 +359,7 @@ in einer Übersetzung erstellter Link in einer anderen korrekt öffnet.
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_183 translations, 2,329,263 verses total._
+_184 translations, 2,329,450 verses total._
 <!-- /AUTOGEN:translations -->
 
 Weitere Übersetzungen und Traditionen — darunter der Koran, Hadith-Sammlungen und

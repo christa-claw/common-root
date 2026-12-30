@@ -104,7 +104,9 @@ public class AdminAccessorsView extends VerticalLayout {
         showChannels.getStyle().set("font-size", "12px");
         showChannels.addValueChangeListener(e -> refreshList());
 
-        add(title, intro, body, acls, back, aBuildInfo.pinned());
+        final Anchor claimsLink = new Anchor("admin/claims", "Channel claims →");
+        claimsLink.getStyle().set("font-size", "13px").set("color", "var(--lumo-secondary-text-color)");
+        add(title, intro, body, acls, claimsLink, back, aBuildInfo.pinned());
         refreshList();
         renderEditor();
     }

@@ -113,6 +113,11 @@ public class ProfileView extends VerticalLayout {
         add(title, emailLine, nameField, errorMsg, save);
         if (currentUser.isPresent()) add(new AccountSection(userService, anAccountData, authContext, email));
         if (keysSection != null) add(keysSection);
-        add(prefsBtn, aclBtn, back, aBuildInfo.pinned());
+        // Anyone may claim a channel they speak for (ChannelClaimService); the page explains how.
+        final Button claimBtn = new Button("Claim a channel",
+            e -> getUI().ifPresent(ui -> ui.navigate("claim")));
+        claimBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+
+        add(prefsBtn, claimBtn, aclBtn, back, aBuildInfo.pinned());
     }
 }

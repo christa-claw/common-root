@@ -36,7 +36,8 @@ public final class TypedId {
         API_KEY     ("key"),   // API key (api_keys; the credential itself is crk_*, not this id)
         CROSS_REF   ("xrf"),   // verse cross-reference (cross_reference; reference data, not a comment)
         SAVED_SEARCH("sch"),   // private saved full-text search (saved_searches)
-        HIGHLIGHT   ("hlt");   // private verse highlight (highlights)
+        HIGHLIGHT   ("hlt"),   // private verse highlight (highlights)
+        CLAIM       ("clm");   // a request to claim a channel (channel_claims)
 
         private final String prefix;
         Type(final String aPrefix) { this.prefix = aPrefix; }

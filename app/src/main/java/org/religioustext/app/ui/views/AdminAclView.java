@@ -104,7 +104,9 @@ public class AdminAclView extends VerticalLayout {
         final Anchor back = new Anchor("profile", "← Back to profile");
         back.getStyle().set("font-size", "13px").set("color", "var(--lumo-secondary-text-color)");
 
-        add(title, intro, body, accessors, back, aBuildInfo.pinned());
+        final Anchor claimsLink = new Anchor("admin/claims", "Channel claims →");
+        claimsLink.getStyle().set("font-size", "13px").set("color", "var(--lumo-secondary-text-color)");
+        add(title, intro, body, accessors, claimsLink, back, aBuildInfo.pinned());
         refreshList();
         renderEditor();
     }

@@ -249,6 +249,68 @@ public class MailService {
         return aText == null ? "" : aText.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
+    /**
+     * Ask a channel's outreach mailbox to confirm that a named person may claim the channel.
+     * Sent only because a signed-in person asked for it on the claim page; opening the link
+     * proves control of this mailbox, and an administrator still reviews the claim afterwards.
+     *
+     * @param aChannelEmail  the channel's outreach address
+     * @param aClaimantLabel who asked: display name and address (escaped here)
+     * @param aChannelName   the channel's name (escaped here)
+     * @param aToken         the claim's one-time token
+     * @param aValidDays     how long the link stays valid, for the copy
+     */
+    public void sendChannelClaimConfirmation(final String aChannelEmail, final String aClaimantLabel,
+                                             final String aChannelName, final String aToken,
+                                             final long aValidDays) {
+        final String link = baseUrl + "/claim/confirm?token=" + aToken;
+        final String channel = org.springframework.web.util.HtmlUtils.htmlEscape(aChannelName);
+        final String who = org.springframework.web.util.HtmlUtils.htmlEscape(aClaimantLabel);
+        final String body = """
+            <p>Hello,</p>
+            <p>On <strong>Common Root?</strong>, the account <strong>%s</strong> has asked to
+            claim the channel <strong>%s</strong>. Claiming lets that person, and the team they
+            add, correct and manage the channel's arguments shown on the site.</p>
+            <p>This address is the one we have on record for the channel. If that person speaks
+            for the channel, confirm it here:</p>
+            <p><a href="%s">%s</a></p>
+            <p>The link is valid for about %d days. An administrator reviews every claim before it
+            takes effect. If you don't know this person, or don't want the channel claimed, ignore
+            this email: nothing changes without the link.</p>
+            """.formatted(who, channel, link, link, aValidDays);
+        deliver(aChannelEmail, "Confirm a claim for " + aChannelName + " on Common Root?",
+            "CHANNEL CLAIM", "Confirmation link: " + link, body);
+    }
+
+    /**
+     * Tell a claimant how their channel claim was decided.
+     *
+     * @param aClaimantEmail the claimant's address
+     * @param aChannelName   the channel's name (escaped here)
+     * @param theApprovedFlag {@code true} if approved
+     */
+    public void sendChannelClaimDecision(final String aClaimantEmail, final String aChannelName,
+                                         final boolean theApprovedFlag) {
+        final String channel = org.springframework.web.util.HtmlUtils.htmlEscape(aChannelName);
+        final String body = theApprovedFlag
+            ? """
+              <p>Hello,</p>
+              <p>Your claim for <strong>%s</strong> on <strong>Common Root?</strong> has been
+              approved. You are now the channel's founding member: you can correct its arguments,
+              and add your team from your account.</p>
+              <p><a href="%s/claim">%s/claim</a></p>
+              """.formatted(channel, baseUrl, baseUrl)
+            : """
+              <p>Hello,</p>
+              <p>Your claim for <strong>%s</strong> on <strong>Common Root?</strong> was not
+              approved. If you speak for this channel, reply to this email and tell us how we can
+              confirm it.</p>
+              """.formatted(channel);
+        deliver(aClaimantEmail, (theApprovedFlag ? "Your claim for " : "About your claim for ")
+            + aChannelName + " on Common Root?", "CHANNEL CLAIM DECISION",
+            theApprovedFlag ? "approved" : "rejected", body);
+    }
+
     /** Send one HTML mail, or log {@code aLogDetail} when no SMTP is configured. */
     private void deliver(final String aTo, final String aSubject, final String aLabel,
                          final String aLogDetail, final String aBody) {

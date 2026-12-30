@@ -89,10 +89,15 @@ public class UserService {
      * reset link. Deliberately returns nothing and reveals nothing — the caller
      * shows the same neutral message whether or not the address is registered,
      * so this endpoint cannot be used to probe which emails have accounts.
+     *
+     * <p>Never for a channel or other system account: a channel is claimed through
+     * {@link ChannelClaimService}, by a person with their own account, and nobody signs in as
+     * the channel. Without this, whoever reads a channel's outreach mailbox could take the
+     * channel's account with no review.
      */
     public void requestPasswordReset(final String anEmail) {
         if (anEmail == null || anEmail.isBlank()) return;
-        userRepository.findByEmailIgnoreCase(anEmail.trim()).ifPresent(user -> {
+        userRepository.findByEmailIgnoreCase(anEmail.trim()).filter(u -> !u.isSystem()).ifPresent(user -> {
             final String token = UUID.randomUUID().toString();
             user.setPasswordResetToken(token);
             user.setPasswordResetExpires(
@@ -120,6 +125,13 @@ public class UserService {
         if (match.isEmpty()) return false;
 
         final User user = match.get();
+        if (user.isSystem()) {
+            // A token issued before channels stopped being claimable by reset: refuse and clear it.
+            user.setPasswordResetToken(null);
+            user.setPasswordResetExpires(null);
+            userRepository.save(user);
+            return false;
+        }
         final LocalDateTime expires = user.getPasswordResetExpires();
         if (expires == null || expires.isBefore(LocalDateTime.now())) {
             // Expired — clear the stale token so it can't linger.
@@ -133,9 +145,8 @@ public class UserService {
         user.setPasswordResetToken(null);
         user.setPasswordResetExpires(null);
         // Completing a reset PROVES control of the mailbox — the very thing verification
-        // establishes. Crucial for claim-by-reset: channel accounts are seeded unverified
-        // (no verification mail is ever sent to them), so without this a claiming channel
-        // would set a password and then be refused at login as unverified.
+        // establishes, so an invited account (UserService#invite) can sign in afterwards.
+        // Channel accounts never reach here: they are refused above.
         user.setVerified(true);
         userRepository.save(user);
         return true;
@@ -261,8 +272,7 @@ public class UserService {
      * Creates an account on an admin's behalf and emails the invitee a claim link. The account
      * starts with an UNUSABLE random password and unverified; the claim link is a normal
      * password-reset link (valid {@link #INVITE_TOKEN_VALID_DAYS} days), and completing it both
-     * sets the password and marks the account verified — the same claim-by-reset flow that
-     * turns a seeded channel account into a real login.
+     * sets the password and marks the account verified.
      *
      * Caller authorisation (who may invite, which roles they may hand out) is the caller's
      * responsibility — see {@code AccessorAdminService}.

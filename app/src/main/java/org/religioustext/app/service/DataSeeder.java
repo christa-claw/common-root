@@ -42,14 +42,14 @@ public class DataSeeder {
 
     /** Placeholder email domain for channel accounts we have no real outreach
      *  address for yet — unique, but not a deliverable mailbox, so such channels
-     *  stay unclaimable until their real address is set (see resolveChannelUser). */
+     *  can be claimed only by a description code (ChannelClaimService). */
     private static final String CHANNEL_EMAIL_DOMAIN = "channels.common-root.org";
 
     /** Obviously-not-bcrypt placeholder password. BCrypt.matches() returns false
-     *  for it (never throws), so a channel account can't be logged into — the
-     *  ONLY way in is the password-reset flow (reset = "claim your channel").
-     *  Package-visible: NotesSeeder locks its edition accounts the same way
-     *  (those are never claimable at all — no reset email will ever go out). */
+     *  for it (never throws), so a channel account can't be logged into, and
+     *  password reset refuses system accounts: nobody signs in AS a channel. A
+     *  person claims one with their own account (ChannelClaimService).
+     *  Package-visible: NotesSeeder locks its edition accounts the same way. */
     static final String LOCKED_HASH = "LOCKED-NO-LOGIN";
 
     // source_id null = translation-independent reference
@@ -321,12 +321,11 @@ public class DataSeeder {
      *  comments. Created lazily on first sighting and cached per run; the
      *  account persists across restarts (only its comments are re-seeded).
      *
-     *  Access is claim-only: the account ships with a locked (non-bcrypt)
-     *  password, so the sole way a real person gets in is the password-reset
-     *  flow — reset IS "claim your channel", and whoever completes it becomes the
-     *  founding member. That only works once the account's email is the channel's
-     *  REAL outreach address (reset delivers there); until then it carries an
-     *  undeliverable placeholder and stays unclaimable. */
+     *  The account ships with a locked (non-bcrypt) password and can never be
+     *  signed into. A person claims the channel with their own account
+     *  (ChannelClaimService): by a confirmation link sent to the account's email,
+     *  which is the channel's REAL outreach address when one is known, or by a
+     *  code in the channel's YouTube description when it only has a placeholder. */
     private User resolveChannelUser(final String aChannel,
                                     final java.util.Map<String, User> aCache,
                                     final java.util.Map<String, String> theEmails) {
