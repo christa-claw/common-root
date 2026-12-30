@@ -94,6 +94,7 @@ vaadin-dialog-overlay.instant-close::part(backdrop) {
 .topic-category { scroll-margin-top: calc(var(--site-header-h, 69px) + 48px); }
 .topic-back { font-size: 14px; color: var(--lumo-secondary-text-color); text-decoration: none; }
 .topic-kind { display: block; margin-top: 18px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lumo-secondary-text-color); }
+.topic-access-link { margin-top: 6px; }
 .topic-draft { font-size: 14px; color: var(--lumo-secondary-text-color); background: var(--lumo-contrast-5pct); border-radius: 8px; padding: 10px 14px; }
 .topic-body { font-size: 17px; line-height: 1.65; }
 .topic-body h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 28px; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--lumo-contrast-10pct); }

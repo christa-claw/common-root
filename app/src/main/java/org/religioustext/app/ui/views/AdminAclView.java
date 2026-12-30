@@ -28,17 +28,21 @@ import org.religioustext.app.service.NamedAclService.AceRow;
 import org.religioustext.app.service.NamedAclService.AclSummary;
 import org.religioustext.app.service.NamedAclService.NamedAclView;
 import org.religioustext.app.service.NamedAclService.OrgOption;
+import org.religioustext.app.service.TopicAccess;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Admin editor for MODE-1 named/shared ACLs (docs/access-control.md §4a) — the direct-editing
  * counterpart to the per-comment dialog. A master-detail page: the named ACLs on the left (system
- * default + each org default + any hand-crafted), the selected ACL's ACEs edited on the right.
+ * default + each org default + each topic group + any hand-crafted), the selected ACL's ACEs
+ * edited on the right.
  * Changes here affect EVERY object attached to the ACL. Admin + superuser only.
  *
  * @author Christa Claw
- * @version 0.3.6-SNAPSHOT
+ * @version 1.3.13-SNAPSHOT
  * @since 0.3.6
  */
 @Route("admin/acls")
@@ -52,6 +56,10 @@ public class AdminAclView extends VerticalLayout {
     private static final List<String> OWNER_LEVELS = List.of("read", "write", "delete");
 
     private final NamedAclService namedAcls;
+    private final TopicAccess topicAccess;
+    /** The last list drawn, by ACL id, so the editor can say what the selected ACL governs. */
+    private final Map<String, AclSummary> summaries = new HashMap<>();
+    private Map<String, Integer> topicCounts = Map.of();
     private final String email;
 
     private final Div list   = new Div();   // left: ACL list + New ACL
@@ -59,9 +67,11 @@ public class AdminAclView extends VerticalLayout {
     private String selectedId;
 
     public AdminAclView(final NamedAclService aNamedAclService,
+                        final TopicAccess aTopicAccess,
                         final AuthenticationContext anAuthContext,
                         final BuildInfo aBuildInfo) {
         this.namedAcls = aNamedAclService;
+        this.topicAccess = aTopicAccess;
         this.email = anAuthContext.getPrincipalName().orElse("");
 
         setSizeFull();
@@ -73,8 +83,9 @@ public class AdminAclView extends VerticalLayout {
             .set("padding-bottom", "8px").set("display", "inline-block");
 
         final Paragraph intro = new Paragraph(
-            "Edit the shared ACLs that govern comments. Changes here apply to every object "
-            + "attached to the ACL. Per-comment overrides are edited from the comment itself.");
+            "Edit the shared ACLs that govern comments and topics. Changes here apply to every "
+            + "comment or topic that uses the ACL. Per-comment overrides are edited from the "
+            + "comment itself.");
         intro.getStyle().set("font-size", "14px").set("color", "var(--cr-ink-2, #555)")
             .set("max-width", "620px").set("line-height", "1.7").set("margin", "12px 0 20px");
 
@@ -112,8 +123,11 @@ public class AdminAclView extends VerticalLayout {
             list.add(new Span(ex.getMessage()));
             return;
         }
+        topicCounts = topicAccess.topicCountsByAcl();
+        summaries.clear();
         for (final AclSummary s : acls) {
-            list.add(aclListItem(s));
+            summaries.put(s.id(), s);
+            list.add(aclListItem(s, topicCounts.getOrDefault(s.id(), 0)));
         }
 
         final Button newAcl = new Button("New ACL", e -> openNewDialog());
@@ -123,7 +137,52 @@ public class AdminAclView extends VerticalLayout {
         list.add(newAcl);
     }
 
-    private Div aclListItem(final AclSummary aSummary) {
+    /**
+     * The second line of an ACL's entry: what uses it — an org's comments, else
+     * "system" for the site-wide default, else topics. A topic group's ACL, or a topic's own, is
+     * tied to its topics by machine key rather than by an org default, so it says how many topics
+     * use it instead of the misleading "unattached".
+     */
+    static String usageLine(final AclSummary aSummary, final int aTopicCount) {
+        // an org's default ACL is marked system too (so it cannot be deleted), but what an admin
+        // needs to see is that it governs an org's comments; "system" is for the site-wide default.
+        // Its label is the org's name already, so the org is not repeated here.
+        if (aSummary.attachedOrg() != null) return "Comments · org";
+        if (aSummary.system()) return "system";
+        final String key = aSummary.name() == null ? "" : aSummary.name();
+        if (key.startsWith(TopicAccess.GROUP_ACL_PREFIX) || key.startsWith(TopicAccess.TOPIC_ACL_PREFIX)
+                || aTopicCount > 0) {
+            return "Topics · " + aTopicCount + (aTopicCount == 1 ? " topic uses this" : " topics use this");
+        }
+        return "unattached";
+    }
+
+    /**
+     * The warning above an ACL's grants: what an edit here changes. Only the site-wide default
+     * holds the platform-wide permissions; an org's default is marked system too (so it cannot be
+     * deleted) but governs only that org's comments.
+     *
+     * @param aSummary    the selected ACL
+     * @param aTopicCount how many topics use it
+     * @return the note, or {@code null} for an ACL nothing uses yet
+     */
+    static String editorNote(final AclSummary aSummary, final int aTopicCount) {
+        if (aSummary.attachedOrg() != null) {
+            return "Org ACL — edits here change access to this org's comments, except those"
+                + " with access of their own.";
+        }
+        if (aSummary.system()) {
+            return "Reserved ACL — edits here change the platform-wide permissions for anything"
+                + " without an ACL of its own.";
+        }
+        if (aTopicCount > 0) {
+            return "Shared by topics — edits here change every topic that uses it ("
+                + aTopicCount + (aTopicCount == 1 ? " topic)." : " topics).");
+        }
+        return null;
+    }
+
+    private Div aclListItem(final AclSummary aSummary, final int aTopicCount) {
         final Div item = new Div();
         final boolean selected = aSummary.id().equals(selectedId);
         item.getStyle().set("cursor", "pointer").set("border-radius", "6px").set("padding", "8px 10px")
@@ -135,8 +194,7 @@ public class AdminAclView extends VerticalLayout {
         name.getStyle().set("display", "block").set("font-size", "14px")
             .set("color", selected ? "white" : "var(--cr-ink-navy, #1a3a5c)");
 
-        final Span sub = new Span(aSummary.system() ? "system"
-            : (aSummary.attachedOrg() != null ? "org · " + aSummary.attachedOrg() : "unattached"));
+        final Span sub = new Span(usageLine(aSummary, aTopicCount));
         sub.getStyle().set("display", "block").set("font-size", "11px")
             .set("color", selected ? "#c9d4e0" : "var(--cr-ink-3, #888)");
 
@@ -179,8 +237,11 @@ public class AdminAclView extends VerticalLayout {
         labelRow.setAlignItems(Alignment.END);
         editor.add(labelRow);
 
-        if (view.system()) {
-            final Span note = new Span("Reserved ACL — edits here change the platform-wide fallback.");
+        final AclSummary summary = summaries.get(selectedId);
+        final String noteText = summary == null ? null
+            : editorNote(summary, topicCounts.getOrDefault(summary.id(), 0));
+        if (noteText != null) {
+            final Span note = new Span(noteText);
             note.getStyle().set("color", "var(--lumo-secondary-text-color)")
                 .set("font-size", "12px").set("display", "block").set("margin", "6px 0 10px");
             editor.add(note);

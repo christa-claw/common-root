@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -78,6 +80,20 @@ public class TopicAccess {
         return TOPIC_ACL_PREFIX + aSlug;
     }
 
+    /** How each group's shared ACL is labelled in {@code /admin/acls}: the religion alone, since
+     *  the list's second line already says the ACL is used by topics. */
+    private static final Map<String, String> GROUP_LABELS = Map.of(
+        "judaism", "Judaism", "christianity", "Christianity",
+        "islam", "Islam", "lds", "Latter-day Saints");
+
+    /**
+     * @param aReligion one of {@link TopicCatalog#RELIGIONS}
+     * @return the human label of that group's shared ACL
+     */
+    public static String groupLabel(final String aReligion) {
+        return GROUP_LABELS.getOrDefault(aReligion, aReligion);
+    }
+
     /** @return the ACL machine key for a topic group (a home religion) */
     public static String groupAclName(final String aReligion) {
         return GROUP_ACL_PREFIX + aReligion;
@@ -127,21 +143,60 @@ public class TopicAccess {
         return false;
     }
 
+    /** Where a topic's access comes from, for the topic-context editor's first line. */
+    public enum Source {
+        /** The topic points at an ACL itself: a custom one, or a shared one chosen for it. */
+        OWN,
+        /** Inherited from the nearest ancestor topic that points at one. */
+        PARENT,
+        /** Inherited from its group's shared {@code topics:<religion>}. */
+        GROUP,
+        /** Nothing anywhere: the rule the site shipped with applies. */
+        NONE
+    }
+
+    /**
+     * The ACL that governs a topic, and where it comes from.
+     *
+     * @param aclId the governing ACL's id, or {@code null} for {@link Source#NONE}
+     * @param source where it comes from
+     * @param from  the ancestor topic it is inherited from, for {@link Source#PARENT}; else null
+     */
+    public record Effective(String aclId, Source source, TopicCatalog.Topic from) { }
+
+    /**
+     * @param aTopic the topic, in English
+     * @return the ACL that governs it — its own, else the nearest ancestor topic's, else its
+     *         group's — and where that comes from
+     */
+    @Transactional(readOnly = true)
+    public Effective effective(final TopicCatalog.Topic aTopic) {
+        final String own = aclIdOf(aTopic.slug());
+        if (own != null) return new Effective(own, Source.OWN, null);
+        return inherited(aTopic);
+    }
+
     /**
      * The ACL a topic inherits if it has none of its own: the nearest ancestor topic's, else its
-     * group's. Null when neither exists, which leaves {@link AclService#resolveLevel} to fall
-     * through to the system default.
+     * group's. {@link Source#NONE} when neither exists, which leaves
+     * {@link AclService#resolveLevel} to fall through to the system default.
      */
-    private String inheritedAclId(final TopicCatalog.Topic aTopic) {
+    private Effective inherited(final TopicCatalog.Topic aTopic) {
         final List<TopicCatalog.Topic> ancestors = new ArrayList<>(TopicCatalog.shared().trail(aTopic));
         // trail may include the topic itself; its own ACL is handled separately.
         ancestors.removeIf(t -> t.slug().equals(aTopic.slug()));
         for (int i = ancestors.size() - 1; i >= 0; i--) {     // nearest parent first
             final String id = aclIdOf(ancestors.get(i).slug());
-            if (id != null) return id;
+            if (id != null) return new Effective(id, Source.PARENT, ancestors.get(i));
         }
         final Acl group = acls.findByName(groupAclName(aTopic.religion()));
-        return group == null ? null : group.getId();
+        return group == null ? new Effective(null, Source.NONE, null)
+                             : new Effective(group.getId(), Source.GROUP, null);
+    }
+
+    /** @return the id of the ACL a topic inherits, or null — see {@link #inherited} */
+    private String inheritedAclId(final TopicCatalog.Topic aTopic) {
+        return inherited(aTopic).aclId();
     }
 
     /** @return the ACL a topic points at, or null when it inherits */
@@ -166,7 +221,9 @@ public class TopicAccess {
         final String ownId = aclIdOf(aTopic.slug());
         if (ownId != null) {
             final Acl own = acls.findById(ownId);
-            if (own != null && !own.isSystem()) return own;      // already topic-private
+            // already topic-private. A SHARED ACL chosen for this topic is copied like an
+            // inherited one: editing it in place would change every other object using it.
+            if (own != null && own.isCustom() && !own.isSystem()) return own;
         }
         final String sourceId = ownId != null ? ownId : inheritedAclId(aTopic);
         final Acl source = sourceId != null ? acls.findById(sourceId) : null;
@@ -178,6 +235,35 @@ public class TopicAccess {
             ref.setAclId(custom.getId());
         }
         return custom;
+    }
+
+    /**
+     * Point a topic at a SHARED ACL — the system default, a group's, or any named one — instead
+     * of what it inherits. Its own custom ACL, if it had one, is removed, since nothing else can
+     * be pointing at it. Later edits in the topic's context copy the shared ACL rather than
+     * change it ({@link #ensureCustomAcl}).
+     *
+     * @param aTopic  the topic
+     * @param anAclId a non-custom ACL's id
+     * @throws IllegalArgumentException if no such ACL, or it is another object's custom ACL
+     */
+    @Transactional
+    public void useSharedAcl(final TopicCatalog.Topic aTopic, final String anAclId) {
+        final Acl target = acls.findById(anAclId);
+        if (target == null || target.isCustom()) {
+            throw new IllegalArgumentException("Not a shared ACL: " + anAclId);
+        }
+        final TopicAclRef ref = em.find(TopicAclRef.class, aTopic.slug());
+        if (ref == null) {
+            em.persist(new TopicAclRef(aTopic.slug(), target.getId()));
+            return;
+        }
+        final Acl previous = acls.findById(ref.getAclId());
+        ref.setAclId(target.getId());
+        if (previous != null && previous.isCustom() && !previous.isSystem()
+                && !previous.getId().equals(target.getId())) {
+            acls.removeAclById(previous.getId());
+        }
     }
 
     /**
@@ -232,10 +318,44 @@ public class TopicAccess {
         final String name = groupAclName(aReligion);
         final Acl existing = acls.findByName(name);
         if (existing != null) return existing;
-        final Acl acl = acls.createNamedAcl("Topics — " + aReligion, null, name);
+        final Acl acl = acls.createNamedAcl(groupLabel(aReligion), null, name);
         acls.setGrantById(acl.getId(), Ace.AccessorKind.world, null, BasicLevel.read, null);
         acls.setGrantById(acl.getId(), Ace.AccessorKind.users, null, BasicLevel.read, null);
         return acl;
+    }
+
+    /**
+     * How many topics use each ACL — their own, else the one they inherit — for the second line
+     * of each entry in {@code /admin/acls}. Resolves exactly as {@link #levelFor} does, but reads
+     * every pointer in one query instead of one per ancestor.
+     *
+     * @return ACL id to the number of topics using it; ACLs no topic uses are absent
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Integer> topicCountsByAcl() {
+        final Map<String, String> refs = new HashMap<>();
+        for (final TopicAclRef r : em.createQuery("SELECT r FROM TopicAclRef r", TopicAclRef.class)
+                .getResultList()) {
+            refs.put(r.getSlug(), r.getAclId());
+        }
+        final Map<String, String> groups = new HashMap<>();
+        for (final String religion : TopicCatalog.RELIGIONS) {
+            final Acl group = acls.findByName(groupAclName(religion));
+            if (group != null) groups.put(religion, group.getId());
+        }
+        final Map<String, Integer> counts = new HashMap<>();
+        for (final TopicCatalog.Topic t : TopicCatalog.shared().all()) {
+            String id = refs.get(t.slug());
+            if (id == null) {
+                final List<TopicCatalog.Topic> trail = TopicCatalog.shared().trail(t);
+                for (int i = trail.size() - 1; i >= 0 && id == null; i--) {   // nearest parent first
+                    if (!trail.get(i).slug().equals(t.slug())) id = refs.get(trail.get(i).slug());
+                }
+            }
+            if (id == null) id = groups.get(t.religion());
+            if (id != null) counts.merge(id, 1, Integer::sum);
+        }
+        return counts;
     }
 
     /**

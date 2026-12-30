@@ -149,15 +149,20 @@ public class DevTestDataSeeder {
 
     /** The first channel (system) account by display name, or {@code null} if none exist. */
     private User firstChannelAccount() {
-        return em.createQuery(
-                "SELECT u FROM User u WHERE u.system = true ORDER BY u.displayName", User.class)
-            .setMaxResults(1).getResultList().stream().findFirst().orElse(null);
+        return allChannelAccounts().stream().findFirst().orElse(null);
     }
 
-    /** Every channel (system) account, by display name. */
+    /**
+     * Every channel account, by display name: the system accounts, minus the Bible editions'
+     * footnote accounts ({@code *@}{@value NotesSeeder#EDITION_EMAIL_DOMAIN}). Those are system
+     * accounts too, but an edition is not a channel — nobody can claim it or join its
+     * organisation — so it gets no member group or org default ACL.
+     */
     private List<User> allChannelAccounts() {
         return em.createQuery(
-                "SELECT u FROM User u WHERE u.system = true ORDER BY u.displayName", User.class)
+                "SELECT u FROM User u WHERE u.system = true AND u.email NOT LIKE :edition"
+                    + " ORDER BY u.displayName", User.class)
+            .setParameter("edition", "%@" + NotesSeeder.EDITION_EMAIL_DOMAIN)
             .getResultList();
     }
 }

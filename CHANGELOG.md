@@ -85,6 +85,46 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.13] — 2026-12-30
+
+### Added
+- **Editing a topic's access from the topic itself.** An admin sees an
+  `ACL: <name>` link under each topic's breadcrumb (`ACL: Islam`,
+  `ACL: custom`, `ACL: custom (from Holy Spirit)`, `ACL: site default`);
+  nobody else sees it. It opens an editor that says where the topic's access
+  comes from and lists its grants. Changes are staged and applied together by
+  **Save**, which first copies the ACL into the topic's own custom one, so
+  only this topic and the subtopics inheriting from it are affected; Cancel
+  discards them. **Use a shared ACL** points the topic at the system default,
+  a religion's ACL or any named one, and **Reset to inherited** drops its own.
+  `TopicAccess` had the copy-on-write and reset operations since 1.3.11, but
+  nothing called them.
+- **Topics translated:** the Messiah in Swedish, German, Spanish, French,
+  Italian, Russian, Arabic and Hebrew.
+- **Corpus:** Torah Temimah on the Torah (Vilna 1904), from the nightly fetch.
+
+### Changed
+- **`/admin/acls` says what each ACL governs.** The topic group ACLs showed as
+  "unattached", because the list only checked whether an org used an ACL as
+  its default; topics reach theirs by machine key. They now read
+  `Topics · N topics use this`. Org ACLs read `Comments · org` instead of
+  `system`, and the editor's warning matches the ACL: only the system default
+  warns about platform-wide permissions.
+- **ACL labels without "default"** (V31–V33, only where the label is still the
+  generated one): the topic groups are `Judaism`, `Christianity`, `Islam`,
+  `Latter-day Saints` (were `Topics — <religion>`); an org's ACL is the org's
+  name alone (was `<name> default ACL`); the system ACL is `System —
+  permissions for anything without an ACL of its own`.
+
+### Fixed
+- **Editing a shared ACL chosen for a topic would have changed it for
+  everything using it.** `TopicAccess.ensureCustomAcl` treated any ACL the
+  topic pointed at as its own; it now copies every non-custom ACL first.
+- **The dev test-data seeder gave Bible editions channel ACLs.** It
+  provisioned every system account, which includes the editions' footnote
+  accounts (World English Bible, 和合本 1919, KJV, Lutherbibel 1912). It now
+  skips `*@editions.common-root.org`. Dev only; prod never runs it.
+
 ## [1.3.12] — 2026-12-29
 
 ### Fixed

@@ -4,12 +4,15 @@ package org.religioustext.app.ui.views.topic;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Html;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -21,6 +24,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import org.religioustext.app.model.user.BasicLevel;
 import org.religioustext.app.service.TopicAccess;
+import org.religioustext.app.service.TopicAclEditor;
 import org.religioustext.app.i18n.LocaleUtil;
 import org.religioustext.app.service.CrossRefQueryService;
 import org.religioustext.app.ui.Analytics;
@@ -67,6 +71,7 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
     private final CrossRefQueryService crossRefs;
     private final AuthenticationContext auth;
     private final TopicAccess access;
+    private final TopicAclEditor aclEditor;
     private String title = "";
 
     /**
@@ -74,12 +79,16 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
      * @param aCrossRefs the cross-references, for the New Testament passages shown under
      *                   a topic's Old Testament ones ({@link TopicNewTestament})
      * @param anAuth     who is reading: a topic's text is for signed-in readers
+     * @param anAccess   how much of a topic the reader may see
+     * @param anAclEditor the topic-context ACL editor, for the admin-only "Access" link
      */
     public TopicsView(final BuildInfo aBuildInfo, final CrossRefQueryService aCrossRefs,
-                      final AuthenticationContext anAuth, final TopicAccess anAccess) {
+                      final AuthenticationContext anAuth, final TopicAccess anAccess,
+                      final TopicAclEditor anAclEditor) {
         this.crossRefs = aCrossRefs;
         this.auth = anAuth;
         this.access = anAccess;
+        this.aclEditor = anAclEditor;
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -182,8 +191,9 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         if (!level.atLeast(BasicLevel.read)) {
             final Paragraph lead = new Paragraph(t("topics.account.lead"));
             lead.addClassName("topic-account-lead");
-            page.add(TopicBreadcrumb.forTopic(this::t, aTopic, trail), kind,
-                new H1(aTopic.title()));
+            page.add(TopicBreadcrumb.forTopic(this::t, aTopic, trail));
+            addAccessLink(anEnglish);
+            page.add(kind, new H1(aTopic.title()));
             // browse: the opening paragraph, which the open topic index already serves, so
             // showing it here publishes nothing that was not public already.
             if (level.atLeast(BasicLevel.browse) && !aTopic.summary().isBlank()) {
@@ -198,7 +208,9 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         }
         final Paragraph draft = new Paragraph(t("topics.draft"));
         draft.addClassName("topic-draft");
-        page.add(TopicBreadcrumb.forTopic(this::t, aTopic, trail), kind, new H1(aTopic.title()));
+        page.add(TopicBreadcrumb.forTopic(this::t, aTopic, trail));
+        addAccessLink(anEnglish);
+        page.add(kind, new H1(aTopic.title()));
         // a translated page says it has not been checked by a native speaker, and links the English
         if (catalog.translated(aTopic.slug(), lang)) {
             final Component notice = TranslationNotice.forLocale(LocaleUtil.currentLocale(), this::getTranslation,
@@ -211,6 +223,40 @@ public class TopicsView extends VerticalLayout implements HasUrlParameter<String
         // since a topic is often the first page of a visit. A topic with no category leaves it out
         Analytics.trackWhenReady(this, "topic-view", "topic", anEnglish.title(), "religion", aTopic.religion(),
             "category", aTopic.category().isEmpty() ? null : aTopic.category());
+    }
+
+    /**
+     * For an admin only, an "Access" link under the breadcrumb that opens the topic-context ACL
+     * editor ({@link TopicAclDialog}); it says which ACL the topic uses now. Everyone else sees
+     * nothing, and the editor's own calls check the role again.
+     *
+     * @param anEnglish the topic, in English: a translation shares its original's access
+     */
+    private void addAccessLink(final TopicCatalog.Topic anEnglish) {
+        final String email = auth.getPrincipalName().orElse(null);
+        if (!aclEditor.canEdit(email)) return;
+        final TopicAclEditor.State state = aclEditor.state(email, anEnglish);
+        final Button link = new Button("ACL: " + accessSummary(state), e ->
+            new TopicAclDialog(aclEditor, anEnglish, email,
+                () -> getUI().ifPresent(ui -> ui.getPage().reload())).open());
+        link.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SMALL);
+        link.setIcon(VaadinIcon.LOCK.create());
+        link.addClassName("topic-access-link");
+        page.add(link);
+    }
+
+    /**
+     * @param aState the topic's access
+     * @return the name the link shows after {@code ACL: } — the governing ACL's own name, e.g.
+     *         {@code Islam}; a custom copy, which has none, says whose it is
+     */
+    static String accessSummary(final TopicAclEditor.State aState) {
+        return switch (aState.source()) {
+            case OWN -> aState.custom() ? "custom" : aState.acl();
+            case PARENT -> (aState.custom() ? "custom" : aState.acl()) + " (from " + aState.fromTitle() + ")";
+            case GROUP -> aState.acl();
+            case NONE -> "site default";
+        };
     }
 
     /**

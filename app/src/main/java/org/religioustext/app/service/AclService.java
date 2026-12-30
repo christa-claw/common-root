@@ -41,6 +41,9 @@ public class AclService {
         return "channel-comments:" + aChannelUserId;
     }
 
+    /** The system-wide default ACL's label in {@code /admin/acls}. */
+    public static final String SYSTEM_DEFAULT_ACL_LABEL = "System — permissions for anything without an ACL of its own";
+
     /** The system-wide default ACL — the last fallback for any object with no ACL of its own
      *  and no org default (docs/access-control.md §4). */
     public static final String SYSTEM_DEFAULT_ACL_NAME = "system-default";
@@ -86,7 +89,7 @@ public class AclService {
         if (existing != null) return existing;
         final Acl acl = new Acl();
         acl.setName(SYSTEM_DEFAULT_ACL_NAME);
-        acl.setLabel("System default — fallback when an object has no ACL and no org default");
+        acl.setLabel(SYSTEM_DEFAULT_ACL_LABEL);
         acl.setSystem(true);
         em.persist(acl);
         // System default (docs/access-control.md §4): world=READ, owner=DELETE. Used whenever
@@ -120,7 +123,8 @@ public class AclService {
     /**
      * Idempotently provision a channel's comments ACL — the org default (docs/access-control.md
      * §4): {@code world NONE, owner DELETE, <member-group> WRITE}. The label follows the convention
-     * "&lt;commenter organisation name&gt; default ACL".
+     * the commenter organisation's name alone, e.g. "Apologia Studios" — the admin list's second
+     * line already says it governs that org's comments.
      */
     @Transactional
     public Acl findOrCreateChannelCommentsAcl(final String aChannelUserId,
@@ -132,8 +136,7 @@ public class AclService {
 
         final Acl acl = new Acl();
         acl.setName(name);                       // machine key
-        acl.setLabel((aChannelLabel != null && !aChannelLabel.isBlank()
-            ? aChannelLabel : "Unattributed") + " default ACL");
+        acl.setLabel(aChannelLabel != null && !aChannelLabel.isBlank() ? aChannelLabel.trim() : "Unattributed");
         acl.setSystem(true);
         acl.setOwnerAccessorId(aChannelUserId);  // the channel account (a user accessor)
         em.persist(acl);
