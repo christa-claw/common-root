@@ -150,7 +150,8 @@ def build_window_prompt(window, channel, tradition):
     model is asked for the argument, not for the citation."""
     cites = ", ".join(ref_label(r) for r in window["refs"])
     mm, ss = divmod(int(window["start_s"]), 60)
-    return f"""You are analysing an excerpt from the YouTube channel "{channel}" ({tradition} perspective).
+    persp = ea.perspective(channel, tradition)
+    return f"""You are analysing an excerpt from the YouTube channel "{channel}" ({persp} perspective).
 
 This excerpt begins at {mm}:{ss:02d} and is the part of the video where these scriptures are cited: {cites}
 
@@ -166,12 +167,12 @@ Return ONLY a JSON object with exactly these fields:
 
 Rules:
 - Summarise ONLY the argument made in this excerpt, not the video as a whole.
-- The summary must describe the SPEAKER'S OWN argument. Speakers often quote a verse, an opposing view, or another tradition's claim in order to respond to it — attribute such material as quoted/contested ("the speaker argues against the claim that…"), NEVER as the speaker's own assertion. Sanity check: the speaker argues from a {tradition} perspective.
+- The summary must describe the SPEAKER'S OWN argument. Speakers often quote a verse, an opposing view, or another tradition's claim in order to respond to it — attribute such material as quoted/contested ("the speaker argues against the claim that…"), NEVER as the speaker's own assertion. Sanity check: the speaker argues from a {persp} perspective.
   Example: a transcript quotes "according to the Quran, Christians call Jesus the son of God because they imitate the pagans" and the speaker then rebuts it with Gospel witnesses.
   WRONG summary: "The speaker argues that Christians call Jesus the son of God because they are imitating pagans."
   RIGHT summary: "Responding to Surah 9:30's charge that Christians imitate pagans, the speaker argues Jesus is called the Son of God because Gospel witnesses identified him as such."
 - Name the cited scripture in the summary where it reads naturally.
-- Set useful=false if the excerpt merely mentions the reference in passing (a reading, a list of citations, an aside) without making an argument about it."""
+- Set useful=false if the excerpt merely mentions the reference in passing (a reading, a list of citations, an aside) without making an argument about it.{ea.branch_rule(channel, tradition)}"""
 
 
 def ollama_window(window, channel, tradition, model, timeout=300):
@@ -326,9 +327,10 @@ def main():
             # The prompt states the tradition twice, and one of those is the
             # anti-inversion sanity check. "Unknown" disables it, so say so
             # loudly rather than letting a whole channel through degraded.
-            print(f"  !! {channel}: no entry in CHANNEL_TRADITION "
-                  f"(02_extract_arguments.py) - the anti-inversion sanity "
-                  f"check is DISABLED for every window below. Add it first.",
+            print(f"  !! {channel}: no tradition (no .tradition line in "
+                  f"channels.properties, no CHANNEL_TRADITION entry) - the "
+                  f"anti-inversion sanity check is DISABLED for every window "
+                  f"below. Set key.tradition in channels.properties first.",
                   flush=True)
         vtts = sorted(glob.glob(os.path.join(cdir, "**", "*.vtt"), recursive=True))
 

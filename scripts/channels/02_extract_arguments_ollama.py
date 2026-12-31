@@ -78,7 +78,8 @@ def build_prompt(text, channel, tradition, verse_ref):
                     f"{verse_ref['chapter']}:{verse_ref['verse']} (Latter-day Saint scripture). ")
         elif verse_ref["type"] == "quran":
             hint = f"The video title references Qur'an {verse_ref['surah']}:{verse_ref['ayah']}. "
-    return f"""You are analysing a transcript from the YouTube channel "{channel}" ({tradition} perspective).
+    persp = ea.perspective(channel, tradition)
+    return f"""You are analysing a transcript from the YouTube channel "{channel}" ({persp} perspective).
 {hint}
 Extract structured argument data for a comparative religious-texts study platform.
 
@@ -96,14 +97,14 @@ Return ONLY a JSON object with exactly these fields:
 }}
 
 Rules:
-- The summary must describe the SPEAKER'S OWN argument. Speakers often quote a verse, an opposing view, or another tradition's claim in order to respond to it — attribute such material as quoted/contested ("the speaker argues against the claim that…"), NEVER as the speaker's own assertion. Sanity check: the speaker argues from a {tradition} perspective.
+- The summary must describe the SPEAKER'S OWN argument. Speakers often quote a verse, an opposing view, or another tradition's claim in order to respond to it — attribute such material as quoted/contested ("the speaker argues against the claim that…"), NEVER as the speaker's own assertion. Sanity check: the speaker argues from a {persp} perspective.
   Example: a transcript quotes "according to the Quran, Christians call Jesus the son of God because they imitate the pagans" and the speaker then rebuts it with Gospel witnesses.
   WRONG summary: "The speaker argues that Christians call Jesus the son of God because they are imitating pagans."
   RIGHT summary: "Responding to Surah 9:30's charge that Christians imitate pagans, the speaker argues Jesus is called the Son of God because Gospel witnesses identified him as such."
 - Always give the book NAME, never a code.
 - type "lds" for Latter-day Saint scripture: Book of Mormon (1 Nephi, 2 Nephi, Jacob, Enos, Jarom, Omni, Words of Mormon, Mosiah, Alma, Helaman, 3 Nephi, 4 Nephi, Mormon, Ether, Moroni), the Doctrine and Covenants (book="Doctrine and Covenants", chapter=the section number), and the Pearl of Great Price (Moses, Abraham, Joseph Smith-Matthew, Joseph Smith-History, Articles of Faith).
 - type "quran" for the Qur'an: put the surah number in "chapter" and the ayah in "verse".
-- Set useful=false for reaction videos, news, testimonies, worship sets, or anything not making a specific argument about specific verses."""
+- Set useful=false for reaction videos, news, testimonies, worship sets, or anything not making a specific argument about specific verses.{ea.branch_rule(channel, tradition)}"""
 
 
 def resolve_ref(ref):

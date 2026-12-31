@@ -121,9 +121,13 @@ public class ClaimChannelView extends VerticalLayout implements BeforeEnterObser
 
         options.add(heading("Confirm by email"));
         if (claims.emailAvailable(aChannel)) {
+            final boolean several = aChannel.getEmail().contains(",");
             options.add(note("We'll send a confirmation link to "
-                + ChannelClaimService.maskEmail(aChannel.getEmail()) + ", the address we have on record for "
-                + "this channel. Whoever reads that mailbox confirms that you speak for the channel."));
+                + ChannelClaimService.maskEmail(aChannel.getEmail())
+                + (several ? ", the addresses we have on record for this channel. Whoever reads either "
+                           + "mailbox confirms that you speak for the channel."
+                           : ", the address we have on record for this channel. Whoever reads that "
+                           + "mailbox confirms that you speak for the channel.")));
             final Button send = new Button("Send confirmation link");
             send.addClickListener(e -> run(() -> {
                 claims.startEmail(email, aChannel.getId());

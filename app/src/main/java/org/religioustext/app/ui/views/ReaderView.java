@@ -1399,7 +1399,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
     private void rebuildFromLink(final ReaderLink.Parsed aParsed) {
         for (final ColState s : new ArrayList<>(states)) removeColumn(s);
         currentSeq = -1; currentBook = null; currentChapter = 1;
-
+        final List<String> unknown = new ArrayList<>();     // tokens the catalogue lacks, for RemovedNotice
         for (final ReaderLink.ColSpec spec : aParsed.cols) {
             final ColState st  = addColumn(-1);
             // The named edition, else the default for the reference's scripture —
@@ -1407,6 +1407,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             // tokens still open a readable column instead of an empty one.
             String[] sel = spec.src == null ? null : sourceByToken(spec.src);
             final boolean named = sel != null;
+            if (!named && spec.src != null) unknown.add(spec.src);
             if (sel == null) sel = sourceByToken(ReaderLink.fallbackToken(spec.ref, defaultBibleToken()));
             if (sel == null) sel = sourceByToken("niv");
             if (sel == null) continue;                   // no fallback exists -> empty column
@@ -1503,6 +1504,7 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
 
             setColumnSync(st, aParsed.sync);              // restore requested sync flag
         }
+        org.religioustext.app.ui.views.reader.RemovedNotice.show(this, unknown);
         seedSharedPosition();
     }
 

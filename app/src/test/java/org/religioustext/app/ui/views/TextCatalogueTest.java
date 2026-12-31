@@ -114,6 +114,6 @@ class TextCatalogueTest {
     void theRealCardListParsesAndKeepsItsOrder() {
         final TextCatalogue real = TextCatalogue.fromClasspath(Map.of());
         assertEquals("ONAV", real.curatedKeys().iterator().next());
-        assertTrue(real.curatedKeys().contains("Q-WARSH"));
+        assertTrue(real.curatedKeys().contains("Q-AR"));
     }
 }

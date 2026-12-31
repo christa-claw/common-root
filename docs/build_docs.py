@@ -145,6 +145,18 @@ def gen_channels():
     return "\n".join(out) + "\n"
 
 
+def _removed_edition_ids():
+    """Edition ids in removed-editions.tsv (second column); empty if the file is missing."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main",
+                        "resources", "removed-editions.tsv")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {l.split("\t")[1].strip() for l in f
+                    if l.strip() and not l.lstrip().startswith("#") and len(l.split("\t")) >= 2}
+    except OSError:
+        return set()
+
+
 def gen_translations():
     """
     Translation/ingestion table from BaseX. Falls back to a static note if
@@ -181,6 +193,10 @@ def gen_translations():
     if not lines:
         return "_No documents found in BaseX._\n"
 
+    # Editions removed from the site (app/src/main/resources/removed-editions.tsv) stay
+    # out of the documents too, though the local corpus may still hold them.
+    removed = _removed_edition_ids()
+    lines = [l for l in lines if l.split("|")[0] not in removed]
     out = ["| Document | Language | Books | Verses |", "|---|---|---|---|"]
     total_v = 0
     for line in sorted(lines):

@@ -177,8 +177,9 @@ public class ChannelClaimService {
             throw new IllegalStateException("This channel has no address a confirmation can be sent to");
         final ChannelClaim claim = create(claimant, channel, Method.email,
             UUID.randomUUID().toString(), EMAIL_VALID_DAYS);
-        mail.sendChannelClaimConfirmation(channel.getEmail(), claimantLabel(claimant),
-            channel.getDisplayName(), claim.getSecret(), EMAIL_VALID_DAYS);
+        for (final String to : addresses(channel.getEmail()))
+            mail.sendChannelClaimConfirmation(to, claimantLabel(claimant),
+                channel.getDisplayName(), claim.getSecret(), EMAIL_VALID_DAYS);
         return claim;
     }
 
@@ -253,8 +254,11 @@ public class ChannelClaimService {
         final Optional<ChannelClaim> found = pendingEmailClaim(aToken);
         if (found.isEmpty()) return found;
         final ChannelClaim c = em.find(ChannelClaim.class, found.get().getId());
-        prove(c, "Confirmed from the mailbox " + c.getChannel().getEmail()
-            + ", the outreach address on record for this channel.");
+        final List<String> on = addresses(c.getChannel().getEmail());
+        prove(c, on.size() == 1
+            ? "Confirmed from the mailbox " + on.get(0) + ", the outreach address on record for this channel."
+            : "Confirmed from one of the mailboxes " + String.join(", ", on)
+                + ", the outreach addresses on record for this channel.");
         return Optional.of(c);
     }
 
@@ -453,13 +457,34 @@ public class ChannelClaimService {
     }
 
     /**
-     * Show an address with most of its local part hidden.
+     * The separate addresses in a channel account's email field. A channel's entry in
+     * {@code channels.properties} may list several, comma-separated, and the account keeps
+     * them as one string; a mailer accepts only one address per recipient.
      *
-     * @param anEmail the address
-     * @return e.g. {@code c•••@example.org}
+     * @param anEmailField the account's email field
+     * @return each address, trimmed, in order; empty for {@code null} or blank
+     */
+    static List<String> addresses(final String anEmailField) {
+        if (anEmailField == null) return List.of();
+        return java.util.Arrays.stream(anEmailField.split(","))
+            .map(String::strip).filter(s -> !s.isEmpty()).toList();
+    }
+
+    /**
+     * Show an address with most of its local part hidden; several addresses each masked,
+     * joined with "or".
+     *
+     * @param anEmail the address, or a comma-separated list of them
+     * @return e.g. {@code c•••@example.org}, or {@code a•••@one.org or b•••@two.org}
      */
     public static String maskEmail(final String anEmail) {
         if (anEmail == null) return "";
+        final List<String> each = addresses(anEmail);
+        if (each.isEmpty()) return "";
+        return String.join(" or ", each.stream().map(ChannelClaimService::maskOne).toList());
+    }
+
+    private static String maskOne(final String anEmail) {
         final int at = anEmail.indexOf('@');
         if (at <= 0) return anEmail;
         return anEmail.charAt(0) + "•••" + anEmail.substring(at);

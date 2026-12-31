@@ -29,6 +29,10 @@ import org.springframework.stereotype.Component;
  * reads the same variable, and the document leaves the corpus image at the next weekly
  * publish.
  *
+ * <p>An edition on {@link RemovedEditions} (one that was public and was then taken off
+ * the site) is withdrawn too, whatever the variable says, so editing {@code .env} cannot
+ * bring it back.
+ *
  * <p>Pattern: Specification. One predicate, {@link #isWithdrawn(String)}, consulted at
  * each gate rather than a filtered copy of the corpus.
  *
@@ -44,12 +48,24 @@ public class CorpusWithdrawal {
     private final Set<String> ids;
 
     /**
+     * The site's list: the variable, plus every edition on {@link RemovedEditions#shared()}.
+     *
      * @param aList comma-separated edition ids; blank for none
      */
+    @org.springframework.beans.factory.annotation.Autowired
     public CorpusWithdrawal(@Value("${corpus.withdrawn:}") final String aList) {
-        this.ids = aList == null ? Set.of() : Arrays.stream(aList.split(","))
-            .map(String::trim)
-            .filter(anId -> !anId.isEmpty())
+        this(aList, RemovedEditions.shared());
+    }
+
+    /**
+     * @param aList    comma-separated edition ids; blank for none
+     * @param aRemoved editions removed after being public, withdrawn as well
+     */
+    public CorpusWithdrawal(final String aList, final RemovedEditions aRemoved) {
+        final java.util.stream.Stream<String> listed = aList == null ? java.util.stream.Stream.empty()
+            : Arrays.stream(aList.split(",")).map(String::trim).filter(anId -> !anId.isEmpty());
+        this.ids = java.util.stream.Stream.concat(listed,
+                aRemoved.all().stream().map(RemovedEditions.Removed::id))
             .collect(Collectors.toUnmodifiableSet());
     }
 

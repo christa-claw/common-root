@@ -31,18 +31,18 @@ class CorpusWithdrawalTest {
 
     @Test
     void theSettingIsACommaListOfIdsAndBlankMeansNone() {
-        final CorpusWithdrawal w = new CorpusWithdrawal(" quran-ar-kfgqpc-warsh , ,quran-ar-kfgqpc-hafs");
+        final CorpusWithdrawal w = new CorpusWithdrawal(" quran-ar-kfgqpc-warsh , ,quran-ar-kfgqpc-hafs", RemovedEditions.none());
         assertThat(w.isWithdrawn("quran-ar-kfgqpc-warsh")).isTrue();
         assertThat(w.isWithdrawn("quran-ar-kfgqpc-hafs")).isTrue();
         assertThat(w.isWithdrawn("quran-ar-uthmani")).isFalse();
         assertThat(w.isWithdrawn(null)).isFalse();
-        assertThat(new CorpusWithdrawal("").searchFilter()).isEmpty();
-        assertThat(new CorpusWithdrawal(null).isWithdrawn("x")).isFalse();
+        assertThat(new CorpusWithdrawal("", RemovedEditions.none()).searchFilter()).isEmpty();
+        assertThat(new CorpusWithdrawal(null, RemovedEditions.none()).isWithdrawn("x")).isFalse();
     }
 
     @Test
     void theSearchFilterNamesEveryWithdrawnEditionInOrder() {
-        assertThat(new CorpusWithdrawal("b,a").searchFilter()).isEqualTo("source_id NOT IN [\"a\", \"b\"]");
+        assertThat(new CorpusWithdrawal("b,a", RemovedEditions.none()).searchFilter()).isEqualTo("source_id NOT IN [\"a\", \"b\"]");
     }
 
     @Test
@@ -72,6 +72,6 @@ class CorpusWithdrawalTest {
 
     private static TextQueryService service(final RestTemplate anHttp, final String aWithdrawnList) {
         return new TextQueryService(new BaseXProperties("http://basex:8984/rest", "u", "p", "religioustext"),
-            anHttp, new QueryResultCache(0), new CorpusWithdrawal(aWithdrawnList));
+            anHttp, new QueryResultCache(0), new CorpusWithdrawal(aWithdrawnList, RemovedEditions.none()));
     }
 }

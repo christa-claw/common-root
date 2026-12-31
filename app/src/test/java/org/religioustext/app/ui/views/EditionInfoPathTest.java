@@ -41,15 +41,20 @@ class EditionInfoPathTest {
     @Test
     void aWithdrawnEditionsPageResolvesToNothing() {
         final org.religioustext.app.service.CorpusWithdrawal warshOff =
-            new org.religioustext.app.service.CorpusWithdrawal("quran-ar-kfgqpc-warsh");
+            new org.religioustext.app.service.CorpusWithdrawal("quran-ar-kfgqpc-warsh",
+                org.religioustext.app.service.RemovedEditions.none());
         final org.religioustext.app.service.CorpusWithdrawal nothingOff =
-            new org.religioustext.app.service.CorpusWithdrawal("");
+            new org.religioustext.app.service.CorpusWithdrawal("",
+                org.religioustext.app.service.RemovedEditions.none());
 
         assertThat(EditionInfo.forPathInfo("/edition/Q-WARSH")).isNotNull();
         assertThat(EditionInfo.forPathInfo("/edition/Q-WARSH", warshOff)).isNull();
         assertThat(EditionInfo.forPathInfo("/edition/Q-HAFS", warshOff)).isNotNull();
         assertThat(EditionInfo.forPathInfo("/edition/WLC", warshOff)).isNotNull();
         assertThat(EditionInfo.forPathInfo("/edition/Q-WARSH", nothingOff)).isNotNull();
+        // The site's own list: the eight riwāyāt are removed, so withdrawn with no variable.
+        assertThat(EditionInfo.forPathInfo("/edition/Q-HAFS",
+            new org.religioustext.app.service.CorpusWithdrawal(""))).isNull();
     }
 
     @Test

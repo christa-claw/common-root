@@ -717,7 +717,6 @@ public class AboutView extends VerticalLayout implements BeforeEnterObserver {
         addSourceRow(sources, t("about.sources.row.kotus"),    "Kotus VKS corpus (kaino.kotus.fi)",    "https://kaino.kotus.fi");
         addSourceRow(sources, t("about.sources.row.licensed"), "API.Bible by American Bible Society",  "https://scripture.api.bible");
         addSourceRow(sources, t("about.sources.row.quran"),    "alquran.cloud (Tanzil Uthmani text)",  "https://alquran.cloud");
-        addSourceRow(sources, t("about.sources.row.kfgqpc"),   "King Fahd Glorious Qur'an Printing Complex, Medina", "https://qurancomplex.gov.sa");
         addSourceRow(sources, t("about.sources.row.hadith"),   "fawazahmed0/hadith-api",               "https://github.com/fawazahmed0/hadith-api");
         addSourceRow(sources, t("about.sources.row.lds"),      "bcbooks/scriptures-json",              "https://github.com/bcbooks/scriptures-json");
 

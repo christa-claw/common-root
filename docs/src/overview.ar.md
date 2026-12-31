@@ -6,8 +6,8 @@ _ادرس النصوص التي تشكّل عالمنا._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.14 |
-| Generated | 2026-12-30 |
+| Version | 1.3.15 |
+| Generated | 2026-12-31 |
 <!-- /AUTOGEN:meta -->
 
 ## ما هو
@@ -318,20 +318,12 @@ Standard Version، وهذه مراجعةٌ لترجمة Revised Version، وهذ
 | `lds-book-of-mormon` | en | 15 | 6604 |
 | `lds-doctrine-and-covenants` | en | 1 | 3654 |
 | `lds-pearl-of-great-price` | en | 5 | 635 |
-| `quran-ar-kfgqpc-bazzi` | ar | 114 | 6220 |
-| `quran-ar-kfgqpc-doori` | ar | 114 | 6218 |
-| `quran-ar-kfgqpc-hafs` | ar | 114 | 6236 |
-| `quran-ar-kfgqpc-qaloon` | ar | 114 | 6214 |
-| `quran-ar-kfgqpc-qumbul` | ar | 114 | 6220 |
-| `quran-ar-kfgqpc-shouba` | ar | 114 | 6236 |
-| `quran-ar-kfgqpc-soosi` | ar | 114 | 6218 |
-| `quran-ar-kfgqpc-warsh` | ar | 114 | 6214 |
 | `quran-ar-uthmani` | ar | 114 | 6236 |
 | `quran-en-pickthall` | en | 114 | 6236 |
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_184 translations, 2,329,450 verses total._
+_176 translations, 2,279,674 verses total._
 <!-- /AUTOGEN:translations -->
 
 يجري باستمرار إضافة المزيد من الترجمات والتقاليد — بما في ذلك القرآن ومجموعات
@@ -412,9 +404,9 @@ _14850 chapters across 13 editions, 877 h 28 min of audio. Manifest generated 20
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 22 |
+| Not yet classified | 24 |
 
-_36 channels configured._
+_38 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## ماذا يضيف الحساب المجاني

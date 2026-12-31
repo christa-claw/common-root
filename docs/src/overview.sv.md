@@ -6,8 +6,8 @@ _Studera texterna som formar vår värld._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.14 |
-| Generated | 2026-12-30 |
+| Version | 1.3.15 |
+| Generated | 2026-12-31 |
 <!-- /AUTOGEN:meta -->
 
 ## Vad det är
@@ -333,20 +333,12 @@ Hänvisningarna är översättnings- och språkoberoende, så en länk som skapa
 | `lds-book-of-mormon` | en | 15 | 6604 |
 | `lds-doctrine-and-covenants` | en | 1 | 3654 |
 | `lds-pearl-of-great-price` | en | 5 | 635 |
-| `quran-ar-kfgqpc-bazzi` | ar | 114 | 6220 |
-| `quran-ar-kfgqpc-doori` | ar | 114 | 6218 |
-| `quran-ar-kfgqpc-hafs` | ar | 114 | 6236 |
-| `quran-ar-kfgqpc-qaloon` | ar | 114 | 6214 |
-| `quran-ar-kfgqpc-qumbul` | ar | 114 | 6220 |
-| `quran-ar-kfgqpc-shouba` | ar | 114 | 6236 |
-| `quran-ar-kfgqpc-soosi` | ar | 114 | 6218 |
-| `quran-ar-kfgqpc-warsh` | ar | 114 | 6214 |
 | `quran-ar-uthmani` | ar | 114 | 6236 |
 | `quran-en-pickthall` | en | 114 | 6236 |
 | `quran-en-yusufali` | en | 114 | 6236 |
 | `quran-ru-sablukov` | ru | 114 | 6236 |
 
-_184 translations, 2,329,450 verses total._
+_176 translations, 2,279,674 verses total._
 <!-- /AUTOGEN:translations -->
 
 Fler översättningar och traditioner — inklusive Koranen, hadith-samlingar och
@@ -433,9 +425,9 @@ Källorna är ordnade efter kanal och perspektiv:
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 22 |
+| Not yet classified | 24 |
 
-_36 channels configured._
+_38 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## Vad ett gratiskonto ger

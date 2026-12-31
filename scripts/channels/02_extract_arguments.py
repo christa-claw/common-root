@@ -40,10 +40,15 @@ OUTPUT_FILE     = ledger.LEDGER_DIR   # the ledger (a directory of per-channel s
 # extracted without it, Alpha & Omega and Belle Liu among them: the two channels
 # whose inversions cost the most to clean up.
 #
-# CANONICAL. 05_generate_arguments_sql.py carries a second, divergent copy that
-# is stale; it is legacy (only scripts/automation/legacy/weekly_transcripts.sh
-# calls it). Add new channels HERE. Keep it in step with channels.properties:
-# the key is the channel's FOLDER name under transcripts/, not its handle.
+# SOURCE (since 2026-12-31): the `.tradition` line of the channel's block in
+# channels.properties, keyed by its `.folder`. Set it there when adding a
+# channel. The table below is the FALLBACK, for folders with no block (dropped
+# channels, _removed) or a block without the line, and it keeps the reasoning
+# behind the less obvious calls. Where both are set, channels.properties wins.
+# Missing from both still resolves to "Unknown" (not enforced, by choice).
+# 05_generate_arguments_sql.py carries a second, divergent copy that is stale;
+# it is legacy (only scripts/automation/legacy/weekly_transcripts.sh calls it).
+# The key is the channel's FOLDER name under transcripts/, not its handle.
 CHANNEL_TRADITION = {
     # Islamic perspective
     "Dr Zakir Naik":              "Islamic",
@@ -94,6 +99,11 @@ CHANNEL_TRADITION = {
     "The Jay Smith Show":         "Christian",
     # Paul Washer's Reformed missions society.
     "HeartCry Missionary Society": "Christian",
+    # Two Helsinki churches, added 2026-12-30. Extracted the first night
+    # before they were listed here, so their first 301 arguments were stored
+    # "Unknown"; corrected in the ledger 2026-12-31.
+    "Calvary Chapel Helsinki":    "Christian",
+    "Helsinki Vineyard":          "Christian",
 
     # Messianic Jewish. One new value as of 2026-11-30, and the stored tradition
     # reaches MySQL through DataSeeder, so revert these to "Christian" if the
@@ -127,6 +137,71 @@ CHANNEL_TRADITION = {
     "Raymond Ibrahim":            "Critical",
     # "Shamounian Explains" removed 2026-10-25 with the channel; key dropped.
 }
+
+CHANNELS_FILE = os.path.join(os.path.dirname(TRANSCRIPTS_DIR), "channels.properties")
+
+
+def properties_field(field, path=CHANNELS_FILE):
+    """{folder: value} for one per-channel field of channels.properties.
+
+    Read the way 01_fetch_transcripts.py reads the file (configparser, section
+    [channels]); a block counts only if it has a `.folder` and a non-empty
+    `key.<field>` line. Returns {} if the file is missing or unreadable, so the
+    tables in this module still apply on their own.
+    """
+    import configparser
+    cp = configparser.ConfigParser(interpolation=None)
+    cp.optionxform = str          # keep key case (e.g. pointing_to_jesusChrist)
+    try:
+        if not cp.read(path, encoding="utf-8") or "channels" not in cp:
+            return {}
+    except configparser.Error as e:
+        print(f"!! {path}: unreadable ({e}) - using CHANNEL_TRADITION only",
+              file=sys.stderr)
+        return {}
+    sec = cp["channels"]
+    out = {}
+    for key in sec:
+        if "." in key:
+            continue
+        folder = (sec.get(key + ".folder") or "").strip()
+        value = (sec.get(key + "." + field) or "").strip()
+        if folder and value:
+            out[folder] = value
+    return out
+
+
+def properties_traditions(path=CHANNELS_FILE):
+    """{folder: tradition} from the `.tradition` lines of channels.properties."""
+    return properties_field("tradition", path)
+
+
+CHANNEL_TRADITION.update(properties_traditions())
+
+# Optional, PROMPT-ONLY refinement of the tradition (since 2026-12-31): the
+# `.branch` line of a channel's block, e.g. "Eastern Orthodox". Set it only for
+# channels whose arguments are mostly WITHIN their tradition (Orthodox against
+# Protestant, Reformed against Catholic), where "Christian perspective" cannot
+# tell the speaker's side from the one being rebutted. It is never stored on an
+# entry and never shown on the site: `tradition` stays the coarse, displayed
+# label, so a finer word here makes no public claim about the channel.
+CHANNEL_BRANCH = properties_field("branch")
+
+
+def perspective(channel, tradition):
+    """The perspective phrase the prompts use: "Christian" or "Christian, Eastern Orthodox"."""
+    branch = CHANNEL_BRANCH.get(channel)
+    return f"{tradition}, {branch}" if branch else tradition
+
+
+def branch_rule(channel, tradition):
+    """An extra prompt rule for a channel with a branch, else ""."""
+    branch = CHANNEL_BRANCH.get(channel)
+    if not branch:
+        return ""
+    return (f"\n- The speaker's position is {branch}, and this channel often answers "
+            f"OTHER {tradition} views. The view being rebutted may itself be "
+            f"{tradition}: attribute it to its holders, never to the speaker.")
 
 # Bible book name -> API.Bible code
 BOOK_CODES = {
@@ -276,7 +351,7 @@ def summarise_argument(client, text, channel, tradition, verse_ref):
                          f"{verse_ref['code']} {verse_ref['chapter']}:{verse_ref['verse']} "
                          f"(Latter-day Saint / LDS scripture). ")
 
-    prompt = f"""You are analysing a transcript from the YouTube channel "{channel}" ({tradition} perspective).
+    prompt = f"""You are analysing a transcript from the YouTube channel "{channel}" ({perspective(channel, tradition)} perspective).
 {verse_hint}
 Extract structured argument data for a religious texts study platform.
 
@@ -305,7 +380,7 @@ Return ONLY a JSON object with these fields:
 
 Use type "lds" for Latter-day Saint (Mormon) scripture: Book of Mormon books (1 Nephi, 2 Nephi, Jacob, Enos, Jarom, Omni, Words of Mormon, Mosiah, Alma, Helaman, 3 Nephi, 4 Nephi, Mormon, Ether, Moroni); the Doctrine and Covenants (set book="Doctrine and Covenants" and chapter=the section number); and the Pearl of Great Price (Moses, Abraham, Joseph Smith-Matthew, Joseph Smith-History, Articles of Faith). For lds refs set "book" to the book name and leave "code" out.
 
-Set useful=false if this is a reaction video, news commentary, or not substantively about a specific verse argument."""
+Set useful=false if this is a reaction video, news commentary, or not substantively about a specific verse argument.{branch_rule(channel, tradition)}"""
 
     try:
         response = client.messages.create(

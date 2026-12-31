@@ -49,6 +49,9 @@ import java.util.Locale;
 public class EditionInfoView extends VerticalLayout implements HasUrlParameter<String>, HasDynamicTitle {
 
     private EditionInfo page;
+    /** Set when the address names an edition that was removed from the site: the page
+     *  then says so instead of answering 404, so a copied link still has an answer. */
+    private org.religioustext.app.service.RemovedEditions.Removed removed;
     /** Reading order and display mode a reader column handed over ({@code ?ordering=…&mode=…}),
      *  validated, to forward to the order page so what was being read is what is ordered. */
     private String handOffOrdering, handOffMode;
@@ -91,6 +94,14 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
         if (handOffMode != null) {
             try { org.religioustext.app.model.DisplayOptions.DisplayMode.valueOf(handOffMode); }
             catch (final IllegalArgumentException ex) { handOffMode = null; }
+        }
+        removed = page != null || aParameter == null ? null
+            : org.religioustext.app.service.RemovedEditions.shared()
+                .byAbbreviation(aParameter.substring(aParameter.lastIndexOf('/') + 1)).orElse(null);
+        if (removed != null) {
+            removeAll();
+            add(buildNavBar(), buildRemoved(), buildFooter());
+            return;
         }
         if (page == null) {
             anEvent.rerouteToError(NotFoundException.class);
@@ -152,6 +163,7 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
      *  link previews are injected server-side by LandingSeoListener. */
     @Override
     public String getPageTitle() {
+        if (removed != null) return t("removed.page.title") + " | Common Root?";
         return page == null ? "Common Root?" : page.title;
     }
 
@@ -330,6 +342,24 @@ public class EditionInfoView extends VerticalLayout implements HasUrlParameter<S
     }
 
     // ── Footer ────────────────────────────────────────────────────────
+
+    /** A removed edition's page: its name, when and why it came off the site, and the
+     *  way to the list of removed texts. Nothing else of the edition is shown. */
+    private Div buildRemoved() {
+        final Div box = new Div();
+        box.setWidthFull();
+        box.getStyle().set("padding", "48px 10% 64px").set("box-sizing", "border-box")
+            .set("background", "var(--cr-surface-2, #f0f4f8)").set("flex", "1");
+        final H1 h = new H1(t("removed.page.title"));
+        h.getStyle().set("color", "var(--cr-ink-navy, #1a3a5c)").set("font-size", "28px");
+        final Paragraph p = new Paragraph(
+            org.religioustext.app.ui.views.reader.RemovedNotice.sentence(removed, this));
+        p.getStyle().set("max-width", "760px").set("line-height", "1.6");
+        final Anchor more = new Anchor(org.religioustext.app.ui.views.reader.RemovedNotice.TEXTS_HREF,
+            t("removed.notice.more"));
+        box.add(h, p, more);
+        return box;
+    }
 
     private Div buildFooter() {
         final Div footer = new Div();

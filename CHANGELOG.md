@@ -85,6 +85,38 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.15] — 2026-12-31
+
+### Added
+- **Comments from two Helsinki churches:** Calvary Chapel Helsinki (176 comments) and
+  Helsinki Vineyard (4), extracted from their sermons as Christian channels.
+- **Comments:** the nightly runs since 1.3.14 added 186 arguments across the channels.
+- **The canon legend in all 13 languages.** Its explanatory text is translated; the chip
+  labels and marks stay in English until their wording is agreed.
+- **Removed texts, and an answer for a copied link to one.** The King Fahd Complex
+  declined on 2026-12-31 and asked that none of its editions appear on the site, so its
+  eight riwāyāt came off it that day. A saved reader link to one used to open another
+  edition with no word of why. Now the reader says which edition was removed, when and
+  why; `/edition/<ABBR>` says the same instead of "page not found"; and `/texts` lists
+  every removed text under "Removed texts", with the day and the reason. Only the name
+  is kept. The list (`removed-editions.tsv`) also withdraws what it names, whatever
+  `CORPUS_WITHDRAWN` says.
+
+### Changed
+- **The readings of the Qur'an page no longer links the Complex's editions.** Its 16
+  side-by-side links open the verse once in the Uthmani text at Ḥafṣ's number, and it
+  no longer says the site carries the eight riwāyāt.
+
+### Fixed
+- **Claiming a channel by email when the channel has two addresses.** PfanderFilms keeps
+  two outreach addresses in one field; the mailer accepts one per recipient, so the
+  confirmation silently failed. It now goes to each address, the claim page masks both,
+  and the evidence names the mailboxes.
+- **Jay Smith's arguments point at real verses.** 50 cards across PfanderFilms and The
+  Jay Smith Show carried a reference beyond a chapter's length, mostly caption slips
+  ("Genesis 3:8-9" as 3:89, "Song of Songs 5:16" filed under Psalm 5). Each was checked
+  in the transcript and corrected or dropped; summaries repeating a wrong number now match.
+
 ## [1.3.14] — 2026-12-30
 
 ### Added

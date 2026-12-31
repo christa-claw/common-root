@@ -1,0 +1,24 @@
+# Editions that were public on Common Root? and were then taken off the site.
+#
+# A copied link to one still has an answer: the reader shows a notice naming the
+# edition, the date and the reason; /edition/<ABBR> shows the same instead of a 404;
+# and /texts lists them under "Removed texts". Listing an edition here also withdraws
+# it (CorpusWithdrawal), so it cannot reappear if CORPUS_WITHDRAWN is edited.
+#
+# Only editions that were PUBLIC belong here. An edition hidden before publication
+# (waiting on permission) stays on CORPUS_WITHDRAWN alone: naming it would announce it.
+#
+# Columns, tab-separated:
+#   abbreviation   the reader's token, case-insensitive (c1.src=q-warsh) and /edition/<ABBR>
+#   edition id     the BaseX document name without .xml
+#   name           as readers saw it in the catalogue; nothing else of the edition is kept
+#   removed        ISO date
+#   reason         a key: removed.reason.<key> in i18n/translations*.properties
+Q-HAFS	quran-ar-kfgqpc-hafs	Qur'an — Hafs 'an 'Asim (King Fahd Complex)	2026-12-31	kfgqpc
+Q-SHOUBA	quran-ar-kfgqpc-shouba	Qur'an — Shu'ba 'an 'Asim (King Fahd Complex)	2026-12-31	kfgqpc
+Q-WARSH	quran-ar-kfgqpc-warsh	Qur'an — Warsh 'an Nafi' (King Fahd Complex)	2026-12-31	kfgqpc
+Q-QALOON	quran-ar-kfgqpc-qaloon	Qur'an — Qalun 'an Nafi' (King Fahd Complex)	2026-12-31	kfgqpc
+Q-BAZZI	quran-ar-kfgqpc-bazzi	Qur'an — al-Bazzi 'an Ibn Kathir (King Fahd Complex)	2026-12-31	kfgqpc
+Q-QUMBUL	quran-ar-kfgqpc-qumbul	Qur'an — Qunbul 'an Ibn Kathir (King Fahd Complex)	2026-12-31	kfgqpc
+Q-DOORI	quran-ar-kfgqpc-doori	Qur'an — al-Duri 'an Abi 'Amr (King Fahd Complex)	2026-12-31	kfgqpc
+Q-SOOSI	quran-ar-kfgqpc-soosi	Qur'an — al-Susi 'an Abi 'Amr (King Fahd Complex)	2026-12-31	kfgqpc

@@ -50,7 +50,7 @@ public class TextsView extends VerticalLayout implements HasDynamicTitle {
     private static final Map<String, String> LICENCE_KEYS = Map.of(
         "pd", "about.license.publicDomain", "licensed", "about.license.licensed",
         "pdRegional", "about.license.publicDomainRegional", "hadith", "about.license.hadith",
-        "hadithMachine", "about.license.hadithMachine", "notice", "texts.license.notice");
+        "hadithMachine", "about.license.hadithMachine");
 
     /** Section → its heading key, and the note under it when there is one. */
     private static final Map<Section, String[]> HEADINGS = Map.ofEntries(
@@ -155,6 +155,37 @@ public class TextsView extends VerticalLayout implements HasDynamicTitle {
             if (section == Section.BIBLE) page.add(LineageSection.build(this::t));
         }
         page.add(subheading(t("about.texts.comingHeader")), comingSoon());
+        removedTexts();
+    }
+
+    /** "Removed texts": every edition that was public and came off the site, with the day
+     *  and the reason, under the anchor {@code #removed} that the reader's notice and a
+     *  removed edition's page link to. Nothing when none has been removed. */
+    private void removedTexts() {
+        final List<org.religioustext.app.service.RemovedEditions.Removed> gone =
+            org.religioustext.app.service.RemovedEditions.shared().all();
+        if (gone.isEmpty()) return;
+        final H2 heading = new H2(t("texts.removed.heading"));
+        heading.setId("removed");
+        page.add(title(heading));
+        page.add(note(t("texts.removed.intro"), "14px"));
+        final Div list = new Div();
+        list.getStyle().set("display", "flex").set("flex-direction", "column").set("gap", "10px")
+            .set("max-width", "760px");
+        for (final org.religioustext.app.service.RemovedEditions.Removed r : gone) {
+            final Div row = new Div();
+            row.getStyle().set("background", "var(--cr-surface, white)").set("border-radius", "8px")
+                .set("padding", "10px 14px").set("border-left", "3px solid #b0b8c4");
+            final Span name = new Span(r.name());
+            name.getStyle().set("font-weight", "600").set("color", "var(--cr-ink-navy, #1a3a5c)");
+            final Paragraph why = new Paragraph(getTranslation("texts.removed.when", LocaleUtil.currentLocale(),
+                org.religioustext.app.ui.views.reader.RemovedNotice.date(r.removed(), LocaleUtil.currentLocale()),
+                t(r.reasonKey())));
+            why.getStyle().set("margin", "4px 0 0").set("font-size", "13px").set("color", "var(--cr-ink-2, #555)");
+            row.add(name, why);
+            list.add(row);
+        }
+        page.add(list);
     }
 
     /** Bibles by the English name of their language (fixed, so the grid reads the same in

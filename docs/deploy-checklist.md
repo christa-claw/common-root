@@ -49,11 +49,7 @@ updates the app — it does NOT carry scripture or arguments. Check each at depl
   is what makes newly shipped chapters visible.
 
 ## PENDING (as of 2026-10-06)
-- [ ] **Torah Temimah, next release (2026-12-30).** Promoted locally, so local BaseX has
-  184 texts and prod 183. The release needs a corpus image with it (the weekly
-  `weekly_corpus_publish.sh` should pick it up; check the image count), then BaseX
-  first with `rm -sfv`, then the app. Check: the reader shows `TORAHTEMIMAH-TOR-HE`
-  beside Genesis 1 with text.
+- [x] **Torah Temimah, shipped in 1.3.14 (2026-12-30).** Corpus image republished with 184 texts; prod BaseX recreated first (`rm -sfv`), 183 → 184, then the 1.3.14 app; the reader shows it beside the Westminster Leningrad Codex.
 - [x] **Release 1.3.2 with the deploy of the week of 14 December 2026** — DONE: app 2026-12-14; the corpus (173 texts) was carried to prod over SSH and deployed with the search reindex on 2026-12-16 (decided
   2026-12-12). It carries, besides the riwayat switch below:
   - **1 Enoch and Jubilees** (commit `91d1bd44`, "Books of the Ethiopian Bible").

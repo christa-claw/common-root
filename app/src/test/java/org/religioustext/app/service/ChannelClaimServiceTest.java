@@ -77,6 +77,11 @@ class ChannelClaimServiceTest {
     void addressIsMaskedAndClaimantNamedWithAddress() {
         assertThat(ChannelClaimService.maskEmail("contact@channel.example.org")).isEqualTo("c•••@channel.example.org");
         assertThat(ChannelClaimService.maskEmail(null)).isEmpty();
+        assertThat(ChannelClaimService.maskEmail("a@one.example.org, b@two.example.org"))
+            .isEqualTo("a•••@one.example.org or b•••@two.example.org");
+        assertThat(ChannelClaimService.addresses("a@one.example.org,b@two.example.org"))
+            .containsExactly("a@one.example.org", "b@two.example.org");
+        assertThat(ChannelClaimService.addresses(" ")).isEmpty();
         assertThat(ChannelClaimService.claimantLabel(user("jane@example.org", "Jane Doe", false))).isEqualTo("Jane Doe (jane@example.org)");
         assertThat(ChannelClaimService.claimantLabel(user("jane@example.org", " ", false))).isEqualTo("jane@example.org");
     }
