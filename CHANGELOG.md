@@ -85,6 +85,17 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.16] — 2027-01-01
+
+### Added
+- **Comments:** the nightly run of 2027-01-01 added 851 arguments, plus 1,042 from the
+  whole-transcript pass across the channels.
+
+### Fixed
+- **A comment citing consecutive verses opens them as one passage.** Matthew 3:1, 3:2 and
+  3:3 used to be three buttons and, with "Open all", three columns. They are now one
+  button, "MAT 3:1-3", opening one column with the three verses highlighted.
+
 ## [1.3.15] — 2026-12-31
 
 ### Added

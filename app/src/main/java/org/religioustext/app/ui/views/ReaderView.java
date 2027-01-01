@@ -3594,12 +3594,16 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
             .set("margin-top", "10px")
             .set("font-size", "13px");
 
-        for (final VerseComment.Ref r : aComment.refs()) {
-            final Button refBtn = new Button(refLabel(r), e -> {
+        // Consecutive verses are one passage: MAT 3:1, 3:2, 3:3 is one button and one
+        // column, MAT 3:1-3, not three.
+        final List<CommentRefRuns.Run> runs = CommentRefRuns.of(aComment.refs());
+        for (final CommentRefRuns.Run run : runs) {
+            final VerseComment.Ref r = run.start();
+            final Button refBtn = new Button(run.label(), e -> {
                 if (aComment.publicId() != null && !aComment.publicId().isBlank()) focusedCommentId = aComment.publicId();
                 if (aBeforeRefNav != null) aBeforeRefNav.run();
                 final Runnable open = () -> openRefInNewColumn(r,
-                    sourceByToken(r.quran() ? "q-ar" : defaultBibleToken()), false, 0, anOrigin);
+                    sourceByToken(r.quran() ? "q-ar" : defaultBibleToken()), false, run.endVerse(), anOrigin);
                 if (aBeforeRefNav != null) afterRoundTrip(open);   // popup first, then the column
                 else open.run();
             });
@@ -3609,15 +3613,16 @@ public class ReaderView extends VerticalLayout implements BeforeEnterObserver {
         }
 
         // Open every cited passage at once, each in its own column.
-        if (aComment.refs().size() > 1) {
+        if (runs.size() > 1) {
             final Button openAll = new Button(
-                t("reader.comments.openAll") + " (" + aComment.refs().size() + ")", e -> {
+                t("reader.comments.openAll") + " (" + runs.size() + ")", e -> {
                     if (aComment.publicId() != null && !aComment.publicId().isBlank()) focusedCommentId = aComment.publicId();
                     if (aBeforeRefNav != null) aBeforeRefNav.run();
                     final Runnable openAllRefs = () -> {
-                        for (final VerseComment.Ref r : aComment.refs())
-                            openRefInNewColumn(r, sourceByToken(r.quran() ? "q-ar" : defaultBibleToken()),
-                                false, 0, anOrigin);
+                        for (final CommentRefRuns.Run run : runs)
+                            openRefInNewColumn(run.start(),
+                                sourceByToken(run.start().quran() ? "q-ar" : defaultBibleToken()),
+                                false, run.endVerse(), anOrigin);
                     };
                     if (aBeforeRefNav != null) afterRoundTrip(openAllRefs);
                     else openAllRefs.run();

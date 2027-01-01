@@ -68,7 +68,7 @@ def video_url_from(path):
     return "https://www.youtube.com/watch?v=" + m[-1] if m else None
 
 
-def build_prompt(text, channel, tradition, verse_ref):
+def build_prompt(text, channel, tradition, verse_ref, source_file=None):
     hint = ""
     if verse_ref:
         if verse_ref["type"] == "bible":
@@ -104,7 +104,7 @@ Rules:
 - Always give the book NAME, never a code.
 - type "lds" for Latter-day Saint scripture: Book of Mormon (1 Nephi, 2 Nephi, Jacob, Enos, Jarom, Omni, Words of Mormon, Mosiah, Alma, Helaman, 3 Nephi, 4 Nephi, Mormon, Ether, Moroni), the Doctrine and Covenants (book="Doctrine and Covenants", chapter=the section number), and the Pearl of Great Price (Moses, Abraham, Joseph Smith-Matthew, Joseph Smith-History, Articles of Faith).
 - type "quran" for the Qur'an: put the surah number in "chapter" and the ayah in "verse".
-- Set useful=false for reaction videos, news, testimonies, worship sets, or anything not making a specific argument about specific verses.{ea.branch_rule(channel, tradition)}"""
+- Set useful=false for reaction videos, news, testimonies, worship sets, or anything not making a specific argument about specific verses.{ea.branch_rule(channel, tradition)}{ea.style_rule(ea.video_style(channel, source_file), persp)}"""
 
 
 def resolve_ref(ref):
@@ -140,10 +140,10 @@ def _int(v):
         return 0
 
 
-def ollama_extract(text, channel, tradition, verse_ref, model, timeout=300):
+def ollama_extract(text, channel, tradition, verse_ref, model, timeout=300, source_file=None):
     """Call the local model, force JSON, parse, normalise to the output contract.
     Returns a dict or None."""
-    prompt = build_prompt(text, channel, tradition, verse_ref)
+    prompt = build_prompt(text, channel, tradition, verse_ref, source_file)
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
@@ -252,7 +252,7 @@ def main():
                 continue
 
             print(f"  {os.path.basename(vtt)[:70]}")
-            res = ollama_extract(text, channel, tradition, verse_ref, args.model)
+            res = ollama_extract(text, channel, tradition, verse_ref, args.model, source_file=rel)
             calls += 1
 
             if res:

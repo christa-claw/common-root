@@ -59,6 +59,7 @@ ea = importlib.import_module("02_extract_arguments")
 oll = importlib.import_module("02_extract_arguments_ollama")
 import verse_scan as vs
 import ledger
+import passage as psg
 from comment_id import mint_comment_id
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
@@ -69,6 +70,10 @@ OUTPUT_FILE = ea.OUTPUT_FILE
 VIDEO_ID_RE = re.compile(r"\[([A-Za-z0-9_-]{11})\]")
 
 PASS_NAME = "anchored"
+# A response video's window text runs this many window-widths past its last
+# citation (an ordinary one runs one). 3 x 1500 chars is about three minutes of
+# speech; the whole window still fits the 8192-token context with room to spare.
+RESPONSE_TAIL_FACTOR = 3
 
 _STOP = False
 
@@ -104,7 +109,10 @@ CHANNEL_PRIORITY = [
     "Elijah Johnson Apologetics",    # @Eliapologetics - held from contact until
                                      #   a clean anchored re-extraction exists
                                      #   (docs/argument-analysis-queue.md)
-    "Belle Liu",                     # @BelleLiuApologetics - held from contact
+    "Calvary Chapel Helsinki",       # @calvarychapelhelsinki - expository: each
+                                     #   service's main passage (passage.py) plus
+                                     #   the whole sermon, 310 transcripts
+    "Belle Liu",                  # @BelleLiuApologetics - held from contact
                                      #   until a clean anchored re-extraction
                                      #   exists (docs/argument-analysis-queue.md)
     "Bob of Speaker's Corner",       # @btbsoco
@@ -145,14 +153,21 @@ def priority_order(channels):
     return sorted(channels, key=lambda c: (rank.get(c, len(rank)), c))
 
 
-def build_window_prompt(window, channel, tradition):
+def build_window_prompt(window, channel, tradition, main_passage=None, style=None):
     """Prompt for ONE window. The refs are already known and verified, so the
-    model is asked for the argument, not for the citation."""
+    model is asked for the argument, not for the citation. ``main_passage`` is
+    the service's main text on an expository channel (passage.py), else None;
+    ``style`` is the video's style (ea.video_style), else None."""
     cites = ", ".join(ref_label(r) for r in window["refs"])
     mm, ss = divmod(int(window["start_s"]), 60)
     persp = ea.perspective(channel, tradition)
+    context = ""
+    if main_passage:
+        context = (f"\nThis service teaches through {psg.label(main_passage)}, read aloud as its main "
+                   f"text. If the excerpt explains part of that passage, summarise the point it draws "
+                   f"from it; a passage cited along the way is summarised as support for that teaching.\n")
     return f"""You are analysing an excerpt from the YouTube channel "{channel}" ({persp} perspective).
-
+{context}
 This excerpt begins at {mm}:{ss:02d} and is the part of the video where these scriptures are cited: {cites}
 
 EXCERPT:
@@ -172,15 +187,16 @@ Rules:
   WRONG summary: "The speaker argues that Christians call Jesus the son of God because they are imitating pagans."
   RIGHT summary: "Responding to Surah 9:30's charge that Christians imitate pagans, the speaker argues Jesus is called the Son of God because Gospel witnesses identified him as such."
 - Name the cited scripture in the summary where it reads naturally.
-- Set useful=false if the excerpt merely mentions the reference in passing (a reading, a list of citations, an aside) without making an argument about it.{ea.branch_rule(channel, tradition)}"""
+- Set useful=false if the excerpt merely mentions the reference in passing (a reading, a list of citations, an aside) without making an argument about it.{ea.branch_rule(channel, tradition)}{ea.style_rule(style, persp)}"""
 
 
-def ollama_window(window, channel, tradition, model, timeout=300):
+def ollama_window(window, channel, tradition, model, timeout=300, main_passage=None, style=None):
     """Call the local model for one window. Returns dict or None."""
     body = json.dumps({
         "model": model,
         "messages": [{"role": "user",
-                      "content": build_window_prompt(window, channel, tradition)}],
+                      "content": build_window_prompt(window, channel, tradition,
+                                                     main_passage, style)}],
         "format": "json",
         "stream": False,
         "options": {"temperature": 0, "num_ctx": 8192},
@@ -260,6 +276,46 @@ def to_entry(window, res, rel, channel, tradition, video_url, index):
     return entry
 
 
+def passage_entry(p, res, rel, channel, tradition, video_url, start_s):
+    """The ledger entry for a service's main passage: one comment on every verse
+    of it, linked to where the reading starts. Same shape as to_entry's."""
+    link = f"{video_url}&t={start_s}s" if video_url else None
+    refs = []
+    for ch, v in psg.expand(p):
+        ref = {"type": "bible", "code": p["code"], "chapter": ch, "verse": v,
+               "timecode_s": start_s}
+        if link:
+            ref["video_link"] = link
+        refs.append(ref)
+    entry = {
+        "source_file": rel,
+        "pass": psg.PASS_NAME,
+        "passage": p,
+        "timestamp_s": start_s,
+        "verse_refs": refs,
+        "argument_summary": (res.get("argument_summary") or "").strip(),
+        "argument_type": res.get("argument_type", ""),
+        "tradition": tradition,
+        "channel": channel,
+        "useful": bool(res.get("useful")),
+    }
+    if video_url:
+        entry["video_url"] = video_url
+        entry["video_link"] = link
+    if refs and entry["argument_summary"]:
+        entry["id"] = mint_comment_id(entry)
+    return entry
+
+
+def find_passage(vtt, cues, windows, channel, model, dry_run):
+    """The service's main passage: from the title, else (not in a dry run) from
+    the model. Returns (passage or None, model_calls)."""
+    p = psg.from_title(vtt)
+    if p or dry_run or not windows:
+        return p, 0
+    return psg.from_model(windows, channel, psg.title_of(vtt), model), 1
+
+
 def load_ledger_from(path):
     return ledger.load(path)
 
@@ -305,6 +361,8 @@ def main():
     results = load_ledger_from(read_from)
     done = {r["source_file"] for r in results
             if r.get("pass") == PASS_NAME and "source_file" in r}
+    passage_done = {r["source_file"]: r.get("passage") for r in results
+                    if r.get("pass") == psg.PASS_NAME and "source_file" in r}
     print(f"Ledger: {len(results)} entries | already anchored: {len(done)} files")
 
     targets = None
@@ -341,16 +399,64 @@ def main():
         vtts = [v for v in vtts
                 if VIDEO_ID_RE.search(os.path.basename(v)) or v not in id_twin_bare]
 
+        expository = ea.is_expository(channel)
         printed = False
         for vtt in vtts:
             rel = os.path.relpath(vtt, TRANSCRIPTS_DIR)
-            if rel in done:
+            if rel in done and (not expository or rel in passage_done):
                 continue
             if targets is not None and rel not in targets:
                 continue
 
-            windows = vs.scan_vtt(vtt, window_chars=args.window_chars,
-                                  max_windows=args.max_windows)
+            cues = vs.parse_vtt(vtt)
+            style = ea.video_style(channel, rel)
+            # An answer video's window runs on past the citation: the citation is
+            # often the other person's, and the speaker's answer comes after it.
+            windows = vs.scan_cues(cues, window_chars=args.window_chars,
+                                   max_windows=args.max_windows,
+                                   tail_chars=args.window_chars * RESPONSE_TAIL_FACTOR
+                                   if style == "response" else None)
+
+            # An expository service's main passage comes first: its own comment,
+            # and the context every window below is read in. Written once per
+            # file (a "no_passage" marker when there is none), so a restart
+            # neither repeats the model call nor duplicates the comment.
+            main_passage = passage_done.get(rel)
+            if expository and rel not in passage_done:
+                main_passage, n = find_passage(vtt, cues, windows, channel,
+                                               args.model, args.dry_run)
+                calls += n
+                if args.dry_run:
+                    print(f"  passage: {psg.label(main_passage) if main_passage else '— (model in a real run)'}"
+                          f"  ← {psg.title_of(vtt)[:60]}")
+                elif main_passage:
+                    start_s, text = psg.reading_text(cues, main_passage)
+                    res = psg.ollama_json(psg.summary_prompt(
+                        text, main_passage, channel, ea.perspective(channel, tradition),
+                        ea.branch_rule(channel, tradition)), args.model)
+                    calls += 1
+                    entry = passage_entry(main_passage, res or {}, rel, channel, tradition,
+                                          oll.video_url_from(vtt), start_s)
+                    if res and entry["argument_summary"]:
+                        results.append(entry)
+                        new_entries += 1
+                        print(f"  passage {psg.label(main_passage)} ({main_passage['source']}) "
+                              f"t={start_s}s useful={entry['useful']} {entry['argument_summary'][:60]}")
+                    else:
+                        results.append({"source_file": rel, "pass": psg.PASS_NAME,
+                                        "useful": False, "passage": main_passage,
+                                        "no_summary": True})
+                    passage_done[rel] = main_passage
+                else:
+                    results.append({"source_file": rel, "pass": psg.PASS_NAME,
+                                    "useful": False, "no_passage": True})
+                    passage_done[rel] = None
+                if _STOP:
+                    save_ledger(results)
+                    print("\nPause requested — saved cleanly.")
+                    return _summary(scanned, no_anchor, chapter_only, calls, new_entries, args.dry_run)
+            if rel in done:
+                continue
             scanned += 1
             if not windows:
                 # Sentinel: a scanned file with no citations. Without this the
@@ -384,7 +490,8 @@ def main():
                     chapter_only += 1
                     file_skipped += 1
                     continue
-                res = ollama_window(w, channel, tradition, args.model)
+                res = ollama_window(w, channel, tradition, args.model,
+                                    main_passage=main_passage, style=style)
                 calls += 1
                 if not res:
                     continue

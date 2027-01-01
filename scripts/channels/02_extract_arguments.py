@@ -186,6 +186,69 @@ CHANNEL_TRADITION.update(properties_traditions())
 # entry and never shown on the site: `tradition` stays the coarse, displayed
 # label, so a finer word here makes no public claim about the channel.
 CHANNEL_BRANCH = properties_field("branch")
+# Optional `key.style`. "expository": the channel teaches through the Bible
+# book by book, so each service has a main passage (see passage.py and 02b).
+CHANNEL_STYLE = properties_field("style")
+
+
+def is_expository(channel):
+    """Whether a channel teaches through one main passage per service."""
+    return (CHANNEL_STYLE.get(channel) or "").strip().lower() == "expository"
+
+
+# A title that says the video answers someone else's material. Only words that
+# mean answering: "claims", "exposed" and "vs" are left out ("Jesus Claims To
+# Be God" is a sermon; "vs" is a debate, a style of its own). Live
+# conversations ("Muslim Woman asked Elijah TOUGH Questions") are dialogue,
+# not this, and are not matched.
+RESPONSE_TITLE_RE = re.compile(
+    r"\b(respon(?:d|ds|ding|se|ses)\s+to|response|repl(?:y|ies|ying)\s+to|"
+    r"react(?:s|ing|ion)?\b|rebut(?:s|tal|ting)?|debunk(?:s|ed|ing)?|"
+    r"refut(?:e|es|ed|ing)|answering|review(?:s|ed|ing)?)\b", re.I)
+
+
+def video_style(channel, source_file=None):
+    """The style a video is read in: the channel's `key.style`, else "response"
+    when the title says the video answers someone else, else None.
+
+    The title rule serves channels that answer someone now and then (Bible
+    Thinker's "WMSCOG refuted", Apologia's reviews) without calling every video
+    an answer. A channel that is mostly answer shows (Alpha & Omega) sets
+    `key.style = response` instead: its show titles ("Radio Free Geneva: …")
+    rarely say so."""
+    style = (CHANNEL_STYLE.get(channel) or "").strip().lower()
+    if style:
+        return style
+    if source_file and RESPONSE_TITLE_RE.search(os.path.basename(source_file)):
+        return "response"
+    return None
+
+
+def style_rule(style, persp):
+    """Extra prompt rules for a video's style, else "". ``persp`` is the
+    perspective phrase (see perspective()). Only "response" has wording so far;
+    "expository" works through passage.py instead."""
+    if style != "response":
+        return ""
+    return ("\n- This video may ANSWER someone else: the speaker plays, reads or paraphrases "
+            "another person's material (a clip, an article, a caller, an opponent's video or "
+            "debate) and then responds. Long stretches of the transcript can be that other "
+            "person talking, with nothing to mark where they start or stop. Their claims are "
+            "THEIRS, even when they read as the speaker's own words. Summarise the speaker's "
+            "ANSWER, naming the view answered as the other person's (\"responding to the claim "
+            "that …, the speaker argues …\"). If the text holds only the other person's "
+            "material and not the speaker's answer, set useful=false."
+            "\n- Sanity check for an answer video: a summary in which the speaker argues "
+            f"AGAINST what a {persp} speaker holds is almost always the other person's view. "
+            "Look again before writing it."
+            "\n- An answer video is not a \"reaction video\" to skip: set useful=true when the "
+            "speaker's answer makes a specific argument about specific verses.")
+# Tried and dropped (2027-01-01 pilot on reversed Alpha & Omega windows): a
+# "voice": "speaker|quoted" field (gemma4 answered "speaker" every time, the
+# reversed ones included) and a second call asking whether the summary's
+# position fits the channel's (4 of 7 right, contradicting itself on limited
+# atonement). The captions carry no speaker labels; a local model cannot tell
+# a long played clip from the host. Response channels still need their audit.
 
 
 def perspective(channel, tradition):
@@ -333,7 +396,7 @@ def extract_verse_from_filename(filename):
     return None
 
 
-def summarise_argument(client, text, channel, tradition, verse_ref):
+def summarise_argument(client, text, channel, tradition, verse_ref, source_file=None):
     """
     Use Claude to extract the core argument being made about the verse.
     Returns a structured dict or None.
@@ -380,7 +443,7 @@ Return ONLY a JSON object with these fields:
 
 Use type "lds" for Latter-day Saint (Mormon) scripture: Book of Mormon books (1 Nephi, 2 Nephi, Jacob, Enos, Jarom, Omni, Words of Mormon, Mosiah, Alma, Helaman, 3 Nephi, 4 Nephi, Mormon, Ether, Moroni); the Doctrine and Covenants (set book="Doctrine and Covenants" and chapter=the section number); and the Pearl of Great Price (Moses, Abraham, Joseph Smith-Matthew, Joseph Smith-History, Articles of Faith). For lds refs set "book" to the book name and leave "code" out.
 
-Set useful=false if this is a reaction video, news commentary, or not substantively about a specific verse argument.{branch_rule(channel, tradition)}"""
+Set useful=false if this is a reaction video, news commentary, or not substantively about a specific verse argument.{branch_rule(channel, tradition)}{style_rule(video_style(channel, source_file), perspective(channel, tradition))}"""
 
     try:
         response = client.messages.create(
@@ -451,7 +514,8 @@ def main():
                 continue
 
             print(f"  {os.path.basename(vtt_file)[:70]}...")
-            result = summarise_argument(client, text, channel, tradition, verse_ref)
+            result = summarise_argument(client, text, channel, tradition, verse_ref,
+                                        source_file=rel_path)
 
             if result:
                 result['source_file']         = rel_path

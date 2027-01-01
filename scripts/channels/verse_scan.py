@@ -268,7 +268,7 @@ def scan_text(text):
     return out
 
 
-def scan_cues(cues, window_chars=1500, max_windows=40):
+def scan_cues(cues, window_chars=1500, max_windows=40, tail_chars=None):
     """Scan timestamped cues and cluster the hits into model-sized windows.
 
     Returns [{"start_s", "refs", "text"}] — one entry per cluster of nearby
@@ -277,7 +277,14 @@ def scan_cues(cues, window_chars=1500, max_windows=40):
 
     Clustering matters: a speaker exegeting Romans 9 cites eight verses in two
     minutes. Those are one argument and belong in one window, not eight.
+
+    ``tail_chars`` is how far past the last citation a window's text runs
+    (default ``window_chars``). An answer video needs more: there the citation
+    is often the OTHER person's proof-text and the speaker's answer comes after
+    it, past where an ordinary window closes (Belle Liu anchored audit,
+    2026-10-18).
     """
+    tail = window_chars if tail_chars is None else tail_chars
     if not cues:
         return []
 
@@ -321,7 +328,7 @@ def scan_cues(cues, window_chars=1500, max_windows=40):
     for cl in clusters[:max_windows]:
         first, last = cl[0][0], cl[-1][0]
         lo = max(0, first - window_chars // 3)
-        hi = min(len(flat), last + window_chars)
+        hi = min(len(flat), last + tail)
         seen, refs = set(), []
         for _, ref in cl:
             k = _ref_key(ref)
