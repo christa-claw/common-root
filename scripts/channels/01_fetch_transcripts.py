@@ -15,6 +15,8 @@ Usage:
 
 import argparse
 import configparser
+import datetime
+import json
 import os
 import re
 import subprocess
@@ -52,29 +54,85 @@ PERMANENT_REASONS = (
 
 DEFAULT_TYPES = ["videos", "streams"]
 
+# The yt-dlp to run. A current one matters: an outdated yt-dlp gets refused by
+# YouTube far more ("Sign in to confirm you're not a bot", 403 on media). A
+# system-wide copy may belong to another account and need sudo to upgrade, so a
+# current copy with its challenge solver lives in the tools folder beside the
+# repo ($COMMONROOT_TOOLS, default ../tools; COMMANDS.md); $YTDLP overrides both.
+_TOOLS_DIR = Path(os.environ.get("COMMONROOT_TOOLS", SCRIPT_DIR.parent / "tools"))
+_TOOLS_YTDLP = str(_TOOLS_DIR / "ytdlp-venv" / "bin" / "yt-dlp")
+YTDLP = os.environ.get("YTDLP") or (_TOOLS_YTDLP if os.access(_TOOLS_YTDLP, os.X_OK) else "yt-dlp")
+
+# New videos fetched per channel tab per run, newest first. A new channel's whole
+# back-catalogue in one burst is what gets this address refused by YouTube
+# (CC London, 2027-01-01); the rest follows on later nights.
+MAX_NEW_PER_TAB = int(os.environ.get("FETCH_MAX_NEW", "30"))
+
+# YouTube pushing back on this address. Once it starts, every request after it
+# fails too, so the run stops instead of asking for each remaining video (which
+# only deepens the block). Not worked around with a signed-in browser's cookies.
+BLOCKED_RE = re.compile(r"confirm you.re not a bot|HTTP Error 429|Too Many Requests", re.I)
+
+# Cool-down after a push-back: no fetch asks YouTube again for COOLDOWN_HOURS,
+# whether started by hand or by the nightly job, because every attempt while
+# the block holds tends to extend it. The audio labelling (02c) writes its own
+# marker from the same address; each honours the other's.
+PUSHBACK_FILE       = TRANSCRIPTS_DIR / ".youtube_pushback"
+AUDIO_PUSHBACK_FILE = TRANSCRIPTS_DIR / "speakers" / ".youtube_pushback"
+COOLDOWN_HOURS      = float(os.environ.get("FETCH_COOLDOWN_HOURS", "24"))
+
+
+def cooling_down():
+    """(True, message) while a YouTube push-back from this address, by this
+    fetcher or by the audio labelling, is less than COOLDOWN_HOURS old."""
+    latest = None
+    for f in (PUSHBACK_FILE, AUDIO_PUSHBACK_FILE):
+        try:
+            with open(f, encoding="utf-8") as fh:
+                at = datetime.datetime.fromisoformat(json.load(fh)["at"])
+        except (OSError, ValueError, KeyError):
+            continue
+        latest = at if latest is None or at > latest else latest
+    if latest is None:
+        return False, ""
+    until = latest + datetime.timedelta(hours=COOLDOWN_HOURS)
+    if datetime.datetime.now() < until:
+        return True, (f"YouTube refused this address at {latest:%Y-%m-%d %H:%M}; "
+                      f"not asking again before {until:%Y-%m-%d %H:%M}")
+    return False, ""
+
+
+def record_pushback(url):
+    with open(PUSHBACK_FILE, "w", encoding="utf-8") as fh:
+        json.dump({"at": datetime.datetime.now().isoformat(timespec="seconds"),
+                   "where": url}, fh)
+
 YTDLP_BASE = [
-    "yt-dlp",
+    YTDLP,
     "--write-auto-sub",
     "--skip-download",
     "--sub-lang", "en",
     "--write-info-json",
-    "--sleep-requests", "2",
-    "--sleep-subtitles", "2",
-    "--min-sleep-interval", "2",
-    "--max-sleep-interval", "8",
+    # 4 s between requests and subtitles, 3-10 s between videos: the pacing of
+    # June 2026, halved on 2026-06-14 and restored 2027-01-02 when YouTube began
+    # refusing this address after a couple of videos.
+    "--sleep-requests", "4",
+    "--sleep-subtitles", "4",
+    "--min-sleep-interval", "3",
+    "--max-sleep-interval", "10",
     "--ignore-errors",
     "--no-warnings",
     "--download-archive", str(ARCHIVE_FILE),
 ]
 
 YTDLP_INFO_ONLY = [
-    "yt-dlp",
+    YTDLP,
     "--skip-download",
     "--no-write-subs",
     "--write-info-json",
-    "--sleep-requests", "2",
-    "--min-sleep-interval", "2",
-    "--max-sleep-interval", "8",
+    "--sleep-requests", "4",
+    "--min-sleep-interval", "3",
+    "--max-sleep-interval", "10",
     "--ignore-errors",
     "--no-warnings",
     # No --download-archive so it processes all entries regardless
@@ -86,13 +144,36 @@ def handled_ids():
     token in filenames on disk (.info.json written for every processed video,
     .vtt for each with subtitles). YouTube ids are globally unique and videos are
     immutable, so a handled id never needs touching again."""
-    ids = set()
-    for pattern in ("*.info.json", "*.vtt"):
-        for f in TRANSCRIPTS_DIR.rglob(pattern):
-            matches = VIDEO_ID_RE.findall(f.name)
-            if matches:
-                ids.add(matches[-1])      # the id token is the last [..] in the name
+    # A video counts as handled when it has subtitles on disk, or an .info.json
+    # that says it HAS no English captions. An .info.json without subtitles whose
+    # video does have English captions is a subtitle download that failed midway
+    # (YouTube refused it after the metadata was saved; all 9 such CC London
+    # videos on 2027-01-01) and is retried, not treated as done forever.
+    vtt_ids, info_files = set(), {}
+    for f in TRANSCRIPTS_DIR.rglob("*.vtt"):
+        matches = VIDEO_ID_RE.findall(f.name)
+        if matches:
+            vtt_ids.add(matches[-1])      # the id token is the last [..] in the name
+    for f in TRANSCRIPTS_DIR.rglob("*.info.json"):
+        matches = VIDEO_ID_RE.findall(f.name)
+        if matches:
+            info_files[matches[-1]] = f
+    ids = set(vtt_ids)
+    for vid, f in info_files.items():
+        if vid not in vtt_ids and not has_english_captions(f):
+            ids.add(vid)
     return ids
+
+
+def has_english_captions(info_path):
+    """Whether a saved .info.json lists English subtitles or auto-captions."""
+    try:
+        with open(info_path, encoding="utf-8") as fh:
+            info = json.load(fh)
+    except (OSError, ValueError):
+        return False          # unreadable: keep treating it as handled
+    langs = list((info.get("automatic_captions") or {})) + list((info.get("subtitles") or {}))
+    return any(k == "en" or k.startswith("en-") for k in langs)
 
 
 def write_archive(ids):
@@ -139,19 +220,24 @@ def append_skip(entries):
 def run_capturing(cmd):
     """Run yt-dlp, stream its output live (progress still shows), and collect any
     (id, reason) that failed for a PERMANENT reason so callers can skip-list them.
-    Returns (returncode, [(id, reason), ...])."""
-    permanent = []
+    Stops yt-dlp at the first sign of YouTube pushing back (BLOCKED_RE).
+    Returns (returncode, [(id, reason), ...], blocked)."""
+    permanent, blocked = [], False
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, bufsize=1)
     for line in proc.stdout:
         sys.stdout.write(line)
+        if BLOCKED_RE.search(line):
+            blocked = True
+            proc.terminate()
+            break
         m = YT_ERROR_RE.search(line)
         if m:
             vid, reason = m.group(1), m.group(2).strip()
             if any(p in reason.lower() for p in PERMANENT_REASONS):
                 permanent.append((vid, reason))
     proc.wait()
-    return proc.returncode, permanent
+    return proc.returncode, permanent, blocked
 
 
 def channel_video_ids(url):
@@ -161,7 +247,7 @@ def channel_video_ids(url):
     fetch per video — so a 4k-video channel lists in seconds. Returns [] on a
     listing error (safe: the run simply fetches nothing and retries next time,
     rather than mass re-downloading)."""
-    cmd = ["yt-dlp", "--flat-playlist", "--print", "id",
+    cmd = [YTDLP, "--flat-playlist", "--print", "id",
            "--no-warnings", "--ignore-errors", url]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0 and not res.stdout.strip():
@@ -199,6 +285,7 @@ def load_channels():
 
 def fetch(channel_key, base_url, content_type, folder=None, dry_run=False,
           info_only=False, handled=None, skip=None):
+    """Returns True when YouTube pushed back and the whole run should stop."""
     """Fetch transcripts for a channel + content type.
 
     Fast path: flat-list the tab's ids, drop everything already in `handled`, and
@@ -236,8 +323,11 @@ def fetch(channel_key, base_url, content_type, folder=None, dry_run=False,
     listed = channel_video_ids(url)
     new_ids = [v for v in listed if v not in handled and v not in skip]
     skipped = sum(1 for v in listed if v in skip)
-    print(f"  ▶  {url}: {len(listed)} listed, {len(new_ids)} new"
-          + (f", {skipped} skip-listed (unavailable)" if skipped else ""))
+    later = max(0, len(new_ids) - MAX_NEW_PER_TAB)
+    new_ids = new_ids[:MAX_NEW_PER_TAB]
+    print(f"  ▶  {url}: {len(listed)} listed, {len(new_ids) + later} new"
+          + (f", {skipped} skip-listed (unavailable)" if skipped else "")
+          + (f"; fetching the newest {len(new_ids)}, {later} left for later runs" if later else ""))
 
     if dry_run:
         if new_ids:
@@ -257,7 +347,9 @@ def fetch(channel_key, base_url, content_type, folder=None, dry_run=False,
             tf.write(f"https://www.youtube.com/watch?v={v}\n")
         tf.close()
         cmd = YTDLP_BASE + ["--output", output_template, "-a", tf.name]
-        returncode, permanent = run_capturing(cmd)
+        returncode, permanent, blocked = run_capturing(cmd)
+        if blocked:
+            record_pushback(url)
         # Record permanently-unavailable ids so future runs never re-attempt them.
         append_skip(permanent)
         skip.update(vid for vid, _ in permanent)
@@ -269,6 +361,7 @@ def fetch(channel_key, base_url, content_type, folder=None, dry_run=False,
             # error was permanent and now skip-listed.
             note = " (all errors were permanent → skip-listed)" if permanent else ""
             print(f"  ❌  yt-dlp exit {returncode}: {url}{note}")
+        return blocked
     finally:
         os.unlink(tf.name)
 
@@ -280,10 +373,18 @@ def main():
     parser.add_argument("--types", help="Override content types (comma-separated)")
     parser.add_argument("--info-only", action="store_true",
                         help="Fetch only .info.json files — use to backfill video URLs")
+    parser.add_argument("--ignore-cooldown", action="store_true",
+                        help="fetch even though YouTube refused this address less than "
+                             "FETCH_COOLDOWN_HOURS ago (see .youtube_pushback)")
     parser.add_argument("--retry-unavailable", action="store_true",
                         help="Ignore the learned skip-list for this run (e.g. after "
                              "gaining channel membership) so those ids are re-attempted")
     args = parser.parse_args()
+
+    cooling, why = cooling_down()
+    if cooling and not args.dry_run and not args.ignore_cooldown:
+        print(f"Skipped: {why}. (--ignore-cooldown, or delete {PUSHBACK_FILE.name}, to override)")
+        return
 
     channels = load_channels()
 
@@ -326,12 +427,16 @@ def main():
         print(f"[{key}] {cfg['url']} → {cfg['types']}"
               + (f" (folder: {cfg['folder']})" if cfg['folder'] else ""))
         for content_type in cfg["types"]:
-            fetch(key, cfg["url"], content_type,
-                  folder=cfg["folder"],
-                  dry_run=args.dry_run,
-                  info_only=args.info_only,
-                  handled=handled,
-                  skip=skip)
+            if fetch(key, cfg["url"], content_type,
+                     folder=cfg["folder"],
+                     dry_run=args.dry_run,
+                     info_only=args.info_only,
+                     handled=handled,
+                     skip=skip):
+                print("\n  ⛔  YouTube is refusing this address ('confirm you're not a bot' / 429). "
+                      "Stopping the run; the remaining videos are fetched on a later run.")
+                print("Done (stopped early).")
+                return
         print()
 
     print("Done.")

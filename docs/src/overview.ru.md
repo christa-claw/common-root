@@ -6,8 +6,8 @@ _Изучайте тексты, которые формируют наш мир.
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.16 |
-| Generated | 2027-01-01 |
+| Version | 1.3.17 |
+| Generated | 2027-01-02 |
 <!-- /AUTOGEN:meta -->
 
 ## Что это
@@ -429,9 +429,9 @@ _14850 chapters across 13 editions, 877 h 28 min of audio. Manifest generated 20
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 24 |
+| Not yet classified | 26 |
 
-_38 channels configured._
+_40 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## Что даёт бесплатная учётная запись

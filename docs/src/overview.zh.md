@@ -6,8 +6,8 @@ _研读塑造我们世界的文本。_
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.16 |
-| Generated | 2027-01-01 |
+| Version | 1.3.17 |
+| Generated | 2027-01-02 |
 <!-- /AUTOGEN:meta -->
 
 ## 这是什么
@@ -375,9 +375,9 @@ _14850 chapters across 13 editions, 877 h 28 min of audio. Manifest generated 20
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 24 |
+| Not yet classified | 26 |
 
-_38 channels configured._
+_40 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## 免费账户能带来什么

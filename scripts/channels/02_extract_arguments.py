@@ -226,8 +226,19 @@ def video_style(channel, source_file=None):
 
 def style_rule(style, persp):
     """Extra prompt rules for a video's style, else "". ``persp`` is the
-    perspective phrase (see perspective()). Only "response" has wording so far;
-    "expository" works through passage.py instead."""
+    perspective phrase (see perspective()). "response" and "dialogue" have
+    wording; "expository" works through passage.py instead. A response or
+    dialogue video that was diarized (02c) gets 02b's voice-split prompt
+    instead of these rules."""
+    if style == "dialogue":
+        return ("\n- This video is a CONVERSATION between the channel's speaker and someone from "
+                "another view (a street or live conversation). The captions do not say who is "
+                "talking, and both voices run together in the text. A claim the other person "
+                "makes is THEIRS: summarise the channel speaker's answer to it, and name the "
+                "claim as the other person's. If you cannot tell who holds a position, set "
+                "useful=false rather than guess."
+                "\n- Sanity check: a summary in which the speaker argues AGAINST what a "
+                f"{persp} speaker holds is almost always the other person's view.")
     if style != "response":
         return ""
     return ("\n- This video may ANSWER someone else: the speaker plays, reads or paraphrases "

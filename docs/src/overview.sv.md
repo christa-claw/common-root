@@ -6,8 +6,8 @@ _Studera texterna som formar vår värld._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.16 |
-| Generated | 2027-01-01 |
+| Version | 1.3.17 |
+| Generated | 2027-01-02 |
 <!-- /AUTOGEN:meta -->
 
 ## Vad det är
@@ -425,9 +425,9 @@ Källorna är ordnade efter kanal och perspektiv:
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 24 |
+| Not yet classified | 26 |
 
-_38 channels configured._
+_40 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## Vad ett gratiskonto ger

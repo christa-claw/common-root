@@ -6,8 +6,8 @@ _Studia i testi che plasmano il nostro mondo._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.16 |
-| Generated | 2027-01-01 |
+| Version | 1.3.17 |
+| Generated | 2027-01-02 |
 <!-- /AUTOGEN:meta -->
 
 ## Che cos'è
@@ -443,9 +443,9 @@ Le fonti sono organizzate per canale e prospettiva:
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 24 |
+| Not yet classified | 26 |
 
-_38 channels configured._
+_40 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## Che cosa aggiunge un account gratuito

@@ -60,6 +60,7 @@ oll = importlib.import_module("02_extract_arguments_ollama")
 import verse_scan as vs
 import ledger
 import passage as psg
+import speakers as spk
 from comment_id import mint_comment_id
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
@@ -74,6 +75,9 @@ PASS_NAME = "anchored"
 # citation (an ordinary one runs one). 3 x 1500 chars is about three minutes of
 # speech; the whole window still fits the 8192-token context with room to spare.
 RESPONSE_TAIL_FACTOR = 3
+# Styles whose videos can carry voice labels from the audio (02c, speakers.py)
+# and get the wider window.
+VOICE_STYLES = ("response", "dialogue")
 
 _STOP = False
 
@@ -190,13 +194,47 @@ Rules:
 - Set useful=false if the excerpt merely mentions the reference in passing (a reading, a list of citations, an aside) without making an argument about it.{ea.branch_rule(channel, tradition)}{ea.style_rule(style, persp)}"""
 
 
-def ollama_window(window, channel, tradition, model, timeout=300, main_passage=None, style=None):
+def build_voiced_prompt(window, channel, tradition):
+    """Prompt for a window whose text is labelled by voice (speakers.py): the
+    host's words and the material being answered go in as two SEPARATE blocks.
+    Inline labels alone were ignored by the model; separate blocks fixed every
+    reversed window in the 2027-01-01 pilot."""
+    host, other = spk.split_text(window["text"])
+    cites = ", ".join(ref_label(r) for r in window["refs"])
+    mm, ss = divmod(int(window["start_s"]), 60)
+    persp = ea.perspective(channel, tradition)
+    return f"""You are analysing an excerpt from the YouTube channel "{channel}" ({persp} perspective). The audio was split by voice, so the two blocks below are DIFFERENT PEOPLE.
+
+The excerpt begins at {mm}:{ss:02d}. Scriptures cited in it: {cites}
+
+THE HOST'S OWN WORDS (the channel's speaker):
+{host or '(none)'}
+
+MATERIAL THE HOST IS ANSWERING (a played clip, a caller or the person the host is talking with; NOT the host's view):
+{other or '(none)'}
+
+Return ONLY a JSON object with exactly these fields:
+{{
+  "argument_summary": "2-3 sentence neutral summary of the HOST'S argument about the cited scripture, naming any view answered as the other person's",
+  "argument_type": "contextual|translation|prophecy|theological|comparative|historical",
+  "useful": true
+}}
+
+Rules:
+- Only the first block is the host. Everything in the second block belongs to someone else: describe it as the view the speaker answers ("responding to the claim that …, the speaker argues …"), never as the speaker's argument.
+- In the summary call the host "the speaker" (never "the host"), and the other person "the other person", "a caller" or by the view they hold.
+- Name the cited scripture in the summary where it reads naturally.
+- If the host's own words make no argument about the cited scripture (they only introduce, read or react), set useful=false.{ea.branch_rule(channel, tradition)}"""
+
+
+def ollama_window(window, channel, tradition, model, timeout=300, main_passage=None, style=None,
+                  voiced=False):
     """Call the local model for one window. Returns dict or None."""
+    prompt = (build_voiced_prompt(window, channel, tradition) if voiced
+              else build_window_prompt(window, channel, tradition, main_passage, style))
     body = json.dumps({
         "model": model,
-        "messages": [{"role": "user",
-                      "content": build_window_prompt(window, channel, tradition,
-                                                     main_passage, style)}],
+        "messages": [{"role": "user", "content": prompt}],
         "format": "json",
         "stream": False,
         "options": {"temperature": 0, "num_ctx": 8192},
@@ -316,6 +354,27 @@ def find_passage(vtt, cues, windows, channel, model, dry_run):
     return psg.from_model(windows, channel, psg.title_of(vtt), model), 1
 
 
+CMT_PREFIX_RE = re.compile(r"cmt_[0-9a-f]{8}")
+
+
+def referenced_ids():
+    """Every comment id (first 12 chars, "cmt_" + 8 hex) that the docs or the app
+    link to: outreach mails, audits, topics. --revoice never removes one of
+    these, so no link anyone was sent or reads stops working."""
+    repo = os.path.dirname(TRANSCRIPTS_DIR)
+    out = set()
+    for top in ("docs", os.path.join("app", "src", "main", "resources")):
+        for dirpath, _, files in os.walk(os.path.join(repo, top)):
+            for name in files:
+                if name.endswith((".md", ".properties", ".json", ".html", ".tsv", ".txt")):
+                    try:
+                        with open(os.path.join(dirpath, name), encoding="utf-8", errors="ignore") as f:
+                            out.update(CMT_PREFIX_RE.findall(f.read()))
+                    except OSError:
+                        pass
+    return out
+
+
 def load_ledger_from(path):
     return ledger.load(path)
 
@@ -342,6 +401,12 @@ def main():
                     help="per-video cap, so one 5-hour stream cannot eat a night. "
                          "40 clipped the marquee long-form debates (Brown vs Rabbi, "
                          "Wood vs O'Connor); 60 covers them.")
+    ap.add_argument("--revoice", action="store_true",
+                    help="re-extract videos that now have voice labels (02c) but whose "
+                         "anchored entries were made without them: their old anchored "
+                         "entries are replaced, except any id the docs or app link to. "
+                         "First-pass entries are kept. Videos not yet labelled are left "
+                         "for a later run.")
     ap.add_argument("--allow-chapter-only", action="store_true",
                     help="also process windows whose citations name no verse. They "
                          "cannot seed (DataSeeder drops verse==0), so this is for "
@@ -364,6 +429,13 @@ def main():
     passage_done = {r["source_file"]: r.get("passage") for r in results
                     if r.get("pass") == psg.PASS_NAME and "source_file" in r}
     print(f"Ledger: {len(results)} entries | already anchored: {len(done)} files")
+    if args.revoice:
+        revoiced = {r["source_file"] for r in results
+                    if r.get("pass") == PASS_NAME and r.get("voices") and "source_file" in r}
+        protected = referenced_ids()
+        replaced = kept_linked = 0
+        print(f"--revoice: {len(revoiced)} files already re-voiced | "
+              f"{len(protected)} linked ids protected")
 
     targets = None
     if args.only_zero_ref:
@@ -403,19 +475,52 @@ def main():
         printed = False
         for vtt in vtts:
             rel = os.path.relpath(vtt, TRANSCRIPTS_DIR)
-            if rel in done and (not expository or rel in passage_done):
+            style = ea.video_style(channel, rel)
+            if args.revoice:
+                # Only labelled videos not yet re-voiced; the labelling itself
+                # (02c) is checked just below, once the cues are read.
+                if style not in VOICE_STYLES or rel in revoiced:
+                    continue
+            elif rel in done and (not expository or rel in passage_done):
                 continue
             if targets is not None and rel not in targets:
                 continue
 
             cues = vs.parse_vtt(vtt)
-            style = ea.video_style(channel, rel)
+            # Voice labels from the audio (02c + speakers.py), when this video was
+            # diarized and its channel's host voice is known.
+            voiced = False
+            if style in VOICE_STYLES:
+                vm = VIDEO_ID_RE.search(os.path.basename(vtt))
+                data = spk.load(channel, vm.group(1)) if vm else None
+                hosts = spk.host_speakers(data, spk.host_refs(channel))
+                if hosts:
+                    cues = spk.labelled_cues(cues, data, hosts)
+                    voiced = True
+            if args.revoice:
+                if not voiced:
+                    continue
+                # Drop this video's unlabelled anchored entries, keeping any id the
+                # docs or app link to; first-pass entries are not touched.
+                before = len(results)
+                keep = []
+                for e in results:
+                    if (e.get("source_file") == rel and e.get("pass") == PASS_NAME
+                            and not e.get("voices")):
+                        if (e.get("id") or "")[:12] in protected:
+                            kept_linked += 1
+                            keep.append(e)
+                        continue
+                    keep.append(e)
+                replaced += before - len(keep)
+                results[:] = keep
+                done.discard(rel)
             # An answer video's window runs on past the citation: the citation is
             # often the other person's, and the speaker's answer comes after it.
             windows = vs.scan_cues(cues, window_chars=args.window_chars,
                                    max_windows=args.max_windows,
                                    tail_chars=args.window_chars * RESPONSE_TAIL_FACTOR
-                                   if style == "response" else None)
+                                   if style in VOICE_STYLES else None)
 
             # An expository service's main passage comes first: its own comment,
             # and the context every window below is read in. Written once per
@@ -464,8 +569,11 @@ def main():
                 # restart. Mirrors the skip-ledger style of the Ollama pass.
                 no_anchor += 1
                 if not args.dry_run:
-                    results.append({"source_file": rel, "pass": PASS_NAME,
-                                    "useful": False, "no_anchors": True})
+                    marker = {"source_file": rel, "pass": PASS_NAME,
+                              "useful": False, "no_anchors": True}
+                    if voiced:
+                        marker["voices"] = True
+                    results.append(marker)
                     done.add(rel)
                 continue
 
@@ -482,6 +590,7 @@ def main():
 
             video_url = oll.video_url_from(vtt)
             file_skipped = 0
+            file_entries = 0
             for i, w in enumerate(windows):
                 # A window whose citations are all chapter-only cannot produce a
                 # seedable entry, so it is not worth a model call. Measured on a
@@ -491,31 +600,40 @@ def main():
                     file_skipped += 1
                     continue
                 res = ollama_window(w, channel, tradition, args.model,
-                                    main_passage=main_passage, style=style)
+                                    main_passage=main_passage, style=style, voiced=voiced)
                 calls += 1
                 if not res:
                     continue
                 entry = to_entry(w, res, rel, channel, tradition, video_url, i)
                 if not entry["argument_summary"]:
                     continue
+                if voiced:
+                    entry["voices"] = True   # summarised from voice-split text
                 results.append(entry)
                 new_entries += 1
+                file_entries += 1
                 if entry["useful"]:
                     print(f"    [{entry.get('argument_type','?')}] t={w['start_s']}s "
                           f"refs={len(entry['verse_refs'])} "
                           f"{entry['argument_summary'][:64]}")
 
-                if _STOP or (args.limit and calls >= args.limit):
+                # A re-voice run finishes the video it is on: its old entries are
+                # already gone, so stopping mid-video would lose the rest of them.
+                if (_STOP and not args.revoice) or (args.limit and calls >= args.limit):
                     break
 
-            if file_skipped == len(windows):
-                # Every window was skipped (chapter-only), so no entry was
-                # written. Without a sentinel the file stays "pending" forever:
+            if file_skipped == len(windows) or (voiced and not file_entries):
+                # No entry was written (every window chapter-only, or none came
+                # back). Without a sentinel the file stays "pending" forever:
                 # the nightly wrapper never leaves its channel and the file is
                 # re-scanned every night.
-                results.append({"source_file": rel, "pass": PASS_NAME,
-                                "useful": False, "no_anchors": True,
-                                "chapter_only": True})
+                marker = {"source_file": rel, "pass": PASS_NAME,
+                          "useful": False, "no_anchors": True}
+                if file_skipped == len(windows):
+                    marker["chapter_only"] = True
+                if voiced:
+                    marker["voices"] = True
+                results.append(marker)
             done.add(rel)
             if new_entries and new_entries % 10 == 0:
                 save_ledger(results)
@@ -530,6 +648,9 @@ def main():
 
     if not args.dry_run:
         save_ledger(results)
+    if args.revoice:
+        print(f"--revoice: {replaced} unlabelled anchored entries replaced, "
+              f"{kept_linked} kept because the docs or app link them")
     _summary(scanned, no_anchor, chapter_only, calls, new_entries, args.dry_run)
 
 

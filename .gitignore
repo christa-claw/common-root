@@ -65,10 +65,13 @@ __pycache__/
 # when, is rewritten every weekly run, and would conflict on every pull while
 # telling a second machine nothing true about its own observations.
 transcripts/video_liveness.json
+# Voice timing per video (02c_diarize_speakers.py): per-machine, rebuilt from the audio.
+transcripts/speakers/
 .search_corpus_hash
 transcripts/.ollama_extract.pid
 transcripts/.refresh_status.json
 transcripts/.backfill_status.json
+transcripts/.youtube_pushback
 app/src/main/frontend/generated/
 
 # Printer-sample build artefacts: regenerated from the corpus by

@@ -85,6 +85,22 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.17] — 2027-01-02
+
+### Added
+- **The main passage of a Calvary Chapel Helsinki service.** The church teaches through
+  the Bible book by book, so each Sunday service now has a comment on its main passage,
+  attached to every verse of it and opening as one column, with the sermon's other points
+  beside it. The first night added 938 entries.
+- **Comments:** the nightly run of 2027-01-02 added 1,009 arguments.
+
+### Changed
+- **Alpha & Omega's answer shows no longer put the other side's words in James White's
+  mouth.** On 16 recent shows the audio was split by voice, and the comments were
+  re-extracted from White's own words, with the clips he answers kept apart: 79 comments
+  replaced by 107. A clip played for minutes used to come out as his view (Steven
+  Anderson's case against limited atonement, say).
+
 ## [1.3.16] — 2027-01-01
 
 ### Added

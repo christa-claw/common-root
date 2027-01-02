@@ -6,8 +6,8 @@ _Study the texts that shape our world._
 | Field | Value |
 |---|---|
 | Application | Common Root? |
-| Version | 1.3.16 |
-| Generated | 2027-01-01 |
+| Version | 1.3.17 |
+| Generated | 2027-01-02 |
 <!-- /AUTOGEN:meta -->
 
 ## What it is
@@ -427,9 +427,9 @@ Sources are organised by channel and perspective:
 | Christian | 5 |
 | Critical | 2 |
 | Neutral | 1 |
-| Not yet classified | 24 |
+| Not yet classified | 26 |
 
-_38 channels configured._
+_40 channels configured._
 <!-- /AUTOGEN:channels -->
 
 ## What a free account adds
