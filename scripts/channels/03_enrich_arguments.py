@@ -268,6 +268,8 @@ def _id_from_info(path):
 
 def main():
     dry = "--dry-run" in sys.argv
+    if not dry:
+        ledger.claim(path=ARGS_JSON)   # one writer at a time: claim BEFORE loading
     entries = ledger.load(ARGS_JSON)
 
     n_id = n_tc = n_refs = n_novtt = 0

@@ -154,6 +154,8 @@ def main():
         sys.exit("the extractor is running (PID %d) and would clobber the edit — "
                  "pause it first:\n    scripts/channels/02_extract_ctl.sh stop" % pid)
 
+    if args.apply:
+        argledger.claim(path=LEDGER)   # one writer at a time: claim BEFORE loading
     ledger = argledger.load(LEDGER)
     mine = [e for e in ledger if e.get("channel") == ch]
     seedable = [e for e in mine if e.get("id") and e.get("verse_refs")]

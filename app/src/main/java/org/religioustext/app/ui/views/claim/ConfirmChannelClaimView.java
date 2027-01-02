@@ -67,7 +67,7 @@ public class ConfirmChannelClaimView extends VerticalLayout implements BeforeEnt
         });
         confirm.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         card.add(new H2("Confirm a channel claim"),
-            new Paragraph(who + " has asked to claim " + channel + " on Common Root?. Press Confirm if "
+            new Paragraph(who + " has asked on Common Root? to claim " + channel + ". Press Confirm if "
                 + "this person speaks for the channel. If you don't know them, close this page: "
                 + "nothing changes."),
             confirm);

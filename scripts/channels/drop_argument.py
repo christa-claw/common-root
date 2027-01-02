@@ -79,6 +79,8 @@ def main():
         sys.exit(1)
     cmd, pattern = sys.argv[1], sys.argv[2]
 
+    if cmd != "list":
+        argledger.claim(path=LEDGER)   # one writer at a time: claim BEFORE loading
     ledger = argledger.load(LEDGER)
 
     hits = [e for e in ledger if matches(e, pattern)]

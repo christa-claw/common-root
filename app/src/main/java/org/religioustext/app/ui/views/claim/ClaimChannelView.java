@@ -130,9 +130,14 @@ public class ClaimChannelView extends VerticalLayout implements BeforeEnterObser
                            + "mailbox confirms that you speak for the channel.")));
             final Button send = new Button("Send confirmation link");
             send.addClickListener(e -> run(() -> {
-                claims.startEmail(email, aChannel.getId());
+                final ChannelClaimService.EmailStart start = claims.startEmail(email, aChannel.getId());
                 send.setEnabled(false);
-                options.add(note("Sent. When the link is opened, an administrator reviews the claim."));
+                options.add(note(start.sent()
+                    ? "Sent. When the link is opened, an administrator reviews the claim."
+                    : "A link already went to this channel on " + WHEN.format(start.claim().getCreatedAt())
+                      + " and stays valid until " + WHEN.format(start.claim().getExpiresAt())
+                      + ", so nothing new was sent. Ask whoever reads that mailbox to open it."));
+                refreshMine();
             }));
             options.add(new Div(send));
         } else {
@@ -145,7 +150,7 @@ public class ClaimChannelView extends VerticalLayout implements BeforeEnterObser
             options.add(note("We have no YouTube address on record for this channel."));
         } else {
             options.add(note("This proves you can edit the channel itself. We give you a code; you add it "
-                + "anywhere in the channel's description on YouTube, then press Check. You can remove it "
+                + "anywhere in the channel's description on YouTube, then press Check now. You can remove it "
                 + "once the claim is proven."));
             final Button code = new Button("Get a code");
             code.addClickListener(e -> run(() -> {
@@ -251,6 +256,7 @@ public class ClaimChannelView extends VerticalLayout implements BeforeEnterObser
             case proven   -> "proven, waiting for review";
             case approved -> "approved";
             case rejected -> "not approved";
+            case closed   -> "closed: your other claim for this channel was approved";
         };
     }
 

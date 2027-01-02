@@ -72,6 +72,7 @@ transcripts/.ollama_extract.pid
 transcripts/.refresh_status.json
 transcripts/.backfill_status.json
 transcripts/.youtube_pushback
+transcripts/.ledger.lock
 app/src/main/frontend/generated/
 
 # Printer-sample build artefacts: regenerated from the corpus by

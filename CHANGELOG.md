@@ -85,6 +85,25 @@ in the reader toolbar and About-page nav.
 
 ## [Unreleased]
 
+## [1.3.18] — 2027-01-02
+
+### Fixed
+- **Claiming a channel can no longer be used to fill a channel's inbox.** Each press of
+  "Send confirmation link" used to start a new claim and mail the channel again, even after
+  its claim was proven or approved. Now an open link is shown again instead of resent, a
+  channel gets at most one confirmation mail a day whoever asks, and a claim can't start for
+  a channel the person already holds, or that someone else has claimed (ask its owner to be
+  added), or while their claim waits for review. Approving a claim closes the claimant's
+  other open claims for that channel, so none can reach review a second time.
+- **Claim pages:** the review page says its times are UTC; the confirmation page no longer
+  reads "…on Common Root?."; the code instructions name the "Check now" button.
+
+### Added
+- **A mail when you're added to a channel's team,** saying who added you. Adding someone
+  already on the team is refused rather than repeated.
+- **Phone app 1.3.3:** Settings has "Claim your channel on the website", opening the
+  claim page, in all 14 of the app's languages. On /app and Google Play's open testing.
+
 ## [1.3.17] — 2027-01-02
 
 ### Added

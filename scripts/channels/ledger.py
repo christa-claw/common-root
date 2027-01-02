@@ -21,12 +21,26 @@ A path ending in ".json" still means a single flat file, so pilot runs
 (02b --output, stamp_argument_ids --file) and old backups keep working.
 
     import ledger
+    ledger.claim("my_script")        # a script that WRITES: claim before loading
     entries = ledger.load()          # transcripts/arguments/*.json, flattened
     ledger.save(entries)             # writes only the shards whose content changed
+
+One writer at a time
+--------------------
+Every writer loads the whole ledger, works, and saves its whole copy back. Two
+at once lose entries: on 2027-01-01 a first-pass extractor started at 17:25,
+while 02b --revoice was running, saved its older copy at 17:53 and wiped 73
+re-voiced Alpha & Omega cards. So a writer calls claim() BEFORE it loads; a
+second writer is refused with the name, pid and start time of the one holding
+it. The claim is an flock, which the OS drops when the process ends, so a crash
+or kill never leaves a stale lock. Read-only tools and dry runs do not claim.
 """
+import datetime
+import fcntl
 import json
 import os
 import re
+import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TRANSCRIPTS_DIR = os.path.join(REPO, "transcripts")
@@ -35,6 +49,58 @@ LEGACY_FILE = os.path.join(TRANSCRIPTS_DIR, "arguments.json")
 
 # Entries whose source_file has no folder part (none today) land here.
 FALLBACK_SHARD = "_unsorted"
+
+# Outside transcripts/arguments/ on purpose: the nightly job reads "anything
+# changed in transcripts/arguments" as new content to commit.
+LOCK_FILE = os.path.join(TRANSCRIPTS_DIR, ".ledger.lock")
+_claim = None
+
+
+def holder():
+    """Who holds the ledger right now ("02b … (pid N) since HH:MM"), or None."""
+    try:
+        f = open(LOCK_FILE, "a+")
+    except OSError:
+        return None
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        f.seek(0)
+        who = f.read().strip() or "another writer"
+        f.close()
+        return who
+    fcntl.flock(f, fcntl.LOCK_UN)
+    f.close()
+    return None
+
+
+def claim(who=None, path=None):
+    """Claim the ledger for this process, or exit (status 75) naming the holder.
+
+    Call it BEFORE load() in any script that will save(). Held until the process
+    ends. A pilot writing to a single .json file (``path``) does not touch the
+    live ledger and claims nothing."""
+    global _claim
+    if _claim is not None or (path and _is_single_file(path)):
+        return
+    os.makedirs(TRANSCRIPTS_DIR, exist_ok=True)
+    f = open(LOCK_FILE, "a+")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        f.seek(0)
+        held = f.read().strip() or "another writer"
+        f.close()
+        sys.stderr.write(f"Ledger is claimed by {held}. Nothing was changed; "
+                         f"run this again when that has finished.\n")
+        sys.exit(75)   # EX_TEMPFAIL: try again later
+    name = who or " ".join([os.path.basename(sys.argv[0])] + sys.argv[1:])[:120]
+    f.seek(0)
+    f.truncate()
+    f.write(f"{name} (pid {os.getpid()}) since "
+            f"{datetime.datetime.now():%Y-%m-%d %H:%M}\n")
+    f.flush()
+    _claim = f
 
 
 def is_channel_dir(name):

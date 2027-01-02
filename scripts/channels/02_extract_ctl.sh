@@ -43,6 +43,11 @@ PY
 case "${1:-status}" in
   start|resume)
     if running; then echo "already running (PID $(cat "$PIDFILE"))"; exit 0; fi
+    # Another script holding the ledger (02b, enrich, a drop…) would be
+    # overwritten by this one's save, or overwrite it: refuse up front rather
+    # than start in the background and fail in the log (ledger.py, claim()).
+    HOLDER="$("$PY" -c 'import sys; sys.path.insert(0, "scripts/channels"); import ledger; print(ledger.holder() or "")')"
+    if [ -n "$HOLDER" ]; then echo "not started: the ledger is claimed by $HOLDER"; exit 75; fi
     nohup "$PY" -u scripts/channels/02_extract_arguments_ollama.py "${@:2}" >> "$LOG" 2>&1 &
     echo $! > "$PIDFILE"
     echo "started PID $(cat "$PIDFILE")   args: ${*:2}"

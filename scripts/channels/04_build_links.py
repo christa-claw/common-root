@@ -92,6 +92,8 @@ def enrich(entries):
 
 def main():
     dry = "--dry-run" in sys.argv
+    if not dry:
+        ledger.claim(path=ARGS)   # one writer at a time: claim BEFORE loading
     entries = ledger.load(ARGS)
 
     n_refs, n_links = enrich(entries)

@@ -487,6 +487,7 @@ def main():
 
     # Resume from existing output
     if ledger.exists(OUTPUT_FILE):
+        ledger.claim(path=OUTPUT_FILE)   # one writer at a time: claim BEFORE loading
         results = ledger.load(OUTPUT_FILE)
         existing_files = {r['source_file'] for r in results}
         print(f"Resuming: {len(existing_files)} already processed")

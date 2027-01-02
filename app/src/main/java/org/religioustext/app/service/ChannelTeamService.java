@@ -33,13 +33,16 @@ public class ChannelTeamService {
     private final ChannelClaimService claims;
     private final GroupService        groups;
     private final UserRepository      users;
+    private final MailService         mail;
 
     public ChannelTeamService(final ChannelClaimService aClaimService,
                               final GroupService aGroupService,
-                              final UserRepository aUserRepository) {
+                              final UserRepository aUserRepository,
+                              final MailService aMailService) {
         this.claims = aClaimService;
         this.groups = aGroupService;
         this.users  = aUserRepository;
+        this.mail   = aMailService;
     }
 
     /**
@@ -87,8 +90,10 @@ public class ChannelTeamService {
      * @param anEmail       the owner's address
      * @param aChannelId    the channel account's id
      * @param aMemberEmail  the new member's account address
-     * @throws IllegalStateException if the person does not own the group, or no confirmed
-     *         personal account has that address
+     * The new member is told by mail; someone already on the team is not added or mailed again.
+     *
+     * @throws IllegalStateException if the person does not own the group, no confirmed
+     *         personal account has that address, or they are already on the team
      */
     @Transactional
     public void add(final String anEmail, final String aChannelId, final String aMemberEmail) {
@@ -97,7 +102,14 @@ public class ChannelTeamService {
             .filter(ChannelClaimService::canClaim)
             .orElseThrow(() -> new IllegalStateException(
                 "No confirmed account has that address. Ask them to create one first."));
+        if (groups.isMember(g.getId(), member.getId()))
+            throw new IllegalStateException("They're already on the team.");
         groups.addMember(g.getId(), member.getId());
+        final User owner = users.findById(g.getOwnerAccessorId()).orElse(null);
+        final User channel = users.findById(aChannelId).orElse(null);
+        mail.sendChannelTeamAdded(member.getEmail(),
+            channel == null ? "the channel" : channel.getDisplayName(),
+            owner == null ? "The channel's owner" : ChannelClaimService.claimantLabel(owner));
     }
 
     /**

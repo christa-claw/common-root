@@ -311,6 +311,29 @@ public class MailService {
             theApprovedFlag ? "approved" : "rejected", body);
     }
 
+    /**
+     * Tell someone they were added to a channel's team.
+     *
+     * @param aMemberEmail the new member's account address
+     * @param aChannelName the channel's name (escaped here)
+     * @param anOwnerLabel who added them, as the claim pages name people (escaped here)
+     */
+    public void sendChannelTeamAdded(final String aMemberEmail, final String aChannelName,
+                                     final String anOwnerLabel) {
+        final String channel = org.springframework.web.util.HtmlUtils.htmlEscape(aChannelName);
+        final String owner = org.springframework.web.util.HtmlUtils.htmlEscape(anOwnerLabel);
+        final String body = """
+            <p>Hello,</p>
+            <p><strong>%s</strong> has added you to the team for <strong>%s</strong> on
+            <strong>Common Root?</strong>. As a member you can correct and manage the channel's
+            arguments on the site, signed in with your own account.</p>
+            <p><a href="%s/reader">%s</a></p>
+            <p>If you didn't expect this, ask them, or reply to this email.</p>
+            """.formatted(owner, channel, baseUrl, baseUrl);
+        deliver(aMemberEmail, "You're on the team for " + aChannelName + " on Common Root?",
+            "CHANNEL TEAM ADDED", "added to " + aChannelName + " by " + anOwnerLabel, body);
+    }
+
     /** Send one HTML mail, or log {@code aLogDetail} when no SMTP is configured. */
     private void deliver(final String aTo, final String aSubject, final String aLabel,
                          final String aLogDetail, final String aBody) {

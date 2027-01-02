@@ -31,6 +31,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="report only; do not write")
     args = ap.parse_args()
 
+    if not args.dry_run:
+        ledger.claim(path=args.file)   # one writer at a time: claim BEFORE loading
     entries = ledger.load(args.file)
 
     stamped = 0

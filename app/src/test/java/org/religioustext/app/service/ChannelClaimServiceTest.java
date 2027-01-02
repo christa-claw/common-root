@@ -96,4 +96,77 @@ class ChannelClaimServiceTest {
         c.setStatus(ChannelClaim.Status.proven);
         assertThat(c.isExpired(after)).isFalse();
     }
+
+    // ---- Starting a claim: at most one mail, no second claim once held -------------
+
+    private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 2, 12, 0);
+
+    private static ChannelClaim claim(final ChannelClaim.Method aMethod, final ChannelClaim.Status aStatus,
+                                      final LocalDateTime aCreated) {
+        final ChannelClaim c = new ChannelClaim();
+        c.setMethod(aMethod);
+        c.setStatus(aStatus);
+        c.setCreatedAt(aCreated);
+        c.setExpiresAt(aCreated.plusDays(ChannelClaimService.EMAIL_VALID_DAYS));
+        return c;
+    }
+
+    private static ChannelClaimService.EmailStep step(final boolean theProvisionedFlag,
+                                                      final List<ChannelClaim> theMine,
+                                                      final List<ChannelClaim> theAll) {
+        return ChannelClaimService.emailStep(theProvisionedFlag, theMine, theAll, NOW);
+    }
+
+    @Test
+    void aFirstRequestSendsTheMail() {
+        assertThat(step(false, List.of(), List.of())).isEqualTo(ChannelClaimService.EmailStep.send);
+    }
+
+    @Test
+    void anOpenLinkIsShownAgainInsteadOfMailingTheChannelAgain() {
+        final ChannelClaim open = claim(ChannelClaim.Method.email, ChannelClaim.Status.pending, NOW.minusHours(2));
+        assertThat(step(false, List.of(open), List.of(open))).isEqualTo(ChannelClaimService.EmailStep.reuse);
+    }
+
+    @Test
+    void aChannelIsMailedAtMostOnceADayWhoeverAsks() {
+        final ChannelClaim someoneElses = claim(ChannelClaim.Method.email, ChannelClaim.Status.pending,
+            NOW.minusHours(ChannelClaimService.EMAIL_MIN_HOURS - 1));
+        assertThat(step(false, List.of(), List.of(someoneElses))).isEqualTo(ChannelClaimService.EmailStep.tooSoon);
+        final ChannelClaim yesterday = claim(ChannelClaim.Method.email, ChannelClaim.Status.pending,
+            NOW.minusHours(ChannelClaimService.EMAIL_MIN_HOURS + 1));
+        assertThat(step(false, List.of(), List.of(yesterday))).isEqualTo(ChannelClaimService.EmailStep.send);
+    }
+
+    @Test
+    void anExpiredLinkOfTheirsDoesNotBlockANewOne() {
+        final ChannelClaim old = claim(ChannelClaim.Method.email, ChannelClaim.Status.pending, NOW.minusDays(30));
+        assertThat(step(false, List.of(old), List.of(old))).isEqualTo(ChannelClaimService.EmailStep.send);
+    }
+
+    @Test
+    void aProvenClaimWaitsAndAHeldOrTakenChannelIsRefused() {
+        final ChannelClaim proven = claim(ChannelClaim.Method.email, ChannelClaim.Status.proven, NOW.minusDays(2));
+        assertThat(step(false, List.of(proven), List.of(proven))).isEqualTo(ChannelClaimService.EmailStep.proven);
+        final ChannelClaim approved = claim(ChannelClaim.Method.email, ChannelClaim.Status.approved, NOW.minusDays(2));
+        assertThat(step(true, List.of(approved), List.of(approved))).isEqualTo(ChannelClaimService.EmailStep.held);
+        assertThat(step(true, List.of(), List.of(approved))).isEqualTo(ChannelClaimService.EmailStep.taken);
+    }
+
+    @Test
+    void theCodeRouteIsBarredTheSameWayButHasNoMailLimit() {
+        assertThat(ChannelClaimService.startBar(false, List.of())).isNull();
+        assertThat(ChannelClaimService.startBar(true, List.of())).isEqualTo(ChannelClaimService.EmailStep.taken);
+        final ChannelClaim recent = claim(ChannelClaim.Method.email, ChannelClaim.Status.pending, NOW.minusHours(1));
+        assertThat(ChannelClaimService.startBar(false, List.of(recent))).isNull();
+    }
+
+    @Test
+    void everyRefusalTellsTheClaimantWhatToDo() {
+        for (final ChannelClaimService.EmailStep s : List.of(ChannelClaimService.EmailStep.held,
+                ChannelClaimService.EmailStep.taken, ChannelClaimService.EmailStep.proven,
+                ChannelClaimService.EmailStep.tooSoon))
+            assertThat(ChannelClaimService.refusal(s)).isNotBlank().doesNotContain("can't be started");
+        assertThat(ChannelClaimService.refusal(ChannelClaimService.EmailStep.tooSoon)).contains("code");
+    }
 }

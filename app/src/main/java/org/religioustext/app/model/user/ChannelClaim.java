@@ -50,7 +50,9 @@ public class ChannelClaim {
         /** Approved: the claimant is the channel's founding member. */
         approved,
         /** Turned down by an administrator. */
-        rejected
+        rejected,
+        /** Closed without a decision: the same claimant's other claim for the channel was approved. */
+        closed
     }
 
     @Id

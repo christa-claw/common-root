@@ -423,6 +423,8 @@ def main():
         OUTPUT_FILE = os.path.abspath(args.output)
         print(f"Writing to {OUTPUT_FILE} (reading ledger from {read_from})")
 
+    if not args.dry_run:
+        ledger.claim(path=OUTPUT_FILE)   # one writer at a time: claim BEFORE loading
     results = load_ledger_from(read_from)
     done = {r["source_file"] for r in results
             if r.get("pass") == PASS_NAME and "source_file" in r}

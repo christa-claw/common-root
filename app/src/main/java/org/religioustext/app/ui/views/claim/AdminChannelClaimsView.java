@@ -38,7 +38,8 @@ import org.religioustext.app.service.ChannelClaimService;
 @RolesAllowed("ADMIN")
 public class AdminChannelClaimsView extends VerticalLayout {
 
-    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm");
+    /** Claim times are stored on the app's UTC clock (ClockConfig); say so rather than pass them off as local. */
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm 'UTC'");
 
     private final ChannelClaimService claims;
     private final String              email;

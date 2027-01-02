@@ -54,6 +54,30 @@ public class ChannelClaimService {
     public static final int CODE_VALID_DAYS = 14;
     /** Prefix of every description code, so a claimant can tell it apart in their description. */
     public static final String CODE_PREFIX = "common-root-claim-";
+    /**
+     * At most one confirmation mail per channel in this many hours, whoever asks: without it,
+     * anyone with a free account could use the site to fill a channel's inbox.
+     */
+    public static final int EMAIL_MIN_HOURS = 24;
+
+    /** What {@link #startEmail} does, decided by {@link #emailStep}. */
+    public enum EmailStep {
+        /** Create a claim and mail the link. */
+        send,
+        /** The claimant's earlier link is still open: mail nothing, show that claim again. */
+        reuse,
+        /** The claimant already holds the channel. */
+        held,
+        /** Someone else's claim for the channel was approved. */
+        taken,
+        /** The claimant's claim for the channel is already proven and waiting for review. */
+        proven,
+        /** A link went to this channel less than {@link #EMAIL_MIN_HOURS} hours ago. */
+        tooSoon
+    }
+
+    /** The outcome of {@link #startEmail}: the claim, and whether a mail went out for it. */
+    public record EmailStart(ChannelClaim claim, boolean sent) { }
 
     /** System accounts that are not channels: editions' footnote accounts and the platform. */
     private static final List<String> NOT_CHANNEL_DOMAINS =
@@ -78,6 +102,7 @@ public class ChannelClaimService {
     private EntityManager em;
 
     private final UserService       users;
+    private final GroupService      groups;
     private final AccessService     access;
     private final MailService       mail;
     private final ChannelDirectory  directory;
@@ -85,12 +110,14 @@ public class ChannelClaimService {
     private final Clock             clock;
 
     public ChannelClaimService(final UserService aUserService,
+                               final GroupService aGroupService,
                                final AccessService anAccessService,
                                final MailService aMailService,
                                final ChannelDirectory aDirectory,
                                final ChannelPageReader aPageReader,
                                final Clock aClock) {
         this.users     = aUserService;
+        this.groups    = aGroupService;
         this.access    = anAccessService;
         this.mail      = aMailService;
         this.directory = aDirectory;
@@ -163,24 +190,110 @@ public class ChannelClaimService {
     /**
      * Start an email claim: mail a confirmation link to the channel's outreach address.
      *
+     * <p>Mails at most once: a claimant whose earlier link is still open gets that claim back
+     * and nothing is sent ({@link EmailStart#sent()} false); and no channel is mailed more than
+     * once in {@link #EMAIL_MIN_HOURS} hours, whoever asks (see {@link #emailStep}).
+     *
      * @param aClaimantEmail the signed-in claimant's address
      * @param aChannelId     the channel account's id
-     * @return the pending claim
+     * @return the claim, and whether a mail went out for it
      * @throws IllegalStateException if the claimant or channel is unknown, the claimant may not
-     *         claim, or the channel has no real address
+     *         claim, the channel has no real address, is already claimed or held, the
+     *         claimant's claim is already proven, or the channel was mailed too recently
      */
     @Transactional
-    public ChannelClaim startEmail(final String aClaimantEmail, final String aChannelId) {
+    public EmailStart startEmail(final String aClaimantEmail, final String aChannelId) {
         final User claimant = claimantOrThrow(aClaimantEmail);
         final User channel  = channel(aChannelId).orElseThrow(() -> new IllegalStateException("Not a channel"));
         if (!emailAvailable(channel))
             throw new IllegalStateException("This channel has no address a confirmation can be sent to");
+        final List<ChannelClaim> forChannel = claimsFor(channel);
+        final List<ChannelClaim> theirs = forChannel.stream()
+            .filter(c -> c.getClaimant().getId().equals(claimant.getId())).toList();
+        final EmailStep step = emailStep(isClaimed(channel), theirs, forChannel, now());
+        if (step == EmailStep.reuse)
+            return new EmailStart(theirs.stream().filter(c -> openEmail(c, now())).findFirst().orElseThrow(), false);
+        if (step != EmailStep.send) throw new IllegalStateException(refusal(step));
         final ChannelClaim claim = create(claimant, channel, Method.email,
             UUID.randomUUID().toString(), EMAIL_VALID_DAYS);
         for (final String to : addresses(channel.getEmail()))
             mail.sendChannelClaimConfirmation(to, claimantLabel(claimant),
                 channel.getDisplayName(), claim.getSecret(), EMAIL_VALID_DAYS);
-        return claim;
+        return new EmailStart(claim, true);
+    }
+
+    /**
+     * What a request for a confirmation mail should do. In order: a channel whose claim was
+     * approved is {@link EmailStep#held} (by this claimant) or {@link EmailStep#taken}; a claimant
+     * whose claim is proven waits ({@link EmailStep#proven}); an open link of theirs is shown
+     * again ({@link EmailStep#reuse}); a channel mailed in the last {@link #EMAIL_MIN_HOURS}
+     * hours by anyone is {@link EmailStep#tooSoon}; otherwise {@link EmailStep#send}.
+     *
+     * @param theClaimedFlag {@code true} if a claim for the channel was approved (its group has an owner)
+     * @param theClaimantsClaims this claimant's claims for the channel
+     * @param theChannelsClaims  every claim for the channel, anyone's
+     * @param aNow               the current time, on the claims' clock
+     * @return the step to take
+     */
+    static EmailStep emailStep(final boolean theClaimedFlag, final List<ChannelClaim> theClaimantsClaims,
+                               final List<ChannelClaim> theChannelsClaims, final LocalDateTime aNow) {
+        final EmailStep barred = startBar(theClaimedFlag, theClaimantsClaims);
+        if (barred != null) return barred;
+        if (theClaimantsClaims.stream().anyMatch(c -> openEmail(c, aNow))) return EmailStep.reuse;
+        final LocalDateTime since = aNow.minusHours(EMAIL_MIN_HOURS);
+        if (theChannelsClaims.stream().anyMatch(c -> c.getMethod() == Method.email
+                && c.getCreatedAt() != null && c.getCreatedAt().isAfter(since)))
+            return EmailStep.tooSoon;
+        return EmailStep.send;
+    }
+
+    /**
+     * Why no new claim of either kind may start, or {@code null} if one may.
+     *
+     * @param theClaimedFlag {@code true} if a claim for the channel was approved (its group has an owner)
+     * @param theClaimantsClaims this claimant's claims for the channel
+     * @return {@link EmailStep#held}, {@link EmailStep#taken}, {@link EmailStep#proven} or {@code null}
+     */
+    static EmailStep startBar(final boolean theClaimedFlag, final List<ChannelClaim> theClaimantsClaims) {
+        if (theClaimantsClaims.stream().anyMatch(c -> c.getStatus() == Status.approved)) return EmailStep.held;
+        if (theClaimedFlag) return EmailStep.taken;
+        if (theClaimantsClaims.stream().anyMatch(c -> c.getStatus() == Status.proven)) return EmailStep.proven;
+        return null;
+    }
+
+    /**
+     * What the claimant is told when a claim can't start.
+     *
+     * @param aStep a refusing step
+     * @return the message for the claim page
+     */
+    static String refusal(final EmailStep aStep) {
+        return switch (aStep) {
+            case held    -> "You already hold this channel. Add your team under \"Your team\".";
+            case taken   -> "This channel has already been claimed. Ask its owner to add you to the team.";
+            case proven  -> "Your claim for this channel is proven and waiting for an administrator.";
+            case tooSoon -> "A confirmation link went to this channel's address in the last "
+                            + EMAIL_MIN_HOURS + " hours, so another can't be sent yet. The code in the "
+                            + "channel's description works meanwhile.";
+            default      -> "This claim can't be started.";
+        };
+    }
+
+    private static boolean openEmail(final ChannelClaim aClaim, final LocalDateTime aNow) {
+        return aClaim.getMethod() == Method.email && aClaim.getStatus() == Status.pending && !aClaim.isExpired(aNow);
+    }
+
+    /** Has the channel been claimed? Its member group has an owner only once a claim is approved
+     *  (AccessService#claimChannel); a group without one (provisioned by older code, or by
+     *  hand) is not a claim. */
+    private boolean isClaimed(final User aChannel) {
+        final org.religioustext.app.model.user.AccessGroup g = groups.findChannelMemberGroup(aChannel.getId());
+        return g != null && g.getOwnerAccessorId() != null;
+    }
+
+    private List<ChannelClaim> claimsFor(final User aChannel) {
+        return em.createQuery("SELECT c FROM ChannelClaim c WHERE c.channel.id = :ch", ChannelClaim.class)
+            .setParameter("ch", aChannel.getId()).getResultList();
     }
 
     /**
@@ -198,6 +311,9 @@ public class ChannelClaimService {
         final User channel  = channel(aChannelId).orElseThrow(() -> new IllegalStateException("Not a channel"));
         if (channelUrls(channel).isEmpty())
             throw new IllegalStateException("This channel has no YouTube address on record");
+        final EmailStep barred = startBar(isClaimed(channel), claimsFor(channel).stream()
+            .filter(c -> c.getClaimant().getId().equals(claimant.getId())).toList());
+        if (barred != null) throw new IllegalStateException(refusal(barred));
         final Optional<ChannelClaim> open = mine(aClaimantEmail).stream()
             .filter(c -> c.getChannel().getId().equals(channel.getId()))
             .filter(c -> c.getMethod() == Method.code && c.getStatus() == Status.pending)
@@ -333,6 +449,12 @@ public class ChannelClaimService {
         final ChannelClaim c = provenOrThrow(aClaimId);
         access.claimChannel(c.getClaimant(), c.getChannel());
         decide(c, Status.approved, admin);
+        // The claimant's other open claims for this channel (a second link, a code) are moot now;
+        // left open, one could be confirmed and reach review a second time.
+        for (final ChannelClaim other : claimsFor(c.getChannel()))
+            if (!other.getId().equals(c.getId()) && other.getClaimant().getId().equals(c.getClaimant().getId())
+                    && (other.getStatus() == Status.pending || other.getStatus() == Status.proven))
+                decide(other, Status.closed, admin);
         mail.sendChannelClaimDecision(c.getClaimant().getEmail(), c.getChannel().getDisplayName(), true);
     }
 
